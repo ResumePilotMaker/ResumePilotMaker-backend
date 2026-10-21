@@ -2,6 +2,38 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { pool } from "./pool.js";
 
+// `CREATE TABLE IF NOT EXISTS` creates a table on a fresh database, but it
+// deliberately does not bring an already-created table up to date. These are
+// the columns introduced after the first relational schema was in use. Keep
+// this small, explicit forward migration here so existing local databases are
+// upgraded without deleting resumes.
+const RESUMES_COLUMNS_TO_ADD = [
+  ["skills", "LONGTEXT NULL"],
+  ["pi_email", "VARCHAR(255) NOT NULL DEFAULT ''"],
+  ["pi_phone", "VARCHAR(100) NOT NULL DEFAULT ''"],
+  ["pi_location", "VARCHAR(255) NOT NULL DEFAULT ''"],
+  ["pi_website", "VARCHAR(255) NOT NULL DEFAULT ''"],
+];
+
+const upgradeExistingResumesTable = async (connection) => {
+  const [columns] = await connection.query(
+    `SELECT COLUMN_NAME
+       FROM information_schema.COLUMNS
+      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'resumes'`,
+  );
+  const existing = new Set(columns.map((column) => column.COLUMN_NAME));
+
+  let applied = 0;
+  for (const [name, definition] of RESUMES_COLUMNS_TO_ADD) {
+    if (existing.has(name)) continue;
+    // Both the column name and its definition are internal constants, never
+    // request data, so this DDL remains safe without dynamic user input.
+    await connection.query(`ALTER TABLE resumes ADD COLUMN ${name} ${definition}`);
+    applied += 1;
+  }
+  return applied;
+};
+
 /**
  * Applies schema.sql at boot.
  *
@@ -29,6 +61,10 @@ export const runMigrations = async () => {
   try {
     for (const statement of statements) {
       await connection.query(statement);
+    }
+    const upgradedColumns = await upgradeExistingResumesTable(connection);
+    if (upgradedColumns > 0) {
+      console.log(`Upgraded resumes table (${upgradedColumns} columns added)`);
     }
   } finally {
     connection.release();
