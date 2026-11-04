@@ -1,37 +1,78 @@
 import { asyncHandler } from "../../shared/asyncHandler.js";
+import { AppError } from "../../shared/AppError.js";
 import * as careerService from "./career.service.js";
 
 export const jobs = asyncHandler(async (req, res) => {
-  const { jobs, source } = await careerService.getJobs({
+  const { jobs, domains, source } = await careerService.getJobs({
     query: req.query.q,
+    domain: req.query.domain,
     location: req.query.location,
     mode: req.query.mode,
     skill: req.query.skill,
+    skills: req.query.skills,
   });
   res.json({
     success: true,
     jobs,
+    domains,
     source,
     message: "Career opportunities fetched successfully",
   });
 });
 
-export const analyse = asyncHandler(async (req, res) => {
+export const createJob = asyncHandler(async (req, res) => {
+  const job = await careerService.createJobCircular(req.body);
+  res.status(201).json({
+    success: true,
+    job,
+    message: "Job circular created successfully",
+  });
+});
+
+export const cleanupExpired = asyncHandler(async (req, res) => {
+  const { deletedCount } = await careerService.cleanupExpiredJobs();
   res.json({
     success: true,
-    analysis: careerService.analyseResume(req.body.resume),
+    deletedCount,
+    message: "Expired job circulars removed successfully",
+  });
+});
+
+export const analyse = asyncHandler(async (req, res) => {
+  const analysis = await careerService.analyseResume(req.body.resume, {
+    domain: req.body.domain,
+  });
+  res.json({
+    success: true,
+    extracted_skills: analysis.extracted_skills,
+    detected_domain: analysis.detected_domain,
+    selected_domain: analysis.selected_domain,
+    jobs: analysis.matched_jobs,
+    analysis,
     source: "deterministic",
     message: "Resume analysis completed successfully",
   });
 });
 
 export const analysePdf = asyncHandler(async (req, res) => {
-  const analysis =
-    req.file.mimetype === "application/pdf"
-      ? await careerService.analysePdf(req.file)
-      : await careerService.analyseDocx(req.file);
+  if (!req.file) {
+    throw AppError.badRequest("Please upload a PDF or DOCX resume file");
+  }
+  const options = {
+    domain: req.body?.domain || req.query?.domain,
+  };
+  const isPdf =
+    req.file.mimetype === "application/pdf" ||
+    /\.pdf$/i.test(req.file.originalname || "");
+  const analysis = isPdf
+    ? await careerService.analysePdf(req.file, options)
+    : await careerService.analyseDocx(req.file, options);
   res.json({
     success: true,
+    extracted_skills: analysis.extracted_skills,
+    detected_domain: analysis.detected_domain,
+    selected_domain: analysis.selected_domain,
+    jobs: analysis.matched_jobs,
     analysis,
     message: "Resume document analysis completed successfully",
   });

@@ -316,6 +316,178 @@ const main = async () => {
       assert.equal(logout.status, 200);
     });
 
+    console.log("\nCareer & Job Circulars (Non-AI Engine & Smoke Test)");
+    const makeMinimalPdf = (text) => {
+      const content = `BT /F1 12 Tf 72 720 Td (${text}) Tj ET`;
+      const objs = [
+        "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
+        "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
+        "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n",
+        `4 0 obj\n<< /Length ${content.length} >>\nstream\n${content}\nendstream\nendobj\n`,
+        "5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n",
+      ];
+      let pdf = "%PDF-1.4\n";
+      const offsets = [];
+      for (const obj of objs) {
+        offsets.push(pdf.length);
+        pdf += obj;
+      }
+      const xrefPos = pdf.length;
+      pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+      for (const off of offsets) {
+        pdf += String(off).padStart(10, "0") + " 00000 n \n";
+      }
+      pdf += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+      return Buffer.from(pdf);
+    };
+
+    const expiredDate = new Date(Date.now() - 5 * 86400_000).toISOString();
+    const futureDate = new Date(Date.now() + 30 * 86400_000).toISOString();
+
+    const expiredCircular = await call("POST", "/api/career/jobs", {
+      body: {
+        company_name: "Expired Legacy Corp",
+        domain: "Software Engineering",
+        job_title: "Expired Python Developer",
+        description: "This posting has already passed its application_deadline.",
+        required_skills: ["Python", "Django"],
+        application_deadline: expiredDate,
+      },
+    });
+    check("POST /api/career/jobs creates a job_circular row", () => {
+      assert.equal(expiredCircular.status, 201);
+      assert.ok(expiredCircular.data.job.id);
+    });
+    const expiredJobId = expiredCircular.data.job.id;
+
+    const activeCircular = await call("POST", "/api/career/jobs", {
+      body: {
+        company_name: "SmokeTest Systems",
+        domain: "Software Engineering",
+        job_title: "Backend Python & Django Engineer",
+        description: "Requires Python, Django, and PostgreSQL.",
+        required_skills: ["Python", "Django", "PostgreSQL"],
+        application_deadline: futureDate,
+      },
+    });
+    const activeJobId = activeCircular.data.job.id;
+
+    const jobsResponse = await call("GET", "/api/career/jobs?domain=Software%20Engineering");
+    check("expired job_circular rows past application_deadline are deleted and excluded", () => {
+      assert.equal(jobsResponse.status, 200);
+      assert.equal(
+        jobsResponse.data.jobs.some((j) => j.id === expiredJobId),
+        false,
+        "expired job must not appear in results",
+      );
+      assert.equal(
+        jobsResponse.data.jobs.some((j) => j.id === activeJobId),
+        true,
+        "active job must appear in results",
+      );
+    });
+
+    const expiredRemaining = await query(
+      `SELECT COUNT(*) AS n FROM job_circular WHERE id = ?`,
+      [expiredJobId],
+    );
+    check("expired job is physically deleted from job_circular table", () => {
+      assert.equal(Number(expiredRemaining[0].n), 0);
+    });
+
+    const pdfBuffer = makeMinimalPdf(
+      "Candidate CV: Software Engineer experienced in Python and Django development.",
+    );
+    const formData = new FormData();
+    formData.append(
+      "resume",
+      new Blob([pdfBuffer], { type: "application/pdf" }),
+      "candidate-cv.pdf",
+    );
+    formData.append("domain", "Software Engineering");
+
+    const uploadResponse = await fetch(`${base}/api/career/analyse-file`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: formData,
+    });
+    const uploadData = await uploadResponse.json();
+
+    check("smoke test: PDF CV upload extracts ['Python', 'Django'] without AI", () => {
+      assert.equal(uploadResponse.status, 200);
+      assert.deepEqual(uploadData.extracted_skills, ["Python", "Django"]);
+    });
+
+    check("smoke test: matches against ['Python', 'Django', 'PostgreSQL'] with ~66% score and skill gap ['PostgreSQL']", () => {
+      const targetJob = uploadData.jobs.find((j) => j.id === activeJobId);
+      assert.ok(targetJob, "target active job must be present in matched jobs");
+      assert.deepEqual(targetJob.matching_skills, ["Python", "Django"]);
+      assert.deepEqual(targetJob.missing_skills, ["PostgreSQL"]);
+      assert.deepEqual(targetJob.skill_gap, ["PostgreSQL"]);
+      assert.equal(targetJob.match_percentage, 66);
+      assert.equal(targetJob.match_score, 66.67);
+      assert.equal(targetJob.match, 67);
+    });
+
+    check("smoke test: jobs are sorted by highest match score descending", () => {
+      for (let i = 1; i < uploadData.jobs.length; i += 1) {
+        assert.ok(
+          uploadData.jobs[i - 1].match_score >= uploadData.jobs[i].match_score,
+          "jobs must be sorted by match_score DESC",
+        );
+      }
+    });
+
+    const multiDomainPdfs = [
+      {
+        expectedDomain: "Finance",
+        text: "Senior Financial Analyst and Accountant skilled in Financial Modeling, Accounting, Budgeting, Excel, and SQL.",
+      },
+      {
+        expectedDomain: "Product & Design",
+        text: "UI/UX Product Designer experienced in Figma, Wireframing, Prototyping, User Testing, and Design Systems.",
+      },
+      {
+        expectedDomain: "Data & Analytics",
+        text: "Data Analyst and BI Engineer experienced in Python, SQL, Pandas, Power BI, and Tableau.",
+      },
+      {
+        expectedDomain: "Marketing",
+        text: "Digital Marketing Specialist skilled in SEO, Google Analytics, Copywriting, HubSpot, and Social Media Marketing.",
+      },
+      {
+        expectedDomain: "Cybersecurity",
+        text: "Cybersecurity Operations Analyst experienced in Penetration Testing, SIEM, OWASP, and Network Security.",
+      },
+      {
+        expectedDomain: "DevOps & Cloud",
+        text: "DevOps and Cloud Engineer managing AWS, Kubernetes, Terraform, Docker, and CI/CD pipelines.",
+      },
+    ];
+
+    for (const sample of multiDomainPdfs) {
+      const sampleForm = new FormData();
+      sampleForm.append(
+        "resume",
+        new Blob([makeMinimalPdf(sample.text)], { type: "application/pdf" }),
+        "sample.pdf",
+      );
+      const res = await fetch(`${base}/api/career/analyse-file`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: sampleForm,
+      });
+      const body = await res.json();
+      check(`PDF domain detection -> ${sample.expectedDomain}`, () => {
+        assert.equal(res.status, 200);
+        assert.equal(body.detected_domain, sample.expectedDomain);
+        assert.ok(body.jobs.length > 0);
+        assert.equal(body.jobs[0].domain, sample.expectedDomain);
+      });
+    }
+
+    await query(`DELETE FROM job_circular WHERE id = ?`, [activeJobId]);
+
     // Test accounts are removed so repeated runs do not accumulate rows.
     await query(`DELETE FROM users WHERE email LIKE 'verify_%@example.com'`);
     await query(`DELETE FROM users WHERE email LIKE 'other_%@example.com'`);

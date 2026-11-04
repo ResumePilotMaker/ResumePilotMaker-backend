@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { pool } from "./pool.js";
+import { seedDefaultJobsIfEmpty } from "../modules/career/career.repository.js";
 
 // `CREATE TABLE IF NOT EXISTS` creates a table on a fresh database, but it
 // deliberately does not bring an already-created table up to date. These are
@@ -71,6 +72,11 @@ export const runMigrations = async () => {
     }
   } finally {
     connection.release();
+  }
+
+  const seededJobs = await seedDefaultJobsIfEmpty();
+  if (seededJobs > 0) {
+    console.log(`Seeded ${seededJobs} default job circulars`);
   }
 
   return statements.length;
