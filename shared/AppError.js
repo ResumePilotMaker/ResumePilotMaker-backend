@@ -38,4 +38,8 @@ export class AppError extends Error {
   static conflict(message) {
     return new AppError(409, message);
   }
+
+  static serviceUnavailable(message = "Service temporarily unavailable") {
+    return new AppError(503, message);
+  }
 }

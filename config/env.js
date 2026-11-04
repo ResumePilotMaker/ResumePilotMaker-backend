@@ -38,6 +38,10 @@ export const config = {
     connectionLimit: Number(optional("DB_POOL_SIZE", 10)),
   },
   corsOrigin: optional("CORS_ORIGIN", "http://localhost:5173"),
+  career: {
+    jobFeedUrl: optional("JOB_FEED_URL", ""),
+    jobFeedTimeoutMs: Number(optional("JOB_FEED_TIMEOUT_MS", 5000)),
+  },
 };
 
 export const isProduction = config.env === "production";

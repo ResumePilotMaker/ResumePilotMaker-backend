@@ -32,6 +32,11 @@ export const errorHandler = (error, req, res, next) => {
   if (error?.code === "ER_DUP_ENTRY") {
     return res.status(409).json({ success: false, message: "Already exists" });
   }
+  if (error?.code === "LIMIT_FILE_SIZE") {
+    return res
+      .status(413)
+      .json({ success: false, message: "Uploaded file must be 10 MB or smaller" });
+  }
   // A dropped/unavailable database is an infrastructure fault; answering 503
   // tells the caller it is worth retrying, unlike a 500.
   if (["ECONNREFUSED", "PROTOCOL_CONNECTION_LOST", "ER_CON_COUNT_ERROR"].includes(error?.code)) {
