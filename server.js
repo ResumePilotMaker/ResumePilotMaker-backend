@@ -26,7 +26,7 @@ const startServer = async () => {
     }
     if (error.code === "ER_BAD_DB_ERROR") {
       console.error(
-        "Database missing. Run: mysql -u root -p < backend/db/bootstrap.sql",
+        "Database missing. Run: npm run db:setup",
       );
     }
     if (error.code === "ECONNREFUSED") {

@@ -25,27 +25,31 @@ const statements = (dbName, appUser, appPassword) => [
        CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`,
     `database "${dbName}" ready`,
   ],
-  [
-    `CREATE USER IF NOT EXISTS ?@'localhost' IDENTIFIED BY ?`,
-    `user "${appUser}" ready`,
-    [appUser, appPassword],
-  ],
-  // Re-applied on every run so changing DB_PASSWORD in .env and re-running is
-  // enough to resynchronise the account.
-  [
-    `ALTER USER ?@'localhost' IDENTIFIED BY ?`,
-    "password synchronised",
-    [appUser, appPassword],
-  ],
-  // Deliberately not GRANT ALL: the application never needs DROP or the
-  // server-wide privileges root carries.
-  [
-    `GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, INDEX, ALTER, REFERENCES
-       ON \`${dbName}\`.* TO ?@'localhost'`,
-    "privileges granted",
-    [appUser],
-  ],
-  [`FLUSH PRIVILEGES`, "privileges flushed"],
+  ...(appUser === ROOT_USER
+    ? []
+    : [
+        [
+          `CREATE USER IF NOT EXISTS ?@'localhost' IDENTIFIED BY ?`,
+          `user "${appUser}" ready`,
+          [appUser, appPassword],
+        ],
+        // Re-applied on every run so changing DB_PASSWORD in .env and re-running is
+        // enough to resynchronise the account.
+        [
+          `ALTER USER ?@'localhost' IDENTIFIED BY ?`,
+          "password synchronised",
+          [appUser, appPassword],
+        ],
+        // Deliberately not GRANT ALL: the application never needs DROP or the
+        // server-wide privileges root carries.
+        [
+          `GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, INDEX, ALTER, REFERENCES
+             ON \`${dbName}\`.* TO ?@'localhost'`,
+          "privileges granted",
+          [appUser],
+        ],
+        [`FLUSH PRIVILEGES`, "privileges flushed"],
+      ]),
 ];
 
 const main = async () => {

@@ -49,7 +49,10 @@ export const runMigrations = async () => {
   // split one statement into two invalid halves.
   const statements = sql
     .split("\n")
-    .filter((line) => !line.trim().startsWith("--"))
+    .filter((line) => {
+      const trimmed = line.trim();
+      return !trimmed.startsWith("--") && !trimmed.startsWith("#");
+    })
     .join("\n")
     .split(";")
     .map((s) => s.trim())
