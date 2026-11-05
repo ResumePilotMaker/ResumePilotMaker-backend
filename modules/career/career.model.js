@@ -1,17 +1,54 @@
 import crypto from "node:crypto";
 
 export const newJobCircularId = () => crypto.randomUUID();
+export const newDomainSkillId = () => crypto.randomUUID();
 
 export const WORK_MODES = Object.freeze(["Remote", "Hybrid", "On-site"]);
 
+export const PROFICIENCY_LEVELS = Object.freeze(["High", "Medium", "Low"]);
+
+export const PROFICIENCY_WEIGHTS = Object.freeze({
+  High: 3,
+  Medium: 2,
+  Low: 1,
+});
+
 export const JOB_DOMAINS = Object.freeze([
   "Software Engineering",
+  "Frontend Development",
+  "Machine Learning",
   "Data & Analytics",
+  "Data Engineering & Big Data",
   "DevOps & Cloud",
   "Product & Design",
   "Cybersecurity",
   "Finance",
   "Marketing",
+  "Mobile App Development",
+  "QA & Software Testing",
+  "Game Development",
+  "Blockchain & Web3",
+  "Embedded Systems & IoT",
+  "Database Administration",
+  "Network Engineering",
+  "IT Support & System Administration",
+  "Human Resources (HR)",
+  "Sales & Business Development",
+  "Project Management",
+  "Supply Chain & Logistics",
+  "Operations Management",
+  "Customer Success & Support",
+  "Technical Writing",
+  "Graphic Design & Multimedia",
+  "E-Commerce Management",
+  "Healthcare & Medical Informatics",
+  "Bioinformatics & Computational Biology",
+  "Civil & Structural Engineering",
+  "Mechanical Engineering",
+  "Electrical & Electronics Engineering",
+  "Legal & Corporate Compliance",
+  "Education & Instructional Design",
+  "Content Creation & Video Production",
 ]);
 
 const parseJsonArray = (value) => {
@@ -100,5 +137,53 @@ export const toJobCircularRow = (job = {}) => {
     location: String(job.location ?? "Dhaka").trim(),
     work_mode: workMode,
     application_deadline: deadline,
+  };
+};
+
+export const toDomainSkillDocument = (row) => {
+  if (!row) return null;
+  const level = PROFICIENCY_LEVELS.includes(row.proficiency_level)
+    ? row.proficiency_level
+    : "Medium";
+
+  return {
+    id: row.id,
+    domain_name: row.domain_name,
+    domain: row.domain_name,
+    skill_name: row.skill_name,
+    skill: row.skill_name,
+    proficiency_level: level,
+    proficiencyLevel: level,
+    weight: Number(row.weight ?? PROFICIENCY_WEIGHTS[level]),
+    is_core: Boolean(row.is_core),
+    isCore: Boolean(row.is_core),
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+  };
+};
+
+export const toDomainSkillRow = (item = {}) => {
+  const level = PROFICIENCY_LEVELS.includes(
+    item.proficiency_level ?? item.proficiencyLevel,
+  )
+    ? (item.proficiency_level ?? item.proficiencyLevel)
+    : "Medium";
+  const weight = Number(item.weight ?? PROFICIENCY_WEIGHTS[level]);
+  const isCore =
+    item.is_core !== undefined
+      ? item.is_core
+        ? 1
+        : 0
+      : level === "High"
+        ? 1
+        : 0;
+
+  return {
+    id: item.id ? String(item.id).trim() : newDomainSkillId(),
+    domain_name: String(item.domain_name ?? item.domain ?? "").trim(),
+    skill_name: String(item.skill_name ?? item.skill ?? "").trim(),
+    proficiency_level: level,
+    weight,
+    is_core: isCore,
   };
 };

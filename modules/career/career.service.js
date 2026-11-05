@@ -2,13 +2,20 @@ import { PDFParse } from "pdf-parse";
 import mammoth from "mammoth";
 import { assertDocxSignature, assertPdfSignature } from "./career.upload.js";
 import { AppError } from "../../shared/AppError.js";
-import { getJobSource, loadDomains, loadJobs } from "./career.provider.js";
+import {
+  getJobSource,
+  loadDomains,
+  loadDomainSkills,
+  loadJobs,
+} from "./career.provider.js";
 import { careerJobs } from "./career.data.js";
 import * as careerRepository from "./career.repository.js";
 import {
+  analyzeDomainSkillGaps,
   buildDomainSkillGaps,
   detectCandidateDomain,
   extractSkillsFromText,
+  rankDomainsBySkillMatch,
   rankJobsAndFindSkillGaps,
 } from "./career.engine.js";
 
@@ -117,24 +124,56 @@ export const cleanupExpiredJobs = async () => {
   return { deletedCount };
 };
 
+export const getDomainSkills = async ({ domain = "" } = {}) => {
+  const [domainSkills, domains] = await Promise.all([
+    loadDomainSkills({ domain }),
+    loadDomains(),
+  ]);
+  return {
+    domain_skills: domainSkills,
+    domainSkills,
+    domains,
+  };
+};
+
+export const saveDomainSkill = async (payload) => {
+  return careerRepository.upsertDomainSkill(payload);
+};
+
 export const analyseResume = async (resume = {}, options = {}) => {
   const rawText = resumeText(resume);
   const requestedDomain =
     options.domain && options.domain !== "All" ? String(options.domain).trim() : "";
 
-  const allActiveJobs = await loadJobs({ domain: "" });
-  const extraDbSkills = allActiveJobs.flatMap(
-    (job) => job.required_skills || job.skills || [],
-  );
+  const [allActiveJobs, allDomainSkills] = await Promise.all([
+    loadJobs({ domain: "" }),
+    loadDomainSkills({ domain: "" }),
+  ]);
 
+  const extraDbSkills = [
+    ...allActiveJobs.flatMap((job) => job.required_skills || job.skills || []),
+    ...allDomainSkills.map((row) => row.skill_name || row.skill),
+  ];
+
+  // Step 1: Extract candidate skills from CV text (Non-AI regex dictionary + domain_skill rows)
   const extractedSkills = extractSkillsFromText(rawText, extraDbSkills);
+
+  // Step 2 (Workflow 1): Detect candidate's primary domain against `domain_skill`
+  const domainRanking = rankDomainsBySkillMatch(
+    extractedSkills,
+    allActiveJobs,
+    rawText,
+    allDomainSkills,
+  );
   const detectedDomain = detectCandidateDomain(
     extractedSkills,
     allActiveJobs,
     rawText,
+    allDomainSkills,
   );
   const effectiveDomain = requestedDomain || detectedDomain;
 
+  // Step 3: Filter & rank `job_circular` postings for the target domain
   const domainScopedJobs = rankJobsAndFindSkillGaps({
     jobs: allActiveJobs,
     candidateSkills: extractedSkills,
@@ -150,25 +189,34 @@ export const analyseResume = async (resume = {}, options = {}) => {
           domain: requestedDomain || "All",
         });
 
+  // Step 4 (Workflow 2): Skill Gap Analysis against `domain_skill` proficiency levels (High/Medium/Low)
+  const domainSkillAnalysis = analyzeDomainSkillGaps(
+    extractedSkills,
+    effectiveDomain,
+    allDomainSkills,
+  );
+
   const skillGaps = buildDomainSkillGaps(
     domainScopedJobs.length > 0 ? domainScopedJobs : matchedJobs,
     effectiveDomain,
+    extractedSkills,
+    allDomainSkills,
   );
 
   const topJob = (domainScopedJobs[0] ?? matchedJobs[0]) || null;
-  const topScore = topJob ? topJob.match : 0;
-  const exactScore = topJob ? topJob.match_score : 0;
+  const topScore = topJob ? topJob.match : Math.round(domainSkillAnalysis.domain_readiness_score);
+  const exactScore = topJob ? topJob.match_score : domainSkillAnalysis.domain_readiness_score;
 
   const summary =
     extractedSkills.length > 0
-      ? `Extracted ${extractedSkills.length} skill${extractedSkills.length === 1 ? "" : "s"} (${extractedSkills.join(", ")}) for ${effectiveDomain}. Top match: ${topJob ? `${topJob.job_title} at ${topJob.company_name} (${topJob.match_score}% match)` : "No active circulars in this domain"}.`
+      ? `Extracted ${extractedSkills.length} skill${extractedSkills.length === 1 ? "" : "s"} (${extractedSkills.join(", ")}) for ${effectiveDomain} (${domainSkillAnalysis.matched_count}/${domainSkillAnalysis.total_required_skills} domain_skill benchmarks matched, ${domainSkillAnalysis.domain_readiness_score}% domain readiness). Top circular match: ${topJob ? `${topJob.job_title} at ${topJob.company_name} (${topJob.match_score}% match)` : "No active circulars in this domain"}.`
       : `No known technical keywords from the master skill dictionary were detected. Add domain-specific skills for ${effectiveDomain} to improve job matching.`;
 
   const nextSteps =
     skillGaps.length > 0
       ? skillGaps.slice(0, 3).map(
           (gap) =>
-            `Learn ${gap.skill} (${gap.priority} priority — ${gap.reason})`,
+            `Learn ${gap.skill} (${gap.proficiency_level || gap.priority} proficiency required — ${gap.reason})`,
         )
       : [
           `Apply directly to top-matching ${effectiveDomain} circulars`,
@@ -179,12 +227,18 @@ export const analyseResume = async (resume = {}, options = {}) => {
   return {
     score: topScore,
     match_score: exactScore,
+    domain_readiness_score: domainSkillAnalysis.domain_readiness_score,
+    domainReadinessScore: domainSkillAnalysis.domain_readiness_score,
     extracted_skills: extractedSkills,
     extractedSkills,
     detected_domain: detectedDomain,
     detectedDomain,
     selected_domain: effectiveDomain,
     selectedDomain: effectiveDomain,
+    domain_ranking: domainRanking,
+    domainRanking,
+    domain_skill_analysis: domainSkillAnalysis,
+    domainSkillAnalysis,
     summary,
     strengths:
       extractedSkills.length > 0

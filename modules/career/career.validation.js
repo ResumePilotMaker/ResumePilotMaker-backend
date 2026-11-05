@@ -82,3 +82,33 @@ export const createJobBody = [
     .isISO8601()
     .withMessage("application_deadline must be a valid date"),
 ];
+
+export const domainSkillsQuery = [
+  query("domain")
+    .optional()
+    .isString()
+    .withMessage("Domain filter must be text")
+    .trim()
+    .isLength({ max: 191 })
+    .withMessage("Domain filter must be 191 characters or fewer"),
+];
+
+export const upsertDomainSkillBody = [
+  body("domain_name")
+    .trim()
+    .notEmpty()
+    .withMessage("domain_name is required")
+    .isLength({ max: 191 }),
+  body("skill_name")
+    .trim()
+    .notEmpty()
+    .withMessage("skill_name is required")
+    .isLength({ max: 191 }),
+  body("proficiency_level")
+    .isIn(["High", "Medium", "Low"])
+    .withMessage("proficiency_level must be High, Medium, or Low"),
+  body("is_core")
+    .optional()
+    .isBoolean()
+    .withMessage("is_core must be a boolean"),
+];

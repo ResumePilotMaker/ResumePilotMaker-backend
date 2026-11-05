@@ -1,7 +1,8 @@
 import { config } from "../../config/env.js";
 import { AppError } from "../../shared/AppError.js";
 import * as careerRepository from "./career.repository.js";
-import { JOB_DOMAINS } from "./career.model.js";
+import { JOB_DOMAINS, toDomainSkillDocument, toDomainSkillRow } from "./career.model.js";
+import { defaultDomainSkills } from "./career.data.js";
 
 const text = (value) => String(value || "").trim();
 
@@ -78,4 +79,22 @@ export const loadDomains = async () => {
   } catch {
     return [...JOB_DOMAINS];
   }
+};
+
+export const loadDomainSkills = async ({ domain = "" } = {}) => {
+  try {
+    const rows = await careerRepository.findDomainSkills({ domain });
+    if (rows.length > 0) return rows;
+  } catch {
+    // Fallback to in-memory seed if called without an active DB connection
+  }
+
+  const normalizedDomain = String(domain || "").trim().toLowerCase();
+  const filtered =
+    normalizedDomain && normalizedDomain !== "all"
+      ? defaultDomainSkills.filter(
+          (item) => String(item.domain_name).toLowerCase() === normalizedDomain,
+        )
+      : defaultDomainSkills;
+  return filtered.map((item) => toDomainSkillDocument(toDomainSkillRow(item)));
 };

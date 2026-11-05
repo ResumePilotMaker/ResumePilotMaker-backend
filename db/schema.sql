@@ -177,4 +177,20 @@ CREATE TABLE IF NOT EXISTS job_circular (
   KEY idx_job_circular_deadline (application_deadline)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS domain_skill (
+  id                CHAR(36)                    NOT NULL,
+  domain_name       VARCHAR(191)                NOT NULL,
+  skill_name        VARCHAR(191)                NOT NULL,
+  proficiency_level ENUM('High','Medium','Low') NOT NULL DEFAULT 'Medium',
+  weight            TINYINT UNSIGNED            NOT NULL DEFAULT 2,
+  is_core           TINYINT(1)                  NOT NULL DEFAULT 1,
+  created_at        DATETIME(3)                 NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at        DATETIME(3)                 NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_domain_skill (domain_name, skill_name),
+  KEY idx_domain_skill_domain_level (domain_name, proficiency_level),
+  KEY idx_domain_skill_skill (skill_name, domain_name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
 
