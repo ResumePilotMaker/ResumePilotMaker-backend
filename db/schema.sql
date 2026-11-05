@@ -161,11 +161,20 @@ CREATE TABLE IF NOT EXISTS templates (
   KEY idx_templates_active (is_active)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-# job circular
-  
+CREATE TABLE IF NOT EXISTS job_circular (
+  id                   CHAR(36)     NOT NULL,
+  company_name         VARCHAR(255) NOT NULL,
+  domain               VARCHAR(191) NOT NULL,
+  job_title            VARCHAR(255) NOT NULL,
+  description          LONGTEXT     NOT NULL,
+  required_skills      JSON         NOT NULL,
+  location             VARCHAR(255) NOT NULL DEFAULT 'Dhaka',
+  work_mode            ENUM('Remote','Hybrid','On-site') NOT NULL DEFAULT 'On-site',
+  application_deadline DATETIME(3)  NOT NULL,
+  created_at           DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (id),
+  KEY idx_job_circular_domain_deadline (domain, application_deadline),
+  KEY idx_job_circular_deadline (application_deadline)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-#  requirement 
-
-
-# lagings of skills 
 

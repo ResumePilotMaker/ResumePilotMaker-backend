@@ -1,23 +1,34 @@
 import { config } from "../../config/env.js";
 import { AppError } from "../../shared/AppError.js";
-import { careerJobs } from "./career.data.js";
+import * as careerRepository from "./career.repository.js";
+import { JOB_DOMAINS } from "./career.model.js";
 
 const text = (value) => String(value || "").trim();
 
 const normalizeJob = (job, index) => {
-  const skills = Array.isArray(job.skills)
-    ? job.skills.map(text).filter(Boolean).slice(0, 30)
+  const skills = Array.isArray(job.required_skills ?? job.skills)
+    ? (job.required_skills ?? job.skills).map(text).filter(Boolean).slice(0, 30)
     : [];
-  if (!text(job.title) || !text(job.company) || !skills.length) {
+  const title = text(job.job_title ?? job.title);
+  const company = text(job.company_name ?? job.company);
+  if (!title || !company || !skills.length) {
     return null;
   }
   return {
     id: text(job.id) || `feed-job-${index + 1}`,
-    title: text(job.title),
-    company: text(job.company),
-    location: text(job.location) || "Bangladesh",
-    workMode: text(job.workMode) || "On-site",
+    company_name: company,
+    company,
+    domain: text(job.domain) || "Software Engineering",
+    job_title: title,
+    title,
+    description: text(job.description),
+    required_skills: skills,
     skills,
+    location: text(job.location) || "Bangladesh",
+    work_mode: text(job.work_mode ?? job.workMode) || "On-site",
+    workMode: text(job.work_mode ?? job.workMode) || "On-site",
+    application_deadline: job.application_deadline ?? job.applicationDeadline ?? null,
+    applicationDeadline: job.application_deadline ?? job.applicationDeadline ?? null,
     match: Number.isFinite(Number(job.match)) ? Math.max(0, Math.min(100, Number(job.match))) : 0,
     posted: text(job.posted) || "Recently posted",
     source: text(job.source) || "Partner feed",
@@ -45,14 +56,26 @@ const loadOwnedFeed = async () => {
   return normalized;
 };
 
-export const getJobSource = () => (config.career.jobFeedUrl ? "owned-feed" : "catalog");
+export const getJobSource = () => (config.career.jobFeedUrl ? "owned-feed" : "database");
 
-export const loadJobs = async () => {
-  if (!config.career.jobFeedUrl) return careerJobs;
+export const loadJobs = async ({ domain = "" } = {}) => {
+  if (config.career.jobFeedUrl) {
+    try {
+      return await loadOwnedFeed();
+    } catch (error) {
+      console.error("Owned job feed unavailable:", error.message);
+      throw AppError.serviceUnavailable("Job feed temporarily unavailable");
+    }
+  }
+
+  return careerRepository.findActiveJobs({ domain });
+};
+
+export const loadDomains = async () => {
   try {
-    return await loadOwnedFeed();
-  } catch (error) {
-    console.error("Owned job feed unavailable:", error.message);
-    throw AppError.serviceUnavailable("Job feed temporarily unavailable");
+    const dbDomains = await careerRepository.findDistinctDomains();
+    return [...new Set([...JOB_DOMAINS, ...dbDomains])];
+  } catch {
+    return [...JOB_DOMAINS];
   }
 };

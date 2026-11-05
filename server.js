@@ -2,6 +2,10 @@ import { createApp } from "./app.js";
 import { config } from "./config/env.js";
 import { assertConnection, closePool } from "./db/pool.js";
 import { runMigrations } from "./db/migrate.js";
+import {
+  startExpiredJobCleanupScheduler,
+  stopExpiredJobCleanupScheduler,
+} from "./modules/career/career.scheduler.js";
 
 /**
  * Process entry point: connect, migrate, then listen.
@@ -26,7 +30,7 @@ const startServer = async () => {
     }
     if (error.code === "ER_BAD_DB_ERROR") {
       console.error(
-        "Database missing. Run: mysql -u root -p < backend/db/bootstrap.sql",
+        "Database missing. Run: npm run db:setup",
       );
     }
     if (error.code === "ECONNREFUSED") {
@@ -36,6 +40,8 @@ const startServer = async () => {
   }
 
   const app = createApp();
+  startExpiredJobCleanupScheduler();
+
   const server = app.listen(config.port, () => {
     console.log(`Server is running on http://localhost:${config.port}`);
   });
@@ -44,6 +50,7 @@ const startServer = async () => {
   // Ctrl-C / container stop signals until it is force-killed.
   const shutdown = async (signal) => {
     console.log(`\n${signal} received, shutting down...`);
+    stopExpiredJobCleanupScheduler();
     server.close(async () => {
       await closePool();
       process.exit(0);

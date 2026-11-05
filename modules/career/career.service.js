@@ -1,101 +1,206 @@
-import { careerJobs, careerSkillGaps } from "./career.data.js";
 import { PDFParse } from "pdf-parse";
 import mammoth from "mammoth";
 import { assertDocxSignature, assertPdfSignature } from "./career.upload.js";
 import { AppError } from "../../shared/AppError.js";
-import { getJobSource, loadJobs } from "./career.provider.js";
+import { getJobSource, loadDomains, loadJobs } from "./career.provider.js";
+import { careerJobs } from "./career.data.js";
+import * as careerRepository from "./career.repository.js";
+import {
+  buildDomainSkillGaps,
+  detectCandidateDomain,
+  extractSkillsFromText,
+  rankJobsAndFindSkillGaps,
+} from "./career.engine.js";
 
-const normalise = (value) => String(value || "").trim().toLowerCase();
+const parseCandidateSkillsParam = (skillsParam) => {
+  if (!skillsParam) return [];
+  if (Array.isArray(skillsParam)) {
+    return skillsParam.map((s) => String(s).trim()).filter(Boolean);
+  }
+  return String(skillsParam)
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+};
 
-const resumeText = (resume) =>
-  [
+export const resumeText = (resume = {}) => {
+  if (typeof resume === "string") return resume;
+  return [
     resume.title,
     resume.summary,
-    resume.skills,
+    resume.text,
+    Array.isArray(resume.skills) ? resume.skills.join(", ") : resume.skills,
     resume.personalInfo?.role,
     resume.personalInfo?.about,
-    ...(resume.experience || []).flatMap((item) => [item.role, item.company, item.summary]),
-    ...(resume.projects || []).flatMap((item) => [item.title, item.tech, item.details]),
+    ...(resume.experiences || resume.experience || []).flatMap((item) => [
+      item.role,
+      item.company,
+      item.summary,
+    ]),
+    ...(resume.projects || []).flatMap((item) => [
+      item.title,
+      item.tech,
+      item.details,
+    ]),
+    ...(resume.certifications || []).flatMap((item) => [item.name, item.issuer]),
+    ...(resume.customSections || []).flatMap((item) => [item.title, item.details]),
   ]
     .filter(Boolean)
-    .join(" ")
-    .toLowerCase();
+    .join(" ");
+};
 
 export const findJobs = (filters = {}) => {
-  const { query = "", location = "All", mode = "All", skill = "" } =
-    typeof filters === "string" ? { query: filters } : filters;
-  const term = normalise(query);
-  const requestedSkill = normalise(skill);
+  const {
+    query = "",
+    domain = "All",
+    location = "All",
+    mode = "All",
+    skill = "",
+    skills = [],
+  } = typeof filters === "string" ? { query: filters } : filters;
 
-  return careerJobs.filter((job) => {
-    const matchesText =
-      !term ||
-      [job.title, job.company, job.location, ...job.skills].some((value) =>
-        normalise(value).includes(term),
-      );
-    const matchesLocation =
-      location === "All" ||
-      (location === "Remote" ? job.workMode === "Remote" : job.location.includes(location));
-    const matchesMode = mode === "All" || job.workMode === mode;
-    const matchesSkill =
-      !requestedSkill ||
-      job.skills.some((value) => normalise(value).includes(requestedSkill));
-    return matchesText && matchesLocation && matchesMode && matchesSkill;
+  const candidateSkills = parseCandidateSkillsParam(skills);
+  return rankJobsAndFindSkillGaps({
+    jobs: careerJobs,
+    candidateSkills,
+    domain,
+    query,
+    location,
+    mode,
+    skill,
   });
 };
 
 export const getJobs = async (filters = {}) => {
-  const jobs = await loadJobs();
+  const {
+    query = "",
+    domain = "All",
+    location = "All",
+    mode = "All",
+    skill = "",
+    skills = "",
+  } = filters;
+
+  const candidateSkills = parseCandidateSkillsParam(skills);
+  const [jobs, domains] = await Promise.all([
+    loadJobs({ domain }),
+    loadDomains(),
+  ]);
   const source = getJobSource();
-  const results = findJobsFrom(jobs, filters);
-  return { jobs: results, source };
-};
-
-const findJobsFrom = (jobs, filters = {}) => {
-  const { query = "", location = "All", mode = "All", skill = "" } =
-    typeof filters === "string" ? { query: filters } : filters;
-  const term = normalise(query);
-  const requestedSkill = normalise(skill);
-
-  return jobs.filter((job) => {
-    const matchesText =
-      !term ||
-      [job.title, job.company, job.location, ...job.skills].some((value) =>
-        normalise(value).includes(term),
-      );
-    const matchesLocation =
-      location === "All" ||
-      (location === "Remote" ? job.workMode === "Remote" : job.location.includes(location));
-    const matchesMode = mode === "All" || job.workMode === mode;
-    const matchesSkill =
-      !requestedSkill ||
-      job.skills.some((value) => normalise(value).includes(requestedSkill));
-    return matchesText && matchesLocation && matchesMode && matchesSkill;
+  const results = rankJobsAndFindSkillGaps({
+    jobs,
+    candidateSkills,
+    domain,
+    query,
+    location,
+    mode,
+    skill,
   });
-};
-
-export const analyseResume = (resume) => {
-  const text = resumeText(resume);
-  const gaps = careerSkillGaps.map((gap) => ({
-    ...gap,
-    progress: text.includes(normalise(gap.skill)) ? 70 : 25,
-  }));
-  const covered = gaps.filter((gap) => gap.progress >= 70).length;
 
   return {
-    score: Math.min(95, 60 + covered * 8),
-    summary: "Your experience is a strong starting point for modern technology roles.",
-    strengths: ["Relevant professional experience", "Transferable technical skills", "Clear career direction"],
-    skillGaps: gaps,
-    nextSteps: [
-      "Add measurable outcomes to two experience bullets",
-      "Build one project that demonstrates a priority skill",
-      "Highlight collaboration and ownership in your resume",
-    ],
+    jobs: results,
+    domains,
+    source,
   };
 };
 
-export const analysePdf = async (file) => {
+export const createJobCircular = async (payload) => {
+  return careerRepository.create(payload);
+};
+
+export const removeJobCircular = async (id) => {
+  return careerRepository.removeById(id);
+};
+
+export const cleanupExpiredJobs = async () => {
+  const deletedCount = await careerRepository.purgeExpiredJobs();
+  return { deletedCount };
+};
+
+export const analyseResume = async (resume = {}, options = {}) => {
+  const rawText = resumeText(resume);
+  const requestedDomain =
+    options.domain && options.domain !== "All" ? String(options.domain).trim() : "";
+
+  const allActiveJobs = await loadJobs({ domain: "" });
+  const extraDbSkills = allActiveJobs.flatMap(
+    (job) => job.required_skills || job.skills || [],
+  );
+
+  const extractedSkills = extractSkillsFromText(rawText, extraDbSkills);
+  const detectedDomain = detectCandidateDomain(
+    extractedSkills,
+    allActiveJobs,
+    rawText,
+  );
+  const effectiveDomain = requestedDomain || detectedDomain;
+
+  const domainScopedJobs = rankJobsAndFindSkillGaps({
+    jobs: allActiveJobs,
+    candidateSkills: extractedSkills,
+    domain: effectiveDomain,
+  });
+
+  const matchedJobs =
+    domainScopedJobs.length > 0
+      ? domainScopedJobs
+      : rankJobsAndFindSkillGaps({
+          jobs: allActiveJobs,
+          candidateSkills: extractedSkills,
+          domain: requestedDomain || "All",
+        });
+
+  const skillGaps = buildDomainSkillGaps(
+    domainScopedJobs.length > 0 ? domainScopedJobs : matchedJobs,
+    effectiveDomain,
+  );
+
+  const topJob = (domainScopedJobs[0] ?? matchedJobs[0]) || null;
+  const topScore = topJob ? topJob.match : 0;
+  const exactScore = topJob ? topJob.match_score : 0;
+
+  const summary =
+    extractedSkills.length > 0
+      ? `Extracted ${extractedSkills.length} skill${extractedSkills.length === 1 ? "" : "s"} (${extractedSkills.join(", ")}) for ${effectiveDomain}. Top match: ${topJob ? `${topJob.job_title} at ${topJob.company_name} (${topJob.match_score}% match)` : "No active circulars in this domain"}.`
+      : `No known technical keywords from the master skill dictionary were detected. Add domain-specific skills for ${effectiveDomain} to improve job matching.`;
+
+  const nextSteps =
+    skillGaps.length > 0
+      ? skillGaps.slice(0, 3).map(
+          (gap) =>
+            `Learn ${gap.skill} (${gap.priority} priority — ${gap.reason})`,
+        )
+      : [
+          `Apply directly to top-matching ${effectiveDomain} circulars`,
+          "Add measurable project outcomes for your matched skills",
+          "Keep your skill keywords aligned with target job circulars",
+        ];
+
+  return {
+    score: topScore,
+    match_score: exactScore,
+    extracted_skills: extractedSkills,
+    extractedSkills,
+    detected_domain: detectedDomain,
+    detectedDomain,
+    selected_domain: effectiveDomain,
+    selectedDomain: effectiveDomain,
+    summary,
+    strengths:
+      extractedSkills.length > 0
+        ? extractedSkills
+        : ["Structured resume layout"],
+    skill_gaps: skillGaps,
+    skillGaps,
+    matched_jobs: matchedJobs,
+    matchedJobs,
+    domain_jobs: domainScopedJobs,
+    domainJobs: domainScopedJobs,
+    nextSteps,
+  };
+};
+
+export const analysePdf = async (file, options = {}) => {
   assertPdfSignature(file);
   const parser = new PDFParse({ data: file.buffer });
   try {
@@ -105,12 +210,12 @@ export const analysePdf = async (file) => {
       throw AppError.badRequest("The PDF does not contain readable text");
     }
 
+    const result = await analyseResume({ summary: text }, options);
     return {
-      ...analyseResume({ summary: text }),
+      ...result,
       source: "pdf",
       pages: parsed.total,
     };
-
   } catch (error) {
     if (error instanceof AppError) {
       throw error;
@@ -121,7 +226,7 @@ export const analysePdf = async (file) => {
   }
 };
 
-export const analyseDocx = async (file) => {
+export const analyseDocx = async (file, options = {}) => {
   assertDocxSignature(file);
   try {
     const parsed = await mammoth.extractRawText({ buffer: file.buffer });
@@ -130,8 +235,9 @@ export const analyseDocx = async (file) => {
       throw AppError.badRequest("The DOCX does not contain readable text");
     }
 
+    const result = await analyseResume({ summary: text }, options);
     return {
-      ...analyseResume({ summary: text }),
+      ...result,
       source: "docx",
     };
   } catch (error) {
