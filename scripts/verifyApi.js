@@ -321,6 +321,8 @@ const main = async () => {
     });
 
     console.log("\nCareer & Job Circulars (Non-AI Engine & Smoke Test)");
+    // Creating job circulars is admin-only: promote this run's own test user.
+    await query(`UPDATE users SET role = 'admin' WHERE email = ?`, [email]);
     const makeMinimalPdf = (text) => {
       const content = `BT /F1 12 Tf 72 720 Td (${text}) Tj ET`;
       const objs = [

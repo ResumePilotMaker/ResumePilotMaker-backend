@@ -1,0 +1,43 @@
+meta {
+  name: Rename Domain
+  type: http
+  seq: 20
+}
+
+put {
+  url: {{baseUrl}}/api/admin/domains/{{newDomain}}
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{adminToken}}
+}
+
+body:json {
+  {
+    "domain_name": "{{newDomain}} Renamed"
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 200) {
+    bru.setVar("newDomain", res.getBody().domain_name);
+  }
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("renamed", function () {
+    const body = res.getBody();
+    expect(body.domain_name).to.contain("Renamed");
+  });
+}
+
+docs {
+  Renames the domain on every `domain_skill` row and every `job_circular` that uses it.
+}

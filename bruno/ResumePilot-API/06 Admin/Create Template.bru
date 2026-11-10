@@ -1,0 +1,59 @@
+meta {
+  name: Create Template
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/admin/templates
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{adminToken}}
+}
+
+body:json {
+  {
+    "id": "{{newTemplateSlug}}",
+    "name": "Bruno Template",
+    "category": "Tech",
+    "layoutStyle": "modern",
+    "description": "Created from Bruno and stored directly in MySQL",
+    "tags": [
+      "bruno",
+      "tech"
+    ],
+    "styling": {
+      "canvas": "bg-white shadow-2xl",
+      "header": "bg-slate-900 text-white p-8",
+      "name": "text-4xl font-bold",
+      "role": "text-xl text-slate-300 mt-2",
+      "heading": "text-lg font-semibold border-b-2 pb-2",
+      "skillContainer": "flex flex-wrap gap-2 mt-3",
+      "skillBadge": "bg-slate-200 px-3 py-1 rounded-full text-sm"
+    },
+    "previewImage": "/templates/china-tech-002.png"
+  }
+}
+
+script:pre-request {
+  bru.setVar("newTemplateSlug", "bruno-template-" + Date.now());
+}
+
+tests {
+  test("status is 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("created", function () {
+    const body = res.getBody();
+    expect(body.template.id).to.equal(bru.getVar("newTemplateSlug"));
+  });
+}
+
+docs {
+  `id` is the slug (lowercase, dash separated). `category`: Corporate | Executive | Tech | Creative.
+}

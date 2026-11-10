@@ -1,0 +1,19 @@
+meta {
+  name: 07 Super Admin
+  seq: 8
+}
+
+auth {
+  mode: inherit
+}
+
+docs {
+  Super admin APIs. One-time setup:
+
+  1. Put `SUPER_ADMIN_EMAIL` (and `SUPER_ADMIN_PASSWORD` for a new account) in `.env`
+  2. `npm run create:super-admin`
+  3. `npm run bruno:generate` (copies the email into the Local environment)
+  4. In Bruno: **Environments -> Local -> superAdminPassword** (secret, stored only on your machine)
+
+  The super admin has every privilege (all admin routes too), cannot be deleted, and its role cannot be changed through the API.
+}

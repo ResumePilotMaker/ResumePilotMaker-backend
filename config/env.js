@@ -38,6 +38,28 @@ export const config = {
     connectionLimit: Number(optional("DB_POOL_SIZE", 10)),
   },
   corsOrigin: optional("CORS_ORIGIN", "http://localhost:5173"),
+  // Used to build links in password-reset / email-change mails.
+  appUrl: optional("APP_URL", "http://localhost:5173"),
+  mail: {
+    // When SMTP_HOST is empty, mails are logged to the console instead of
+    // sent, and (outside production) the token is echoed in the API response
+    // so the flows can be tested without a mail server.
+    host: optional("SMTP_HOST", ""),
+    port: Number(optional("SMTP_PORT", 587)),
+    secure: optional("SMTP_SECURE", "false") === "true",
+    user: optional("SMTP_USER", ""),
+    password: optional("SMTP_PASSWORD", ""),
+    from: optional("MAIL_FROM", "ResumePilot <no-reply@resumepilot.local>"),
+  },
+  tokens: {
+    passwordResetTtlMinutes: Number(optional("PASSWORD_RESET_TTL_MINUTES", 30)),
+    emailChangeTtlMinutes: Number(optional("EMAIL_CHANGE_TTL_MINUTES", 60)),
+  },
+  superAdmin: {
+    email: optional("SUPER_ADMIN_EMAIL", "").trim().toLowerCase(),
+    password: optional("SUPER_ADMIN_PASSWORD", ""),
+    name: optional("SUPER_ADMIN_NAME", "Super Admin"),
+  },
   career: {
     jobFeedUrl: optional("JOB_FEED_URL", ""),
     jobFeedTimeoutMs: Number(optional("JOB_FEED_TIMEOUT_MS", 5000)),

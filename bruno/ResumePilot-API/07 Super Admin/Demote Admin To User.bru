@@ -1,0 +1,33 @@
+meta {
+  name: Demote Admin To User
+  type: http
+  seq: 8
+}
+
+patch {
+  url: {{baseUrl}}/api/admin/users/{{targetUserId}}/role
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{superToken}}
+}
+
+body:json {
+  {
+    "role": "user"
+  }
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("user", function () {
+    const body = res.getBody();
+    expect(body.user.role).to.equal("user");
+  });
+}

@@ -1,5 +1,5 @@
 meta {
-  name: Seed Templates (auth)
+  name: Seed Templates (admin)
   type: http
   seq: 4
 }
@@ -7,11 +7,12 @@ meta {
 post {
   url: {{baseUrl}}/api/templates/seed
   body: json
-  auth: inherit
+  auth: none
 }
 
 headers {
   Content-Type: application/json
+  Authorization: Bearer {{adminToken}}
 }
 
 body:json {
@@ -293,5 +294,5 @@ tests {
 }
 
 docs {
-  Requires `Login - Demo User`. Idempotent: re-seeds the same catalogue.
+  **Admin only.** Requires `Login - Demo Admin`. Replaces the whole catalogue with `data/templatesData.js` (templates created via 06 Admin are removed).
 }

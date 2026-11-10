@@ -16,7 +16,10 @@ export const authMiddleware = async (req, res, next) => {
     // alone made every authenticated request fail with a 401.
     const header = req.headers.authorization || "";
     const bearerToken = header.startsWith("Bearer ") ? header.slice(7).trim() : null;
-    const token = req.cookies?.token || bearerToken;
+    // An explicit Authorization header wins over the cookie: a client that
+    // names a token must act as that account, not as whoever last logged in
+    // and left a cookie behind.
+    const token = bearerToken || req.cookies?.token;
 
     if (!token) {
       return res.status(401).json({ message: "No token, authorization denied" });
@@ -25,12 +28,22 @@ export const authMiddleware = async (req, res, next) => {
     const decoded = jwt.verify(token, config.jwt.secret);
     // Public projection: the password hash never enters the request object,
     // so a handler cannot accidentally serialise it.
-    const user = await authService.getUserById(decoded.id);
+    const sessionUser = await authService.getSessionUserById(decoded.id);
 
-    if (!user) {
+    if (!sessionUser) {
       return res
         .status(401)
         .json({ message: "User not found, authorization denied" });
+    }
+
+    // A password change/reset signs out every token issued before it: each
+    // token carries the password version (`pwv`) it was issued for.
+    const { passwordChangedAt, ...user } = sessionUser;
+    const currentVersion = passwordChangedAt ? new Date(passwordChangedAt).getTime() : 0;
+    if ((decoded.pwv ?? 0) !== currentVersion) {
+      return res.status(401).json({
+        message: "Session expired after a password change, please log in again",
+      });
     }
 
     req.user = user;

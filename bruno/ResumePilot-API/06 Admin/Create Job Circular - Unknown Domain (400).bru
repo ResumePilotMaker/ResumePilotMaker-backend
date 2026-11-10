@@ -1,0 +1,34 @@
+meta {
+  name: Create Job Circular - Unknown Domain (400)
+  type: http
+  seq: 16
+}
+
+post {
+  url: {{baseUrl}}/api/admin/jobs
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{adminToken}}
+}
+
+body:json {
+  {
+    "company_name": "X",
+    "domain": "Atlantis",
+    "job_title": "X",
+    "required_skills": [
+      "X"
+    ],
+    "application_deadline": "2030-01-01"
+  }
+}
+
+tests {
+  test("status is 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+}

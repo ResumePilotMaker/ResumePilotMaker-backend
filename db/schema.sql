@@ -9,8 +9,19 @@ CREATE TABLE IF NOT EXISTS users (
   name       VARCHAR(255) NOT NULL,
   email      VARCHAR(255) NOT NULL,
   password   VARCHAR(255) NOT NULL,
+  -- Access level. Exactly one account should be super_admin; it is created
+  -- from SUPER_ADMIN_EMAIL by `npm run create:super-admin`, never via the API.
+  role       ENUM('user','admin','super_admin') NOT NULL DEFAULT 'user',
+  phone      VARCHAR(50)  NOT NULL DEFAULT '',
+  location   VARCHAR(255) NOT NULL DEFAULT '',
+  bio        TEXT         NULL,
+  -- Tokens issued before this instant are rejected (password change/reset
+  -- signs out every other session).
+  password_changed_at DATETIME(3) NULL,
   created_at DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
   PRIMARY KEY (id),
+  KEY idx_users_role (role),
   -- Enforces the old Mongoose `unique: true`. Emails are lower-cased by the
   -- service before they reach here, so this also acts as the case-insensitive
   -- guard the application relies on.
@@ -192,5 +203,21 @@ CREATE TABLE IF NOT EXISTS domain_skill (
   KEY idx_domain_skill_skill (skill_name, domain_name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-
-
+-- Single-use tokens for password reset and email change. Only a SHA-256 hash
+-- of the token is stored, so a database leak cannot be used to take over
+-- accounts.
+CREATE TABLE IF NOT EXISTS user_tokens (
+  id          CHAR(36)     NOT NULL,
+  user_id     CHAR(36)     NOT NULL,
+  type        ENUM('password_reset','email_change') NOT NULL,
+  token_hash  CHAR(64)     NOT NULL,
+  new_email   VARCHAR(255) NULL,
+  expires_at  DATETIME(3)  NOT NULL,
+  used_at     DATETIME(3)  NULL,
+  created_at  DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_user_tokens_hash (token_hash),
+  KEY idx_user_tokens_user_type (user_id, type),
+  CONSTRAINT fk_user_tokens_user FOREIGN KEY (user_id)
+    REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

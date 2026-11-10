@@ -1,0 +1,31 @@
+meta {
+  name: Get My Profile
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/users/me
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accountToken}}
+}
+
+vars:pre-request {
+  accountToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjJlYjZkZjY5LWYwODktNGYzZC05NDVlLTIxODBlMDI3NjI0NiIsInB3diI6MCwiaWF0IjoxNzk0MjkyMTU2LCJleHAiOjE3OTQyOTU3NTZ9.RrUN1Tf2AxajrP6UhSc6TpscoaKA6ytSnulCZtb-yTw
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("own profile, no hash", function () {
+    const body = res.getBody();
+    expect(body.user.email).to.equal(bru.getVar("accountEmail"));
+    expect(body.user).to.not.have.property("password");
+  });
+}

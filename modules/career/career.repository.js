@@ -152,36 +152,42 @@ export const countDomainSkills = async () => {
   return Number(rows[0]?.total ?? 0);
 };
 
-export const seedDefaultDomainSkills = async (items = defaultDomainSkills) => {
+/**
+ * Inserts default domain_skill rows that are MISSING. Existing rows are never
+ * overwritten, so admin edits (proficiency, weight, is_core) survive restarts.
+ * With `onlyIfEmpty`, nothing is inserted unless the table is empty — used at
+ * boot so a renamed/removed default domain is not resurrected.
+ */
+export const seedDefaultDomainSkills = async (
+  items = defaultDomainSkills,
+  { onlyIfEmpty = false } = {},
+) => {
+  if (onlyIfEmpty && (await countDomainSkills()) > 0) {
+    return 0;
+  }
   const rows = items.map(toDomainSkillRow);
-  let inserted = 0;
+  const existingRows = await query(`SELECT domain_name, skill_name FROM domain_skill`, []);
+  const existing = new Set(
+    existingRows.map((r) => `${r.domain_name.toLowerCase()}\u0000${r.skill_name.toLowerCase()}`),
+  );
+  const missing = rows.filter(
+    (row) => !existing.has(`${row.domain_name.toLowerCase()}\u0000${row.skill_name.toLowerCase()}`),
+  );
+  if (missing.length === 0) return 0;
 
   await withTransaction(async (connection) => {
-    for (const row of rows) {
-      const [result] = await connection.execute(
+    for (const row of missing) {
+      await connection.execute(
         `INSERT INTO domain_skill
            (id, domain_name, skill_name, proficiency_level, weight, is_core)
-         VALUES (?, ?, ?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE
-           proficiency_level = VALUES(proficiency_level),
-           weight = VALUES(weight),
-           is_core = VALUES(is_core)`,
-        [
-          row.id,
-          row.domain_name,
-          row.skill_name,
-          row.proficiency_level,
-          row.weight,
-          row.is_core,
-        ],
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [row.id, row.domain_name, row.skill_name, row.proficiency_level, row.weight, row.is_core],
       );
-      if (Number(result?.affectedRows ?? 0) === 1) {
-        inserted += 1;
-      }
     }
   });
-  return inserted;
+  return missing.length;
 };
+
 
 export const findDomainSkills = async ({ domain = "" } = {}) => {
   const normalizedDomain = String(domain || "").trim();
@@ -378,4 +384,161 @@ export const analyzeDomainSkillGapViaSql = async (
   `;
 
   return query(sql, [...cleanSkills, cleanDomain]);
+};
+
+/* ==========================================================================
+   Admin: job circular + domain skill management
+   ========================================================================== */
+
+/** Every circular, including expired ones (admin view). */
+export const findAllJobsForAdmin = async ({ domain = "", includeExpired = true } = {}) => {
+  const where = [];
+  const params = [];
+  if (domain) {
+    where.push("LOWER(domain) = LOWER(?)");
+    params.push(domain);
+  }
+  if (!includeExpired) {
+    where.push("application_deadline >= CURRENT_DATE");
+  }
+  const rows = await query(
+    `SELECT ${JOB_CIRCULAR_COLUMNS}
+       FROM job_circular
+       ${where.length ? `WHERE ${where.join(" AND ")}` : ""}
+      ORDER BY created_at DESC`,
+    params,
+  );
+  return rows.map(toJobCircularDocument);
+};
+
+const JOB_UPDATABLE = {
+  company_name: (v) => String(v).trim(),
+  domain: (v) => String(v).trim(),
+  job_title: (v) => String(v).trim(),
+  description: (v) => String(v ?? "").trim(),
+  required_skills: (v) =>
+    JSON.stringify([...new Set(v.map((s) => String(s).trim()).filter(Boolean))]),
+  location: (v) => String(v).trim(),
+  work_mode: (v) => v,
+  application_deadline: (v) => new Date(v),
+};
+
+/** Partial update; returns the updated circular or null when not found. */
+export const updateJob = async (id, changes = {}) => {
+  const sets = [];
+  const params = [];
+  for (const [column, convert] of Object.entries(JOB_UPDATABLE)) {
+    if (changes[column] === undefined) continue;
+    sets.push(`${column} = ?`);
+    params.push(convert(changes[column]));
+  }
+  if (sets.length > 0) {
+    const result = await query(
+      `UPDATE job_circular SET ${sets.join(", ")} WHERE id = ?`,
+      [...params, id],
+    );
+    if (Number(result?.affectedRows ?? 0) === 0) return null;
+  }
+  return findById(id);
+};
+
+/** Distinct domains with their skill counts. */
+export const listDomainSummaries = async () => {
+  const rows = await query(
+    `SELECT domain_name,
+            COUNT(*) AS skill_count,
+            SUM(proficiency_level = 'High') AS high_count,
+            SUM(proficiency_level = 'Medium') AS medium_count,
+            SUM(proficiency_level = 'Low') AS low_count
+       FROM domain_skill
+      GROUP BY domain_name
+      ORDER BY domain_name ASC`,
+    [],
+  );
+  return rows.map((row) => ({
+    domain_name: row.domain_name,
+    skill_count: Number(row.skill_count),
+    high_count: Number(row.high_count),
+    medium_count: Number(row.medium_count),
+    low_count: Number(row.low_count),
+  }));
+};
+
+/** Canonical stored spelling of a domain (case-insensitive), or null. */
+export const findDomainName = async (domainName) => {
+  const rows = await query(
+    `SELECT domain_name FROM domain_skill WHERE LOWER(domain_name) = LOWER(?) LIMIT 1`,
+    [String(domainName || "").trim()],
+  );
+  return rows[0]?.domain_name ?? null;
+};
+
+/** Existing skill names (lower-cased) for a domain. */
+export const findSkillNamesForDomain = async (domainName) => {
+  const rows = await query(
+    `SELECT skill_name FROM domain_skill WHERE LOWER(domain_name) = LOWER(?)`,
+    [domainName],
+  );
+  return new Set(rows.map((row) => row.skill_name.toLowerCase()));
+};
+
+/** Inserts many domain_skill rows atomically. */
+export const insertDomainSkills = async (items = []) => {
+  const rows = items.map(toDomainSkillRow);
+  await withTransaction(async (connection) => {
+    for (const row of rows) {
+      await connection.execute(
+        `INSERT INTO domain_skill
+           (id, domain_name, skill_name, proficiency_level, weight, is_core)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [row.id, row.domain_name, row.skill_name, row.proficiency_level, row.weight, row.is_core],
+      );
+    }
+  });
+  return findDomainSkills({ domain: rows[0]?.domain_name ?? "" });
+};
+
+/** Partial update of one domain_skill row; null when not found. */
+export const updateDomainSkillById = async (id, changes = {}) => {
+  const sets = [];
+  const params = [];
+  if (changes.skill_name !== undefined) {
+    sets.push("skill_name = ?");
+    params.push(String(changes.skill_name).trim());
+  }
+  if (changes.proficiency_level !== undefined) {
+    sets.push("proficiency_level = ?");
+    params.push(changes.proficiency_level);
+  }
+  if (changes.weight !== undefined) {
+    sets.push("weight = ?");
+    params.push(Number(changes.weight));
+  }
+  if (changes.is_core !== undefined) {
+    sets.push("is_core = ?");
+    params.push(changes.is_core ? 1 : 0);
+  }
+  const existing = await findDomainSkillById(id);
+  if (!existing) return null;
+  if (sets.length > 0) {
+    await query(`UPDATE domain_skill SET ${sets.join(", ")} WHERE id = ?`, [...params, id]);
+  }
+  return findDomainSkillById(id);
+};
+
+/** Renames a domain across domain_skill and job_circular in one transaction. */
+export const renameDomain = async (from, to) => {
+  let updated = 0;
+  await withTransaction(async (connection) => {
+    const [skills] = await connection.execute(
+      `UPDATE domain_skill SET domain_name = ? WHERE LOWER(domain_name) = LOWER(?)`,
+      [to, from],
+    );
+    await connection.execute(
+      `UPDATE job_circular SET domain = ? WHERE LOWER(domain) = LOWER(?)`,
+      [to, from],
+    );
+    updated = Number(skills?.affectedRows ?? 0);
+  });
+  return updated;
 };

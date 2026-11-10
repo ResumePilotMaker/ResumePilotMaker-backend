@@ -1,0 +1,30 @@
+meta {
+  name: Delete User
+  type: http
+  seq: 13
+}
+
+delete {
+  url: {{baseUrl}}/api/admin/users/{{targetUserId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{superToken}}
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("deleted", function () {
+    const body = res.getBody();
+    expect(body.deleted_user_id).to.equal(bru.getVar("targetUserId"));
+  });
+}
+
+docs {
+  Deletes the account; its resumes are removed by ON DELETE CASCADE.
+}

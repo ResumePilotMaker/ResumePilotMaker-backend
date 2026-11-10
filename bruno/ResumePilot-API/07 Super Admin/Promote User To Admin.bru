@@ -1,0 +1,33 @@
+meta {
+  name: Promote User To Admin
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/api/admin/users/{{targetUserId}}/role
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{superToken}}
+}
+
+body:json {
+  {
+    "role": "admin"
+  }
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("admin", function () {
+    const body = res.getBody();
+    expect(body.user.role).to.equal("admin");
+  });
+}

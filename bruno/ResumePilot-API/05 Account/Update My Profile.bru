@@ -1,0 +1,45 @@
+meta {
+  name: Update My Profile
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/api/users/me
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{accountToken}}
+}
+
+body:json {
+  {
+    "name": "Bruno Account Updated",
+    "phone": "+8801700000000",
+    "location": "Dhaka",
+    "bio": "Updated from Bruno"
+  }
+}
+
+vars:pre-request {
+  accountToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjJlYjZkZjY5LWYwODktNGYzZC05NDVlLTIxODBlMDI3NjI0NiIsInB3diI6MCwiaWF0IjoxNzk0MjkyMTU2LCJleHAiOjE3OTQyOTU3NTZ9.RrUN1Tf2AxajrP6UhSc6TpscoaKA6ytSnulCZtb-yTw
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("updated", function () {
+    const body = res.getBody();
+    expect(body.user.name).to.equal("Bruno Account Updated");
+    expect(body.user.location).to.equal("Dhaka");
+  });
+}
+
+docs {
+  Partial update. Allowed fields: `name`, `phone`, `location`, `bio`. Email and role cannot be changed here.
+}

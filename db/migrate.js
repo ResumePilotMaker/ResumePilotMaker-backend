@@ -19,21 +19,51 @@ const RESUMES_COLUMNS_TO_ADD = [
   ["pi_website", "VARCHAR(255) NOT NULL DEFAULT ''"],
 ];
 
-const upgradeExistingResumesTable = async (connection) => {
+// Columns added to `users` for roles, profile and session invalidation.
+const USERS_COLUMNS_TO_ADD = [
+  ["role", "ENUM('user','admin','super_admin') NOT NULL DEFAULT 'user'"],
+  ["phone", "VARCHAR(50) NOT NULL DEFAULT ''"],
+  ["location", "VARCHAR(255) NOT NULL DEFAULT ''"],
+  ["bio", "TEXT NULL"],
+  ["password_changed_at", "DATETIME(3) NULL"],
+  [
+    "updated_at",
+    "DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)",
+  ],
+];
+
+const addMissingColumns = async (connection, table, columnsToAdd) => {
   const [columns] = await connection.query(
     `SELECT COLUMN_NAME
        FROM information_schema.COLUMNS
-      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'resumes'`,
+      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?`,
+    [table],
   );
   const existing = new Set(columns.map((column) => column.COLUMN_NAME));
 
   let applied = 0;
-  for (const [name, definition] of RESUMES_COLUMNS_TO_ADD) {
+  for (const [name, definition] of columnsToAdd) {
     if (existing.has(name)) continue;
-    // Both the column name and its definition are internal constants, never
+    // Table, column name and definition are internal constants, never
     // request data, so this DDL remains safe without dynamic user input.
-    await connection.query(`ALTER TABLE resumes ADD COLUMN ${name} ${definition}`);
+    await connection.query(`ALTER TABLE ${table} ADD COLUMN ${name} ${definition}`);
     applied += 1;
+  }
+  return applied;
+};
+
+const upgradeExistingResumesTable = (connection) =>
+  addMissingColumns(connection, "resumes", RESUMES_COLUMNS_TO_ADD);
+
+const upgradeExistingUsersTable = async (connection) => {
+  const applied = await addMissingColumns(connection, "users", USERS_COLUMNS_TO_ADD);
+  const [indexes] = await connection.query(
+    `SELECT 1 FROM information_schema.STATISTICS
+      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users'
+        AND INDEX_NAME = 'idx_users_role' LIMIT 1`,
+  );
+  if (indexes.length === 0) {
+    await connection.query(`ALTER TABLE users ADD KEY idx_users_role (role)`);
   }
   return applied;
 };
@@ -73,6 +103,10 @@ export const runMigrations = async () => {
     if (upgradedColumns > 0) {
       console.log(`Upgraded resumes table (${upgradedColumns} columns added)`);
     }
+    const upgradedUserColumns = await upgradeExistingUsersTable(connection);
+    if (upgradedUserColumns > 0) {
+      console.log(`Upgraded users table (${upgradedUserColumns} columns added)`);
+    }
   } finally {
     connection.release();
   }
@@ -82,7 +116,7 @@ export const runMigrations = async () => {
     console.log(`Seeded ${seededJobs} default job circulars`);
   }
 
-  const seededDomainSkills = await seedDefaultDomainSkills();
+  const seededDomainSkills = await seedDefaultDomainSkills(undefined, { onlyIfEmpty: true });
   if (seededDomainSkills > 0) {
     console.log(`Seeded ${seededDomainSkills} default domain_skill records`);
   }

@@ -1,13 +1,17 @@
 meta {
-  name: Cleanup Expired Jobs
+  name: Cleanup Expired Jobs (admin)
   type: http
-  seq: 6
+  seq: 7
 }
 
 delete {
   url: {{baseUrl}}/api/career/jobs/expired
   body: none
   auth: none
+}
+
+headers {
+  Authorization: Bearer {{adminToken}}
 }
 
 tests {

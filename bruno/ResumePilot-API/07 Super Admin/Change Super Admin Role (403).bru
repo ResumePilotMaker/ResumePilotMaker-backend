@@ -1,0 +1,28 @@
+meta {
+  name: Change Super Admin Role (403)
+  type: http
+  seq: 11
+}
+
+patch {
+  url: {{baseUrl}}/api/admin/users/{{superAdminId}}/role
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{superToken}}
+}
+
+body:json {
+  {
+    "role": "user"
+  }
+}
+
+tests {
+  test("status is 403", function () {
+    expect(res.getStatus()).to.equal(403);
+  });
+}

@@ -1,0 +1,22 @@
+meta {
+  name: Get Created Template (public)
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/api/templates/{{newTemplateSlug}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("persisted", function () {
+    const body = res.getBody();
+    expect(body.template.name).to.equal("Bruno Template v2");
+  });
+}

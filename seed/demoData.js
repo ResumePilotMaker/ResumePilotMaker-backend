@@ -16,6 +16,17 @@ export const DEMO_USER = Object.freeze({
   password: "Demo@12345",
 });
 
+/**
+ * Demo ADMIN account (role = admin) for the Bruno "06 Admin" folder.
+ * The SUPER admin is never seeded: it comes from SUPER_ADMIN_EMAIL via
+ * `npm run create:super-admin`.
+ */
+export const DEMO_ADMIN = Object.freeze({
+  name: "Demo Admin",
+  email: "demo-admin@resumepilot.dev",
+  password: "Admin@12345",
+});
+
 /** Fixed id so the Bruno environment can address the seeded resume directly. */
 export const DEMO_RESUME_ID = "de300000-0000-4000-8000-000000000001";
 

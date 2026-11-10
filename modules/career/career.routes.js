@@ -1,5 +1,7 @@
 import express from "express";
 import { validate } from "../../middleware/validate.js";
+import { authMiddleware } from "../../middleware/auth.js";
+import { requireAdmin } from "../../middleware/requireRole.js";
 import * as careerController from "./career.controller.js";
 import {
   analyseBody,
@@ -13,8 +15,9 @@ import { resumeUpload } from "./career.upload.js";
 const router = express.Router();
 
 router.get("/jobs", jobsQuery, validate, careerController.jobs);
-router.post("/jobs", createJobBody, validate, careerController.createJob);
-router.delete("/jobs/expired", careerController.cleanupExpired);
+// Writes are admin-only (they were previously open to anyone).
+router.post("/jobs", authMiddleware, requireAdmin, createJobBody, validate, careerController.createJob);
+router.delete("/jobs/expired", authMiddleware, requireAdmin, careerController.cleanupExpired);
 router.get(
   "/domain-skills",
   domainSkillsQuery,
@@ -23,6 +26,8 @@ router.get(
 );
 router.post(
   "/domain-skills",
+  authMiddleware,
+  requireAdmin,
   upsertDomainSkillBody,
   validate,
   careerController.upsertDomainSkill,

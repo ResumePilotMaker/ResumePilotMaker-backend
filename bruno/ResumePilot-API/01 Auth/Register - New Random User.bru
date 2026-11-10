@@ -22,10 +22,6 @@ body:json {
   }
 }
 
-vars:pre-request {
-  registerEmail: fahad2@gmail.com
-}
-
 script:pre-request {
   bru.setVar("registerEmail", "bruno_" + Date.now() + "@example.com");
 }
@@ -34,7 +30,7 @@ tests {
   test("status is 201", function () {
     expect(res.getStatus()).to.equal(201);
   });
-  
+
   test("returns user + token", function () {
     const body = res.getBody();
     expect(body.success).to.equal(true);

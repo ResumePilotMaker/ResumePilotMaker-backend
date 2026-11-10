@@ -1,0 +1,28 @@
+meta {
+  name: Login With New Email
+  type: http
+  seq: 16
+}
+
+post {
+  url: {{baseUrl}}/api/auth/login
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "{{accountEmail}}",
+    "password": "{{accountPassword}}"
+  }
+}
+
+tests {
+  test("status is 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

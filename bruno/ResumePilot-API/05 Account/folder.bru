@@ -1,0 +1,14 @@
+meta {
+  name: 05 Account
+  seq: 6
+}
+
+auth {
+  mode: inherit
+}
+
+docs {
+  Self-service account APIs on a **fresh throwaway user** (so the demo user is never changed): profile, password change, forgot/reset password, email change.
+
+  Reset and email-change tokens are normally emailed. In development **without SMTP_HOST** the API also returns them as `dev_token`, which these requests store automatically. With SMTP configured, paste the token from the mail into the `resetToken` / `emailChangeToken` runtime variables.
+}

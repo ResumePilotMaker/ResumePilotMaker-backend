@@ -1,0 +1,45 @@
+meta {
+  name: Login - Demo Admin
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/auth/login
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "{{demoAdminEmail}}",
+    "password": "{{demoAdminPassword}}"
+  }
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body && body.token) {
+    bru.setVar("adminToken", body.token);
+    bru.setVar("adminUserId", body.user._id);
+  }
+}
+
+tests {
+  test("status is 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("role is admin", function () {
+    const body = res.getBody();
+    expect(body.user.role).to.equal("admin");
+  });
+}
+
+docs {
+  Seeded by `npm run seed:demo` with role **admin**. Saves `adminToken` (used by 02 Templates seed, 04 Career writes and 06 Admin).
+}

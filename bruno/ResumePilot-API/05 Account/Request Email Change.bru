@@ -1,0 +1,49 @@
+meta {
+  name: Request Email Change
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/api/users/me/email
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{accountToken}}
+}
+
+body:json {
+  {
+    "new_email": "{{accountNewEmail}}",
+    "password": "{{accountPassword}}"
+  }
+}
+
+script:pre-request {
+  bru.setVar("accountNewEmail", "bruno_new_" + Date.now() + "@example.com");
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body && body.dev_token) {
+    bru.setVar("emailChangeToken", body.dev_token);
+  }
+}
+
+tests {
+  test("status is 202", function () {
+    expect(res.getStatus()).to.equal(202);
+  });
+
+  test("pending", function () {
+    const body = res.getBody();
+    expect(body.pending_email).to.equal(bru.getVar("accountNewEmail"));
+  });
+}
+
+docs {
+  Requires the current password. A confirmation link is sent to the **new** address; the email only changes after confirmation.
+}

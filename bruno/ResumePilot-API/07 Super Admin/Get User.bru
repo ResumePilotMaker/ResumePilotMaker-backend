@@ -1,0 +1,26 @@
+meta {
+  name: Get User
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/admin/users/{{targetUserId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{superToken}}
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("target", function () {
+    const body = res.getBody();
+    expect(body.user.email).to.equal(bru.getVar("targetEmail"));
+  });
+}

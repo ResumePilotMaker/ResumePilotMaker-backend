@@ -11,7 +11,8 @@ import {
   seedDefaultJobsIfEmpty,
 } from "../modules/career/career.repository.js";
 import { defaultDomainSkills, defaultJobCirculars } from "../modules/career/career.data.js";
-import { DEMO_RESUME, DEMO_RESUME_ID, DEMO_USER } from "./demoData.js";
+import { DEMO_ADMIN, DEMO_RESUME, DEMO_RESUME_ID, DEMO_USER } from "./demoData.js";
+import { ROLES } from "../modules/auth/user.model.js";
 
 /**
  * Seeds everything the Bruno collection expects, in one idempotent step:
@@ -29,23 +30,31 @@ import { DEMO_RESUME, DEMO_RESUME_ID, DEMO_USER } from "./demoData.js";
 
 const SALT_ROUNDS = 10;
 
-const upsertDemoUser = async () => {
-  const email = normalizeEmail(DEMO_USER.email);
-  const passwordHash = await bcrypt.hash(DEMO_USER.password, SALT_ROUNDS);
+/**
+ * Creates or resets a demo account: password, role and session version are
+ * all reset so Bruno always starts from a known state.
+ */
+const upsertAccount = async ({ name, email: rawEmail, password }, role) => {
+  const email = normalizeEmail(rawEmail);
+  const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
   const existing = await userRepository.findByEmail(email);
 
   if (existing) {
-    await query(`UPDATE users SET name = ?, password = ? WHERE id = ?`, [
-      DEMO_USER.name,
-      passwordHash,
-      existing._id,
-    ]);
+    if (existing.role === ROLES.SUPER_ADMIN) {
+      throw new Error(`${email} is the super admin; refusing to reset it as a demo account`);
+    }
+    await query(
+      `UPDATE users SET name = ?, password = ?, role = ?, password_changed_at = NULL WHERE id = ?`,
+      [name, passwordHash, role, existing._id],
+    );
     return { user: existing, created: false };
   }
 
-  const user = await userRepository.create({ name: DEMO_USER.name, email, passwordHash });
+  const user = await userRepository.create({ name, email, passwordHash, role });
   return { user, created: true };
 };
+
+const upsertDemoUser = () => upsertAccount(DEMO_USER, ROLES.USER);
 
 const upsertDemoResume = async (userId) => {
   const rows = await query(`SELECT user_id FROM resumes WHERE id = ? LIMIT 1`, [
@@ -79,10 +88,13 @@ const seedDemo = async () => {
     const jobs = await seedDefaultJobsIfEmpty(defaultJobCirculars);
     const skills = await seedDefaultDomainSkills(defaultDomainSkills);
     console.log(`Job circulars:  ${jobs} inserted (existing rows kept)`);
-    console.log(`Domain skills:  ${skills} rows affected`);
+    console.log(`Domain skills:  ${skills} missing rows inserted (existing rows kept)`);
 
     const { user, created: userCreated } = await upsertDemoUser();
     console.log(`Demo user:      ${DEMO_USER.email} (${userCreated ? "created" : "reset"})`);
+
+    const { created: adminCreated } = await upsertAccount(DEMO_ADMIN, ROLES.ADMIN);
+    console.log(`Demo admin:     ${DEMO_ADMIN.email} (${adminCreated ? "created" : "reset"})`);
 
     const { created: resumeCreated } = await upsertDemoResume(user._id);
     console.log(`Demo resume:    ${DEMO_RESUME_ID} (${resumeCreated ? "created" : "reset"})`);
@@ -90,6 +102,7 @@ const seedDemo = async () => {
     console.log("\nLogin with:");
     console.log(`  email:    ${DEMO_USER.email}`);
     console.log(`  password: ${DEMO_USER.password}`);
+    console.log(`  admin:    ${DEMO_ADMIN.email} / ${DEMO_ADMIN.password}`);
   } catch (error) {
     console.error("Error seeding demo data:", error.message);
     process.exitCode = 1;

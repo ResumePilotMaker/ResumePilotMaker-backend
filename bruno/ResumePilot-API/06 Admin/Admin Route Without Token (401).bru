@@ -1,0 +1,21 @@
+meta {
+  name: Admin Route Without Token (401)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/admin/templates
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer invalid-token
+}
+
+tests {
+  test("status is 401", function () {
+    expect(res.getStatus()).to.equal(401);
+  });
+}
