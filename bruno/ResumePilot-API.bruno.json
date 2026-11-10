@@ -400,8 +400,48 @@
         },
         {
           "type": "http-request",
-          "name": "Me",
+          "name": "Login - Demo Admin",
           "seq": 6,
+          "request": {
+            "url": "{{baseUrl}}/api/auth/login",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"email\": \"{{demoAdminEmail}}\",\n  \"password\": \"{{demoAdminPassword}}\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": "const body = res.getBody();\nif (body && body.token) {\n  bru.setVar(\"adminToken\", body.token);\n  bru.setVar(\"adminUserId\", body.user._id);\n}"
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 201\", function () {\n  expect(res.getStatus()).to.equal(201);\n});\n\ntest(\"role is admin\", function () {\n  const body = res.getBody();\n  expect(body.user.role).to.equal(\"admin\");\n});",
+            "docs": "Seeded by `npm run seed:demo` with role **admin**. Saves `adminToken` (used by 02 Templates seed, 04 Career writes and 06 Admin)."
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Me",
+          "seq": 7,
           "request": {
             "url": "{{baseUrl}}/api/auth/me",
             "method": "GET",
@@ -435,7 +475,7 @@
         {
           "type": "http-request",
           "name": "Logout",
-          "seq": 7,
+          "seq": 8,
           "request": {
             "url": "{{baseUrl}}/api/auth/logout",
             "method": "POST",
@@ -469,7 +509,7 @@
         {
           "type": "http-request",
           "name": "Me - Invalid Token (401)",
-          "seq": 8,
+          "seq": 9,
           "request": {
             "url": "{{baseUrl}}/api/auth/me",
             "method": "GET",
@@ -522,7 +562,7 @@
           "name": "02 Templates",
           "seq": 3
         },
-        "docs": "List and get are public. Seed requires auth and **replaces** the catalogue with `data/templatesData.js` (same data as `npm run seed`)."
+        "docs": "List and get are public. Seed is **admin-only** and **replaces** the catalogue with `data/templatesData.js` (same data as `npm run seed`)."
       },
       "items": [
         {
@@ -629,7 +669,7 @@
         },
         {
           "type": "http-request",
-          "name": "Seed Templates (auth)",
+          "name": "Seed Templates (admin)",
           "seq": 4,
           "request": {
             "url": "{{baseUrl}}/api/templates/seed",
@@ -638,6 +678,11 @@
               {
                 "name": "Content-Type",
                 "value": "application/json",
+                "enabled": true
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer {{adminToken}}",
                 "enabled": true
               }
             ],
@@ -652,7 +697,7 @@
               "multipartForm": []
             },
             "auth": {
-              "mode": "inherit"
+              "mode": "none"
             },
             "script": {
               "req": "",
@@ -664,7 +709,7 @@
             },
             "assertions": [],
             "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"count matches\", function () {\n  const body = res.getBody();\n  expect(body.count).to.equal(10);\n});",
-            "docs": "Requires `Login - Demo User`. Idempotent: re-seeds the same catalogue."
+            "docs": "**Admin only.** Requires `Login - Demo Admin`. Replaces the whole catalogue with `data/templatesData.js` (templates created via 06 Admin are removed)."
           }
         }
       ]
@@ -987,7 +1032,7 @@
           "name": "04 Career",
           "seq": 5
         },
-        "docs": "Job circulars, domain skills and resume analysis. These routes are public."
+        "docs": "Job circulars, domain skills and resume analysis. Reads and analysis are public; writes (create job, cleanup, upsert domain skill) are **admin-only** and use `adminToken`."
       },
       "items": [
         {
@@ -1138,7 +1183,7 @@
         },
         {
           "type": "http-request",
-          "name": "Create Job",
+          "name": "Create Job - Normal User (403)",
           "seq": 4,
           "request": {
             "url": "{{baseUrl}}/api/career/jobs",
@@ -1147,6 +1192,56 @@
               {
                 "name": "Content-Type",
                 "value": "application/json",
+                "enabled": true
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer {{token}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"company_name\": \"ResumePilot Demo Corp\",\n  \"domain\": \"Software Engineering\",\n  \"job_title\": \"Node.js Backend Engineer (Demo)\",\n  \"description\": \"Demo job circular created from the Bruno collection. Build REST APIs with Node.js, Express and MySQL.\",\n  \"required_skills\": [\n    \"Node.js\",\n    \"Express\",\n    \"MySQL\",\n    \"REST API\"\n  ],\n  \"location\": \"Dhaka\",\n  \"work_mode\": \"Hybrid\",\n  \"application_deadline\": \"2030-01-01\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 403\", function () {\n  expect(res.getStatus()).to.equal(403);\n});",
+            "docs": "Job circular writes are admin-only."
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Create Job (admin)",
+          "seq": 5,
+          "request": {
+            "url": "{{baseUrl}}/api/career/jobs",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer {{adminToken}}",
                 "enabled": true
               }
             ],
@@ -1179,7 +1274,7 @@
         {
           "type": "http-request",
           "name": "Create Job - Validation Error (400)",
-          "seq": 5,
+          "seq": 6,
           "request": {
             "url": "{{baseUrl}}/api/career/jobs",
             "method": "POST",
@@ -1187,6 +1282,11 @@
               {
                 "name": "Content-Type",
                 "value": "application/json",
+                "enabled": true
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer {{adminToken}}",
                 "enabled": true
               }
             ],
@@ -1218,12 +1318,18 @@
         },
         {
           "type": "http-request",
-          "name": "Cleanup Expired Jobs",
-          "seq": 6,
+          "name": "Cleanup Expired Jobs (admin)",
+          "seq": 7,
           "request": {
             "url": "{{baseUrl}}/api/career/jobs/expired",
             "method": "DELETE",
-            "headers": [],
+            "headers": [
+              {
+                "name": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "enabled": true
+              }
+            ],
             "params": [],
             "body": {
               "mode": "none",
@@ -1253,7 +1359,7 @@
         {
           "type": "http-request",
           "name": "List Domain Skills",
-          "seq": 7,
+          "seq": 8,
           "request": {
             "url": "{{baseUrl}}/api/career/domain-skills",
             "method": "GET",
@@ -1287,7 +1393,7 @@
         {
           "type": "http-request",
           "name": "List Domain Skills - By Domain",
-          "seq": 8,
+          "seq": 9,
           "request": {
             "url": "{{baseUrl}}/api/career/domain-skills?domain={{domain}}",
             "method": "GET",
@@ -1327,8 +1433,8 @@
         },
         {
           "type": "http-request",
-          "name": "Upsert Domain Skill",
-          "seq": 9,
+          "name": "Upsert Domain Skill (admin)",
+          "seq": 10,
           "request": {
             "url": "{{baseUrl}}/api/career/domain-skills",
             "method": "POST",
@@ -1336,6 +1442,11 @@
               {
                 "name": "Content-Type",
                 "value": "application/json",
+                "enabled": true
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer {{adminToken}}",
                 "enabled": true
               }
             ],
@@ -1368,7 +1479,7 @@
         {
           "type": "http-request",
           "name": "Analyse Resume (JSON)",
-          "seq": 10,
+          "seq": 11,
           "request": {
             "url": "{{baseUrl}}/api/career/analyse",
             "method": "POST",
@@ -1408,7 +1519,7 @@
         {
           "type": "http-request",
           "name": "Analyse Resume - Invalid Body (400)",
-          "seq": 11,
+          "seq": 12,
           "request": {
             "url": "{{baseUrl}}/api/career/analyse",
             "method": "POST",
@@ -1448,7 +1559,7 @@
         {
           "type": "http-request",
           "name": "Analyse File (PDF)",
-          "seq": 12,
+          "seq": 13,
           "request": {
             "url": "{{baseUrl}}/api/career/analyse-file",
             "method": "POST",
@@ -1497,7 +1608,7 @@
         {
           "type": "http-request",
           "name": "Analyse File (DOCX)",
-          "seq": 13,
+          "seq": 14,
           "request": {
             "url": "{{baseUrl}}/api/career/analyse-file",
             "method": "POST",
@@ -1546,7 +1657,7 @@
         {
           "type": "http-request",
           "name": "Analyse File - Missing File (400)",
-          "seq": 14,
+          "seq": 15,
           "request": {
             "url": "{{baseUrl}}/api/career/analyse-file",
             "method": "POST",
@@ -1581,6 +1692,2190 @@
             },
             "assertions": [],
             "tests": "test(\"status is 400\", function () {\n  expect(res.getStatus()).to.equal(400);\n});",
+            "docs": ""
+          }
+        }
+      ]
+    },
+    {
+      "type": "folder",
+      "name": "05 Account",
+      "seq": 6,
+      "root": {
+        "meta": {
+          "name": "05 Account",
+          "seq": 6
+        },
+        "docs": "Self-service account APIs on a **fresh throwaway user** (so the demo user is never changed): profile, password change, forgot/reset password, email change.\n\nReset and email-change tokens are normally emailed. In development **without SMTP_HOST** the API also returns them as `dev_token`, which these requests store automatically. With SMTP configured, paste the token from the mail into the `resetToken` / `emailChangeToken` runtime variables."
+      },
+      "items": [
+        {
+          "type": "http-request",
+          "name": "Register Account User",
+          "seq": 1,
+          "request": {
+            "url": "{{baseUrl}}/api/auth/register",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"name\": \"Bruno Account\",\n  \"email\": \"{{accountEmail}}\",\n  \"password\": \"{{accountPassword}}\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "bru.setVar(\"accountEmail\", \"bruno_account_\" + Date.now() + \"@example.com\");\nbru.setVar(\"accountPassword\", \"secret123\");",
+              "res": "const body = res.getBody();\nif (body && body.token) {\n  bru.setVar(\"accountToken\", body.token);\n  bru.setVar(\"accountUserId\", body.user._id);\n}"
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 201\", function () {\n  expect(res.getStatus()).to.equal(201);\n});\n\ntest(\"role user\", function () {\n  const body = res.getBody();\n  expect(body.user.role).to.equal(\"user\");\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Get My Profile",
+          "seq": 2,
+          "request": {
+            "url": "{{baseUrl}}/api/users/me",
+            "method": "GET",
+            "headers": [
+              {
+                "name": "Authorization",
+                "value": "Bearer {{accountToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"own profile, no hash\", function () {\n  const body = res.getBody();\n  expect(body.user.email).to.equal(bru.getVar(\"accountEmail\"));\n  expect(body.user).to.not.have.property(\"password\");\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Update My Profile",
+          "seq": 3,
+          "request": {
+            "url": "{{baseUrl}}/api/users/me",
+            "method": "PUT",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer {{accountToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"name\": \"Bruno Account Updated\",\n  \"phone\": \"+8801700000000\",\n  \"location\": \"Dhaka\",\n  \"bio\": \"Updated from Bruno\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"updated\", function () {\n  const body = res.getBody();\n  expect(body.user.name).to.equal(\"Bruno Account Updated\");\n  expect(body.user.location).to.equal(\"Dhaka\");\n});",
+            "docs": "Partial update. Allowed fields: `name`, `phone`, `location`, `bio`. Email and role cannot be changed here."
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Update Profile - Cannot Set Role (400)",
+          "seq": 4,
+          "request": {
+            "url": "{{baseUrl}}/api/users/me",
+            "method": "PUT",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer {{accountToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"name\": \"Hacker\",\n  \"role\": \"super_admin\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 400\", function () {\n  expect(res.getStatus()).to.equal(400);\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Change Password - Wrong Current (400)",
+          "seq": 5,
+          "request": {
+            "url": "{{baseUrl}}/api/users/me/password",
+            "method": "PUT",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer {{accountToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"current_password\": \"wrong-password\",\n  \"new_password\": \"newsecret1\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 400\", function () {\n  expect(res.getStatus()).to.equal(400);\n});\n\ntest(\"message\", function () {\n  const body = res.getBody();\n  expect(body.message).to.equal(\"Current password is incorrect\");\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Change Password",
+          "seq": 6,
+          "request": {
+            "url": "{{baseUrl}}/api/users/me/password",
+            "method": "PUT",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer {{accountToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"current_password\": \"{{accountPassword}}\",\n  \"new_password\": \"newsecret1\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": "const body = res.getBody();\nif (body && body.token) {\n  bru.setVar(\"oldAccountToken\", bru.getVar(\"accountToken\"));\n  bru.setVar(\"accountToken\", body.token);\n  bru.setVar(\"accountPassword\", \"newsecret1\");\n}"
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"new token\", function () {\n  const body = res.getBody();\n  expect(body.token).to.be.a(\"string\");\n});",
+            "docs": "Returns a new `token`; every token issued before the change stops working."
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Old Token Rejected After Password Change (401)",
+          "seq": 7,
+          "request": {
+            "url": "{{baseUrl}}/api/users/me",
+            "method": "GET",
+            "headers": [
+              {
+                "name": "Authorization",
+                "value": "Bearer {{oldAccountToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 401\", function () {\n  expect(res.getStatus()).to.equal(401);\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Forgot Password",
+          "seq": 8,
+          "request": {
+            "url": "{{baseUrl}}/api/auth/password/forgot",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"email\": \"{{accountEmail}}\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": "const body = res.getBody();\nif (body && body.dev_token) {\n  bru.setVar(\"resetToken\", body.dev_token);\n}"
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"generic message\", function () {\n  const body = res.getBody();\n  expect(body.message).to.contain(\"If an account exists\");\n});",
+            "docs": "Always answers 200 with the same message (no account enumeration). `dev_token` is only present in development without SMTP."
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Forgot Password - Unknown Email (200)",
+          "seq": 9,
+          "request": {
+            "url": "{{baseUrl}}/api/auth/password/forgot",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"email\": \"nobody-here@example.com\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"no token leaked\", function () {\n  const body = res.getBody();\n  expect(body.dev_token).to.equal(undefined);\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Reset Password",
+          "seq": 10,
+          "request": {
+            "url": "{{baseUrl}}/api/auth/password/reset",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"token\": \"{{resetToken}}\",\n  \"new_password\": \"resetpass1\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": "if (res.getStatus() === 200) {\n  bru.setVar(\"accountPassword\", \"resetpass1\");\n}"
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"success\", function () {\n  const body = res.getBody();\n  expect(body.success).to.equal(true);\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Reset Password - Token Reused (400)",
+          "seq": 11,
+          "request": {
+            "url": "{{baseUrl}}/api/auth/password/reset",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"token\": \"{{resetToken}}\",\n  \"new_password\": \"another123\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 400\", function () {\n  expect(res.getStatus()).to.equal(400);\n});",
+            "docs": "Reset tokens are single-use."
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Login With Reset Password",
+          "seq": 12,
+          "request": {
+            "url": "{{baseUrl}}/api/auth/login",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"email\": \"{{accountEmail}}\",\n  \"password\": \"{{accountPassword}}\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": "const body = res.getBody();\nif (body && body.token) {\n  bru.setVar(\"accountToken\", body.token);\n}"
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 201\", function () {\n  expect(res.getStatus()).to.equal(201);\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Request Email Change",
+          "seq": 13,
+          "request": {
+            "url": "{{baseUrl}}/api/users/me/email",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer {{accountToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"new_email\": \"{{accountNewEmail}}\",\n  \"password\": \"{{accountPassword}}\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "bru.setVar(\"accountNewEmail\", \"bruno_new_\" + Date.now() + \"@example.com\");",
+              "res": "const body = res.getBody();\nif (body && body.dev_token) {\n  bru.setVar(\"emailChangeToken\", body.dev_token);\n}"
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 202\", function () {\n  expect(res.getStatus()).to.equal(202);\n});\n\ntest(\"pending\", function () {\n  const body = res.getBody();\n  expect(body.pending_email).to.equal(bru.getVar(\"accountNewEmail\"));\n});",
+            "docs": "Requires the current password. A confirmation link is sent to the **new** address; the email only changes after confirmation."
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Request Email Change - Email Taken (409)",
+          "seq": 14,
+          "request": {
+            "url": "{{baseUrl}}/api/users/me/email",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer {{accountToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"new_email\": \"{{demoEmail}}\",\n  \"password\": \"{{accountPassword}}\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 409\", function () {\n  expect(res.getStatus()).to.equal(409);\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Confirm Email Change",
+          "seq": 15,
+          "request": {
+            "url": "{{baseUrl}}/api/users/email/confirm",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"token\": \"{{emailChangeToken}}\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": "if (res.getStatus() === 200) {\n  bru.setVar(\"accountEmail\", bru.getVar(\"accountNewEmail\"));\n}"
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"email changed\", function () {\n  const body = res.getBody();\n  expect(body.user.email).to.equal(bru.getVar(\"accountNewEmail\"));\n});",
+            "docs": "Public: the token from the mail is the proof. The old address gets a notification."
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Login With New Email",
+          "seq": 16,
+          "request": {
+            "url": "{{baseUrl}}/api/auth/login",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"email\": \"{{accountEmail}}\",\n  \"password\": \"{{accountPassword}}\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 201\", function () {\n  expect(res.getStatus()).to.equal(201);\n});",
+            "docs": ""
+          }
+        }
+      ]
+    },
+    {
+      "type": "folder",
+      "name": "06 Admin",
+      "seq": 7,
+      "root": {
+        "meta": {
+          "name": "06 Admin",
+          "seq": 7
+        },
+        "docs": "Admin APIs (role **admin** or **super_admin**). Uses `adminToken` from **01 Auth / Login - Demo Admin**.\n\nEach run creates a uniquely named template, domain and job circular (names include a timestamp)."
+      },
+      "items": [
+        {
+          "type": "http-request",
+          "name": "Admin Route As Normal User (403)",
+          "seq": 1,
+          "request": {
+            "url": "{{baseUrl}}/api/admin/templates",
+            "method": "GET",
+            "headers": [
+              {
+                "name": "Authorization",
+                "value": "Bearer {{token}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 403\", function () {\n  expect(res.getStatus()).to.equal(403);\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Admin Route Without Token (401)",
+          "seq": 2,
+          "request": {
+            "url": "{{baseUrl}}/api/admin/templates",
+            "method": "GET",
+            "headers": [
+              {
+                "name": "Authorization",
+                "value": "Bearer invalid-token",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 401\", function () {\n  expect(res.getStatus()).to.equal(401);\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "List All Templates",
+          "seq": 3,
+          "request": {
+            "url": "{{baseUrl}}/api/admin/templates",
+            "method": "GET",
+            "headers": [
+              {
+                "name": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"templates\", function () {\n  const body = res.getBody();\n  expect(body.templates).to.be.an(\"array\").that.is.not.empty;\n});",
+            "docs": "Includes inactive templates (the public list only shows active ones)."
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Create Template",
+          "seq": 4,
+          "request": {
+            "url": "{{baseUrl}}/api/admin/templates",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"id\": \"{{newTemplateSlug}}\",\n  \"name\": \"Bruno Template\",\n  \"category\": \"Tech\",\n  \"layoutStyle\": \"modern\",\n  \"description\": \"Created from Bruno and stored directly in MySQL\",\n  \"tags\": [\n    \"bruno\",\n    \"tech\"\n  ],\n  \"styling\": {\n    \"canvas\": \"bg-white shadow-2xl\",\n    \"header\": \"bg-slate-900 text-white p-8\",\n    \"name\": \"text-4xl font-bold\",\n    \"role\": \"text-xl text-slate-300 mt-2\",\n    \"heading\": \"text-lg font-semibold border-b-2 pb-2\",\n    \"skillContainer\": \"flex flex-wrap gap-2 mt-3\",\n    \"skillBadge\": \"bg-slate-200 px-3 py-1 rounded-full text-sm\"\n  },\n  \"previewImage\": \"/templates/china-tech-002.png\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "bru.setVar(\"newTemplateSlug\", \"bruno-template-\" + Date.now());",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 201\", function () {\n  expect(res.getStatus()).to.equal(201);\n});\n\ntest(\"created\", function () {\n  const body = res.getBody();\n  expect(body.template.id).to.equal(bru.getVar(\"newTemplateSlug\"));\n});",
+            "docs": "`id` is the slug (lowercase, dash separated). `category`: Corporate | Executive | Tech | Creative."
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Create Template - Duplicate (409)",
+          "seq": 5,
+          "request": {
+            "url": "{{baseUrl}}/api/admin/templates",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"id\": \"{{newTemplateSlug}}\",\n  \"name\": \"Dup\",\n  \"category\": \"Tech\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 409\", function () {\n  expect(res.getStatus()).to.equal(409);\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Create Template - Invalid Category (400)",
+          "seq": 6,
+          "request": {
+            "url": "{{baseUrl}}/api/admin/templates",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"id\": \"bruno-invalid-category\",\n  \"name\": \"Bad\",\n  \"category\": \"Funky\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 400\", function () {\n  expect(res.getStatus()).to.equal(400);\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Update Template",
+          "seq": 7,
+          "request": {
+            "url": "{{baseUrl}}/api/admin/templates/{{newTemplateSlug}}",
+            "method": "PUT",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"name\": \"Bruno Template v2\",\n  \"popularity\": 5,\n  \"tags\": [\n    \"bruno\",\n    \"updated\"\n  ]\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"updated\", function () {\n  const body = res.getBody();\n  expect(body.template.name).to.equal(\"Bruno Template v2\");\n});",
+            "docs": "Partial update by slug or `_id`. The slug (`id`) itself cannot be changed. Send `isActive: false` to hide it from the public list."
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Get Created Template (public)",
+          "seq": 8,
+          "request": {
+            "url": "{{baseUrl}}/api/templates/{{newTemplateSlug}}",
+            "method": "GET",
+            "headers": [],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"persisted\", function () {\n  const body = res.getBody();\n  expect(body.template.name).to.equal(\"Bruno Template v2\");\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Create Domain With Skills",
+          "seq": 9,
+          "request": {
+            "url": "{{baseUrl}}/api/admin/domains",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"domain_name\": \"{{newDomain}}\",\n  \"skills\": [\n    {\n      \"skill_name\": \"Bruno Skill High\",\n      \"proficiency_level\": \"High\"\n    },\n    {\n      \"skill_name\": \"Bruno Skill Medium\",\n      \"proficiency_level\": \"Medium\"\n    },\n    {\n      \"skill_name\": \"Bruno Skill Low\",\n      \"proficiency_level\": \"Low\",\n      \"is_core\": false\n    }\n  ]\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "bru.setVar(\"newDomain\", \"Bruno Domain \" + Date.now());",
+              "res": "const body = res.getBody();\nif (body && body.skills) {\n  const high = body.skills.find((s) => s.skill_name === \"Bruno Skill High\");\n  if (high) bru.setVar(\"newDomainSkillId\", high.id);\n}"
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 201\", function () {\n  expect(res.getStatus()).to.equal(201);\n});\n\ntest(\"3 skills\", function () {\n  const body = res.getBody();\n  expect(body.skills).to.have.length(3);\n});",
+            "docs": "`proficiency_level`: High | Medium | Low (default Medium). `weight` defaults to 3/2/1, `is_core` defaults to true for High."
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Create Domain - Duplicate (409)",
+          "seq": 10,
+          "request": {
+            "url": "{{baseUrl}}/api/admin/domains",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"domain_name\": \"Software Engineering\",\n  \"skills\": [\n    {\n      \"skill_name\": \"X\"\n    }\n  ]\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 409\", function () {\n  expect(res.getStatus()).to.equal(409);\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "List Domains",
+          "seq": 11,
+          "request": {
+            "url": "{{baseUrl}}/api/admin/domains",
+            "method": "GET",
+            "headers": [
+              {
+                "name": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"has new domain\", function () {\n  const body = res.getBody();\n  expect(body.domains.map((d) => d.domain_name)).to.include(bru.getVar(\"newDomain\"));\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Get Domain",
+          "seq": 12,
+          "request": {
+            "url": "{{baseUrl}}/api/admin/domains/{{newDomain}}",
+            "method": "GET",
+            "headers": [
+              {
+                "name": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"skills\", function () {\n  const body = res.getBody();\n  expect(body.skills).to.have.length(3);\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Add Skills To Domain",
+          "seq": 13,
+          "request": {
+            "url": "{{baseUrl}}/api/admin/domains/{{newDomain}}/skills",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"skills\": [\n    {\n      \"skill_name\": \"Bruno Skill Extra\",\n      \"proficiency_level\": \"Medium\"\n    }\n  ]\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 201\", function () {\n  expect(res.getStatus()).to.equal(201);\n});\n\ntest(\"4 skills\", function () {\n  const body = res.getBody();\n  expect(body.skills).to.have.length(4);\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Update Domain Skill",
+          "seq": 14,
+          "request": {
+            "url": "{{baseUrl}}/api/admin/domain-skills/{{newDomainSkillId}}",
+            "method": "PUT",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"proficiency_level\": \"Medium\",\n  \"is_core\": false\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"re-weighted\", function () {\n  const body = res.getBody();\n  expect(body.domain_skill.proficiency_level).to.equal(\"Medium\");\n  expect(body.domain_skill.weight).to.equal(2);\n});",
+            "docs": "Partial update of one `domain_skill` row: `skill_name`, `proficiency_level`, `weight`, `is_core`. Changing the level re-derives the weight unless you send one."
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Create Job Circular",
+          "seq": 15,
+          "request": {
+            "url": "{{baseUrl}}/api/admin/jobs",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"company_name\": \"Bruno Admin Corp\",\n  \"domain\": \"{{newDomain}}\",\n  \"job_title\": \"Bruno Specialist\",\n  \"description\": \"Job circular created by an admin from Bruno.\",\n  \"required_skills\": [\n    \"Bruno Skill High\",\n    \"Bruno Skill Medium\"\n  ],\n  \"location\": \"Dhaka\",\n  \"work_mode\": \"Hybrid\",\n  \"application_deadline\": \"{{adminJobDeadline}}\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "const deadline = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);\nbru.setVar(\"adminJobDeadline\", deadline.toISOString().slice(0, 10));",
+              "res": "const body = res.getBody();\nif (body && body.job) {\n  bru.setVar(\"adminJobId\", body.job.id);\n}"
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 201\", function () {\n  expect(res.getStatus()).to.equal(201);\n});\n\ntest(\"created\", function () {\n  const body = res.getBody();\n  expect(body.job.domain).to.equal(bru.getVar(\"newDomain\"));\n});",
+            "docs": "The `domain` must already exist (create it with **Create Domain With Skills**)."
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Create Job Circular - Unknown Domain (400)",
+          "seq": 16,
+          "request": {
+            "url": "{{baseUrl}}/api/admin/jobs",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"company_name\": \"X\",\n  \"domain\": \"Atlantis\",\n  \"job_title\": \"X\",\n  \"required_skills\": [\n    \"X\"\n  ],\n  \"application_deadline\": \"2030-01-01\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 400\", function () {\n  expect(res.getStatus()).to.equal(400);\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "List Jobs (admin)",
+          "seq": 17,
+          "request": {
+            "url": "{{baseUrl}}/api/admin/jobs?domain={{newDomain}}",
+            "method": "GET",
+            "headers": [
+              {
+                "name": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [
+              {
+                "name": "domain",
+                "value": "{{newDomain}}",
+                "enabled": true,
+                "type": "query"
+              },
+              {
+                "name": "include_expired",
+                "value": "true",
+                "enabled": false,
+                "type": "query"
+              }
+            ],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"has job\", function () {\n  const body = res.getBody();\n  expect(body.jobs.map((j) => j.id)).to.include(bru.getVar(\"adminJobId\"));\n});",
+            "docs": "Includes expired circulars by default. Set `include_expired=false` for active only."
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Get Job Circular",
+          "seq": 18,
+          "request": {
+            "url": "{{baseUrl}}/api/admin/jobs/{{adminJobId}}",
+            "method": "GET",
+            "headers": [
+              {
+                "name": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Update Job Circular",
+          "seq": 19,
+          "request": {
+            "url": "{{baseUrl}}/api/admin/jobs/{{adminJobId}}",
+            "method": "PUT",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"job_title\": \"Senior Bruno Specialist\",\n  \"work_mode\": \"Remote\",\n  \"required_skills\": [\n    \"Bruno Skill High\",\n    \"Bruno Skill Extra\"\n  ]\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"updated\", function () {\n  const body = res.getBody();\n  expect(body.job.job_title).to.equal(\"Senior Bruno Specialist\");\n  expect(body.job.company_name).to.equal(\"Bruno Admin Corp\");\n});",
+            "docs": "Partial update: only the fields you send change."
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Rename Domain",
+          "seq": 20,
+          "request": {
+            "url": "{{baseUrl}}/api/admin/domains/{{newDomain}}",
+            "method": "PUT",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"domain_name\": \"{{newDomain}} Renamed\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": "if (res.getStatus() === 200) {\n  bru.setVar(\"newDomain\", res.getBody().domain_name);\n}"
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"renamed\", function () {\n  const body = res.getBody();\n  expect(body.domain_name).to.contain(\"Renamed\");\n});",
+            "docs": "Renames the domain on every `domain_skill` row and every `job_circular` that uses it."
+          }
+        }
+      ]
+    },
+    {
+      "type": "folder",
+      "name": "07 Super Admin",
+      "seq": 8,
+      "root": {
+        "meta": {
+          "name": "07 Super Admin",
+          "seq": 8
+        },
+        "docs": "Super admin APIs. One-time setup:\n\n1. Put `SUPER_ADMIN_EMAIL` (and `SUPER_ADMIN_PASSWORD` for a new account) in `.env`\n2. `npm run create:super-admin`\n3. `npm run bruno:generate` (copies the email into the Local environment)\n4. In Bruno: **Environments -> Local -> superAdminPassword** (secret, stored only on your machine)\n\nThe super admin has every privilege (all admin routes too), cannot be deleted, and its role cannot be changed through the API."
+      },
+      "items": [
+        {
+          "type": "http-request",
+          "name": "Login - Super Admin",
+          "seq": 1,
+          "request": {
+            "url": "{{baseUrl}}/api/auth/login",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"email\": \"{{superAdminEmail}}\",\n  \"password\": \"{{superAdminPassword}}\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": "const body = res.getBody();\nif (body && body.token) {\n  bru.setVar(\"superToken\", body.token);\n  bru.setVar(\"superAdminId\", body.user._id);\n}"
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 201\", function () {\n  expect(res.getStatus()).to.equal(201);\n});\n\ntest(\"role super_admin\", function () {\n  const body = res.getBody();\n  expect(body.user.role).to.equal(\"super_admin\");\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "List Users",
+          "seq": 2,
+          "request": {
+            "url": "{{baseUrl}}/api/admin/users?limit=20&offset=0",
+            "method": "GET",
+            "headers": [
+              {
+                "name": "Authorization",
+                "value": "Bearer {{superToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [
+              {
+                "name": "limit",
+                "value": "20",
+                "enabled": true,
+                "type": "query"
+              },
+              {
+                "name": "offset",
+                "value": "0",
+                "enabled": true,
+                "type": "query"
+              },
+              {
+                "name": "role",
+                "value": "admin",
+                "enabled": false,
+                "type": "query"
+              },
+              {
+                "name": "search",
+                "value": "demo",
+                "enabled": false,
+                "type": "query"
+              }
+            ],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"users\", function () {\n  const body = res.getBody();\n  expect(body.users).to.be.an(\"array\");\n  expect(body.total).to.be.a(\"number\");\n});",
+            "docs": "Filters: `role` (user | admin | super_admin), `search` (name/email), `limit` (1-200), `offset`."
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Users Endpoint As Admin (403)",
+          "seq": 3,
+          "request": {
+            "url": "{{baseUrl}}/api/admin/users",
+            "method": "GET",
+            "headers": [
+              {
+                "name": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 403\", function () {\n  expect(res.getStatus()).to.equal(403);\n});",
+            "docs": "User management is super-admin only."
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Register Target User",
+          "seq": 4,
+          "request": {
+            "url": "{{baseUrl}}/api/auth/register",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"name\": \"Bruno Target\",\n  \"email\": \"{{targetEmail}}\",\n  \"password\": \"secret123\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "bru.setVar(\"targetEmail\", \"bruno_target_\" + Date.now() + \"@example.com\");",
+              "res": "const body = res.getBody();\nif (body && body.token) {\n  bru.setVar(\"targetUserId\", body.user._id);\n  bru.setVar(\"targetToken\", body.token);\n}"
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 201\", function () {\n  expect(res.getStatus()).to.equal(201);\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Get User",
+          "seq": 5,
+          "request": {
+            "url": "{{baseUrl}}/api/admin/users/{{targetUserId}}",
+            "method": "GET",
+            "headers": [
+              {
+                "name": "Authorization",
+                "value": "Bearer {{superToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"target\", function () {\n  const body = res.getBody();\n  expect(body.user.email).to.equal(bru.getVar(\"targetEmail\"));\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Promote User To Admin",
+          "seq": 6,
+          "request": {
+            "url": "{{baseUrl}}/api/admin/users/{{targetUserId}}/role",
+            "method": "PATCH",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer {{superToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"role\": \"admin\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"admin\", function () {\n  const body = res.getBody();\n  expect(body.user.role).to.equal(\"admin\");\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Promoted User Can Use Admin Routes",
+          "seq": 7,
+          "request": {
+            "url": "{{baseUrl}}/api/admin/domains",
+            "method": "GET",
+            "headers": [
+              {
+                "name": "Authorization",
+                "value": "Bearer {{targetToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});",
+            "docs": "Roles are re-read on every request, so the same token gains access immediately."
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Demote Admin To User",
+          "seq": 8,
+          "request": {
+            "url": "{{baseUrl}}/api/admin/users/{{targetUserId}}/role",
+            "method": "PATCH",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer {{superToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"role\": \"user\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"user\", function () {\n  const body = res.getBody();\n  expect(body.user.role).to.equal(\"user\");\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Grant super_admin Role (400)",
+          "seq": 9,
+          "request": {
+            "url": "{{baseUrl}}/api/admin/users/{{targetUserId}}/role",
+            "method": "PATCH",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer {{superToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"role\": \"super_admin\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 400\", function () {\n  expect(res.getStatus()).to.equal(400);\n});",
+            "docs": "super_admin can only be granted by `npm run create:super-admin`."
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Delete Super Admin (403)",
+          "seq": 10,
+          "request": {
+            "url": "{{baseUrl}}/api/admin/users/{{superAdminId}}",
+            "method": "DELETE",
+            "headers": [
+              {
+                "name": "Authorization",
+                "value": "Bearer {{superToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 403\", function () {\n  expect(res.getStatus()).to.equal(403);\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Change Super Admin Role (403)",
+          "seq": 11,
+          "request": {
+            "url": "{{baseUrl}}/api/admin/users/{{superAdminId}}/role",
+            "method": "PATCH",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer {{superToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"role\": \"user\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 403\", function () {\n  expect(res.getStatus()).to.equal(403);\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Super Admin Can Use Admin Routes",
+          "seq": 12,
+          "request": {
+            "url": "{{baseUrl}}/api/admin/jobs",
+            "method": "GET",
+            "headers": [
+              {
+                "name": "Authorization",
+                "value": "Bearer {{superToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Delete User",
+          "seq": 13,
+          "request": {
+            "url": "{{baseUrl}}/api/admin/users/{{targetUserId}}",
+            "method": "DELETE",
+            "headers": [
+              {
+                "name": "Authorization",
+                "value": "Bearer {{superToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"deleted\", function () {\n  const body = res.getBody();\n  expect(body.deleted_user_id).to.equal(bru.getVar(\"targetUserId\"));\n});",
+            "docs": "Deletes the account; its resumes are removed by ON DELETE CASCADE."
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Deleted User Token Rejected (401)",
+          "seq": 14,
+          "request": {
+            "url": "{{baseUrl}}/api/users/me",
+            "method": "GET",
+            "headers": [
+              {
+                "name": "Authorization",
+                "value": "Bearer {{targetToken}}",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 401\", function () {\n  expect(res.getStatus()).to.equal(401);\n});",
             "docs": ""
           }
         }
@@ -1639,6 +3934,34 @@
           "enabled": true,
           "secret": false,
           "type": "text"
+        },
+        {
+          "name": "demoAdminEmail",
+          "value": "demo-admin@resumepilot.dev",
+          "enabled": true,
+          "secret": false,
+          "type": "text"
+        },
+        {
+          "name": "demoAdminPassword",
+          "value": "Admin@12345",
+          "enabled": true,
+          "secret": false,
+          "type": "text"
+        },
+        {
+          "name": "superAdminEmail",
+          "value": "admin@example.com",
+          "enabled": true,
+          "secret": false,
+          "type": "text"
+        },
+        {
+          "name": "superAdminPassword",
+          "value": "",
+          "enabled": true,
+          "secret": true,
+          "type": "text"
         }
       ]
     }
@@ -1656,7 +3979,7 @@
       "vars": {},
       "tests": ""
     },
-    "docs": "# ResumePilot API\n\nGenerated by `npm run bruno:generate` from `seed/demoData.js`. Do not hand-edit; change the generator instead.\n\n1. `npm run seed:demo` then `npm run dev`\n2. Select the **Local** environment\n3. Run **01 Auth / Login - Demo User** (stores `token`)\n4. Send any request, or run the whole collection with the Runner\n\nDemo login: `demo@resumepilot.dev` / `Demo@12345`\n\nSee `bruno/README.md` for the full guide."
+    "docs": "# ResumePilot API\n\nGenerated by `npm run bruno:generate` from `seed/demoData.js`. Do not hand-edit; change the generator instead.\n\n1. `npm run seed:demo` then `npm run dev`\n2. Select the **Local** environment\n3. Run **01 Auth / Login - Demo User** (stores `token`) and **Login - Demo Admin** (stores `adminToken`)\n4. For **07 Super Admin**: run `npm run create:super-admin`, then set the secret env var `superAdminPassword`\n5. Send any request, or run the whole collection with the Runner\n\nDemo login: `demo@resumepilot.dev` / `Demo@12345`\n\nSee `bruno/README.md` for the full guide."
   },
   "brunoConfig": {
     "version": "1",

@@ -1,0 +1,21 @@
+meta {
+  name: Super Admin Can Use Admin Routes
+  type: http
+  seq: 12
+}
+
+get {
+  url: {{baseUrl}}/api/admin/jobs
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{superToken}}
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

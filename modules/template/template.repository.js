@@ -83,3 +83,75 @@ export const countAll = async () => {
   const rows = await query(`SELECT COUNT(*) AS total FROM templates`, []);
   return Number(rows[0]?.total ?? 0);
 };
+
+/* Admin: single-template management ---------------------------------------- */
+
+/** Any template (active or not) by surrogate id or slug. */
+export const findByIdOrSlug = async (identifier) => {
+  const rows = await query(
+    `SELECT ${TEMPLATE_COLUMNS}
+       FROM templates
+      WHERE id = ? OR slug = ?
+      LIMIT 1`,
+    [identifier, identifier],
+  );
+  return toTemplateDocument(rows[0]);
+};
+
+/** Every template including inactive ones (admin view). */
+export const findAll = async () => {
+  const rows = await query(
+    `SELECT ${TEMPLATE_COLUMNS} FROM templates ORDER BY created_at DESC`,
+    [],
+  );
+  return rows.map(toTemplateDocument);
+};
+
+export const existsBySlug = async (slug) => {
+  const rows = await query(`SELECT 1 FROM templates WHERE slug = ? LIMIT 1`, [slug]);
+  return rows.length > 0;
+};
+
+/** Inserts one template directly into the DB and returns it. */
+export const create = async (template) => {
+  const row = toTemplateRow(template);
+  await query(
+    `INSERT INTO templates
+       (id, slug, name, layout_style, category, description,
+        tags, styling, preview_image, is_active, version, popularity)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      row.id, row.slug, row.name, row.layout_style, row.category, row.description,
+      row.tags, row.styling, row.preview_image, row.is_active, row.version, row.popularity,
+    ],
+  );
+  return findByIdOrSlug(row.id);
+};
+
+const TEMPLATE_UPDATABLE = {
+  name: ["name", (v) => String(v).trim()],
+  layoutStyle: ["layout_style", (v) => String(v).trim()],
+  category: ["category", (v) => v],
+  description: ["description", (v) => (v === null ? null : String(v))],
+  tags: ["tags", (v) => JSON.stringify(v)],
+  styling: ["styling", (v) => JSON.stringify(v)],
+  previewImage: ["preview_image", (v) => (v === null ? null : String(v))],
+  isActive: ["is_active", (v) => (v ? 1 : 0)],
+  version: ["version", (v) => Number(v)],
+  popularity: ["popularity", (v) => Number(v)],
+};
+
+/** Partial update by id or slug; null when not found. */
+export const update = async (identifier, changes = {}) => {
+  const existing = await findByIdOrSlug(identifier);
+  if (!existing) return null;
+  const sets = ["updated_at = CURRENT_TIMESTAMP(3)"];
+  const params = [];
+  for (const [key, [column, convert]] of Object.entries(TEMPLATE_UPDATABLE)) {
+    if (changes[key] === undefined) continue;
+    sets.push(`${column} = ?`);
+    params.push(convert(changes[key]));
+  }
+  await query(`UPDATE templates SET ${sets.join(", ")} WHERE id = ?`, [...params, existing._id]);
+  return findByIdOrSlug(existing._id);
+};

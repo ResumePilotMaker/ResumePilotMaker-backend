@@ -1,0 +1,21 @@
+meta {
+  name: Delete Super Admin (403)
+  type: http
+  seq: 10
+}
+
+delete {
+  url: {{baseUrl}}/api/admin/users/{{superAdminId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{superToken}}
+}
+
+tests {
+  test("status is 403", function () {
+    expect(res.getStatus()).to.equal(403);
+  });
+}

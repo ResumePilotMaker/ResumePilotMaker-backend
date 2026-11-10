@@ -1,0 +1,29 @@
+meta {
+  name: Update Profile - Cannot Set Role (400)
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/api/users/me
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{accountToken}}
+}
+
+body:json {
+  {
+    "name": "Hacker",
+    "role": "super_admin"
+  }
+}
+
+tests {
+  test("status is 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+}

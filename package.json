@@ -13,7 +13,9 @@
     "bruno:generate": "node scripts/generateBrunoCollection.js",
     "verify": "node scripts/verifyApi.js",
     "previews": "node scripts/generateTemplatePreviews.js",
-    "smoke:cv": "node scripts/smokeCvAnalyzer.js"
+    "smoke:cv": "node scripts/smokeCvAnalyzer.js",
+    "create:super-admin": "node scripts/createSuperAdmin.js",
+    "smoke:api": "node scripts/smokeAdminAccountApi.js"
   },
   "keywords": [],
   "type": "module",
@@ -30,6 +32,7 @@
     "morgan": "^1.11.0",
     "multer": "^2.5.0",
     "mysql2": "^3.15.3",
+    "nodemailer": "^6.10.1",
     "pdf-parse": "^2.4.5"
   },
   "devDependencies": {

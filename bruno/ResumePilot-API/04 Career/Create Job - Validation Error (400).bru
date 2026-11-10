@@ -1,7 +1,7 @@
 meta {
   name: Create Job - Validation Error (400)
   type: http
-  seq: 5
+  seq: 6
 }
 
 post {
@@ -12,6 +12,7 @@ post {
 
 headers {
   Content-Type: application/json
+  Authorization: Bearer {{adminToken}}
 }
 
 body:json {

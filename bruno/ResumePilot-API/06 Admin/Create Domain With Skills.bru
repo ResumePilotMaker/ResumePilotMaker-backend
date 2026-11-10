@@ -1,0 +1,64 @@
+meta {
+  name: Create Domain With Skills
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/api/admin/domains
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{adminToken}}
+}
+
+body:json {
+  {
+    "domain_name": "{{newDomain}}",
+    "skills": [
+      {
+        "skill_name": "Bruno Skill High",
+        "proficiency_level": "High"
+      },
+      {
+        "skill_name": "Bruno Skill Medium",
+        "proficiency_level": "Medium"
+      },
+      {
+        "skill_name": "Bruno Skill Low",
+        "proficiency_level": "Low",
+        "is_core": false
+      }
+    ]
+  }
+}
+
+script:pre-request {
+  bru.setVar("newDomain", "Bruno Domain " + Date.now());
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body && body.skills) {
+    const high = body.skills.find((s) => s.skill_name === "Bruno Skill High");
+    if (high) bru.setVar("newDomainSkillId", high.id);
+  }
+}
+
+tests {
+  test("status is 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("3 skills", function () {
+    const body = res.getBody();
+    expect(body.skills).to.have.length(3);
+  });
+}
+
+docs {
+  `proficiency_level`: High | Medium | Low (default Medium). `weight` defaults to 3/2/1, `is_core` defaults to true for High.
+}

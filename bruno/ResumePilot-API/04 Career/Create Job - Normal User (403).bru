@@ -1,0 +1,44 @@
+meta {
+  name: Create Job - Normal User (403)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/career/jobs
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{token}}
+}
+
+body:json {
+  {
+    "company_name": "ResumePilot Demo Corp",
+    "domain": "Software Engineering",
+    "job_title": "Node.js Backend Engineer (Demo)",
+    "description": "Demo job circular created from the Bruno collection. Build REST APIs with Node.js, Express and MySQL.",
+    "required_skills": [
+      "Node.js",
+      "Express",
+      "MySQL",
+      "REST API"
+    ],
+    "location": "Dhaka",
+    "work_mode": "Hybrid",
+    "application_deadline": "2030-01-01"
+  }
+}
+
+tests {
+  test("status is 403", function () {
+    expect(res.getStatus()).to.equal(403);
+  });
+}
+
+docs {
+  Job circular writes are admin-only.
+}

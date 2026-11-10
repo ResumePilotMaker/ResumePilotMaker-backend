@@ -1,0 +1,59 @@
+meta {
+  name: Create Job Circular
+  type: http
+  seq: 15
+}
+
+post {
+  url: {{baseUrl}}/api/admin/jobs
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{adminToken}}
+}
+
+body:json {
+  {
+    "company_name": "Bruno Admin Corp",
+    "domain": "{{newDomain}}",
+    "job_title": "Bruno Specialist",
+    "description": "Job circular created by an admin from Bruno.",
+    "required_skills": [
+      "Bruno Skill High",
+      "Bruno Skill Medium"
+    ],
+    "location": "Dhaka",
+    "work_mode": "Hybrid",
+    "application_deadline": "{{adminJobDeadline}}"
+  }
+}
+
+script:pre-request {
+  const deadline = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+  bru.setVar("adminJobDeadline", deadline.toISOString().slice(0, 10));
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body && body.job) {
+    bru.setVar("adminJobId", body.job.id);
+  }
+}
+
+tests {
+  test("status is 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("created", function () {
+    const body = res.getBody();
+    expect(body.job.domain).to.equal(bru.getVar("newDomain"));
+  });
+}
+
+docs {
+  The `domain` must already exist (create it with **Create Domain With Skills**).
+}

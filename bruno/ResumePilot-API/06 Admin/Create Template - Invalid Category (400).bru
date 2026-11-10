@@ -1,0 +1,30 @@
+meta {
+  name: Create Template - Invalid Category (400)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/admin/templates
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{adminToken}}
+}
+
+body:json {
+  {
+    "id": "bruno-invalid-category",
+    "name": "Bad",
+    "category": "Funky"
+  }
+}
+
+tests {
+  test("status is 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+}

@@ -1,0 +1,42 @@
+meta {
+  name: Confirm Email Change
+  type: http
+  seq: 15
+}
+
+post {
+  url: {{baseUrl}}/api/users/email/confirm
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "token": "{{emailChangeToken}}"
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 200) {
+    bru.setVar("accountEmail", bru.getVar("accountNewEmail"));
+  }
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("email changed", function () {
+    const body = res.getBody();
+    expect(body.user.email).to.equal(bru.getVar("accountNewEmail"));
+  });
+}
+
+docs {
+  Public: the token from the mail is the proof. The old address gets a notification.
+}

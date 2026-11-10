@@ -1,0 +1,29 @@
+meta {
+  name: Request Email Change - Email Taken (409)
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{baseUrl}}/api/users/me/email
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{accountToken}}
+}
+
+body:json {
+  {
+    "new_email": "{{demoEmail}}",
+    "password": "{{accountPassword}}"
+  }
+}
+
+tests {
+  test("status is 409", function () {
+    expect(res.getStatus()).to.equal(409);
+  });
+}

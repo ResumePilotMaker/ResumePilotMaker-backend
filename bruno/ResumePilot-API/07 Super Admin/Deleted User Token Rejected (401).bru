@@ -1,0 +1,21 @@
+meta {
+  name: Deleted User Token Rejected (401)
+  type: http
+  seq: 14
+}
+
+get {
+  url: {{baseUrl}}/api/users/me
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{targetToken}}
+}
+
+tests {
+  test("status is 401", function () {
+    expect(res.getStatus()).to.equal(401);
+  });
+}

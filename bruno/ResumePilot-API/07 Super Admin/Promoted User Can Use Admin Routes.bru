@@ -1,0 +1,25 @@
+meta {
+  name: Promoted User Can Use Admin Routes
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/admin/domains
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{targetToken}}
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}
+
+docs {
+  Roles are re-read on every request, so the same token gains access immediately.
+}

@@ -1,7 +1,7 @@
 meta {
-  name: Upsert Domain Skill
+  name: Upsert Domain Skill (admin)
   type: http
-  seq: 9
+  seq: 10
 }
 
 post {
@@ -12,6 +12,7 @@ post {
 
 headers {
   Content-Type: application/json
+  Authorization: Bearer {{adminToken}}
 }
 
 body:json {

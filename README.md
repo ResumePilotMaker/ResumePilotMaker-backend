@@ -2,6 +2,8 @@
 
 Express 5 API backed by MySQL. It provides authentication, resume and template APIs, and the data services used by the React web app and Electron desktop app.
 
+📚 **Documentation:** [Backend architecture & internals](docs/BACKEND.md) · [API reference](docs/API.md) · [Bruno collection](bruno/README.md)
+
 ## Requirements
 
 - Node.js 22.12+ LTS (or 20.19+) and npm
@@ -51,10 +53,13 @@ For an Electron installer on another machine, the API must be independently host
 | `npm start` | Start API without nodemon |
 | `npm run db:setup` | Create database and scoped app user; prompts for MySQL root password |
 | `npm run seed` | Insert starter resume templates |
-| `npm run seed:demo` | Seed templates, jobs, domain skills, demo user and demo resume for API testing (idempotent) |
+| `npm run seed:demo` | Seed templates, jobs, domain skills, demo user, demo admin and demo resume for API testing (idempotent) |
 | `npm run bruno:generate` | Regenerate the Bruno API collection in `bruno/` from `seed/demoData.js` |
 | `npm run verify` | Run API verification checks; use only with a disposable local database because checks may create and clean test records |
 | `npm run previews` | Generate template preview assets |
+| `npm run create:super-admin` | Create/promote the super admin from `SUPER_ADMIN_EMAIL` / `SUPER_ADMIN_PASSWORD` in `.env` |
+| `npm run smoke:api` | Strict smoke test of account, admin and super-admin APIs |
+| `npm run smoke:cv` | Strict smoke test of the CV analyzer |
 
 ## API testing (Bruno)
 

@@ -1,5 +1,12 @@
 import { query } from "../../db/pool.js";
-import { newUserId, toAuthUser, toPublicUser } from "./user.model.js";
+import {
+  newUserId,
+  ROLES,
+  toAuthUser,
+  toPublicUser,
+  toSessionUser,
+  USER_SELECT,
+} from "./user.model.js";
 
 /**
  * Data access for users — raw parameterised SQL, no ORM.
@@ -12,7 +19,7 @@ import { newUserId, toAuthUser, toPublicUser } from "./user.model.js";
 
 export const findById = async (id) => {
   const rows = await query(
-    `SELECT id, name, email, password, created_at
+    `SELECT ${USER_SELECT}, password
        FROM users
       WHERE id = ?
       LIMIT 1`,
@@ -21,10 +28,10 @@ export const findById = async (id) => {
   return toAuthUser(rows[0]);
 };
 
-/** Public projection: used by the auth middleware, which must not see hashes. */
+/** Public projection: never includes the hash. */
 export const findPublicById = async (id) => {
   const rows = await query(
-    `SELECT id, name, email, created_at
+    `SELECT ${USER_SELECT}
        FROM users
       WHERE id = ?
       LIMIT 1`,
@@ -33,9 +40,21 @@ export const findPublicById = async (id) => {
   return toPublicUser(rows[0]);
 };
 
+/** Public fields + password_changed_at, for the auth middleware. */
+export const findSessionById = async (id) => {
+  const rows = await query(
+    `SELECT ${USER_SELECT}
+       FROM users
+      WHERE id = ?
+      LIMIT 1`,
+    [id],
+  );
+  return toSessionUser(rows[0]);
+};
+
 export const findByEmail = async (email) => {
   const rows = await query(
-    `SELECT id, name, email, password, created_at
+    `SELECT ${USER_SELECT}, password
        FROM users
       WHERE email = ?
       LIMIT 1`,
@@ -58,12 +77,104 @@ export const existsByEmail = async (email) => {
  * caller knows it without a second round trip (LAST_INSERT_ID does not apply
  * to CHAR(36) keys).
  */
-export const create = async ({ name, email, passwordHash }) => {
+export const create = async ({ name, email, passwordHash, role = ROLES.USER }) => {
   const id = newUserId();
   await query(
-    `INSERT INTO users (id, name, email, password)
-     VALUES (?, ?, ?, ?)`,
-    [id, name, email, passwordHash],
+    `INSERT INTO users (id, name, email, password, role)
+     VALUES (?, ?, ?, ?, ?)`,
+    [id, name, email, passwordHash, role],
   );
   return findPublicById(id);
+};
+
+/** Partial profile update; only the provided keys are written. */
+export const updateProfile = async (id, { name, phone, location, bio }) => {
+  const sets = [];
+  const params = [];
+  if (name !== undefined) {
+    sets.push("name = ?");
+    params.push(name);
+  }
+  if (phone !== undefined) {
+    sets.push("phone = ?");
+    params.push(phone);
+  }
+  if (location !== undefined) {
+    sets.push("location = ?");
+    params.push(location);
+  }
+  if (bio !== undefined) {
+    sets.push("bio = ?");
+    params.push(bio);
+  }
+  if (sets.length > 0) {
+    await query(`UPDATE users SET ${sets.join(", ")} WHERE id = ?`, [...params, id]);
+  }
+  return findPublicById(id);
+};
+
+/** Sets a new hash and stamps password_changed_at (invalidates old tokens). */
+export const updatePassword = async (id, passwordHash, changedAt = new Date()) => {
+  await query(
+    `UPDATE users SET password = ?, password_changed_at = ? WHERE id = ?`,
+    [passwordHash, changedAt, id],
+  );
+};
+
+export const updateEmail = async (id, email) => {
+  await query(`UPDATE users SET email = ? WHERE id = ?`, [email, id]);
+  return findPublicById(id);
+};
+
+export const updateRole = async (id, role) => {
+  await query(`UPDATE users SET role = ? WHERE id = ?`, [role, id]);
+  return findPublicById(id);
+};
+
+export const removeById = async (id) => {
+  const result = await query(`DELETE FROM users WHERE id = ?`, [id]);
+  return Number(result?.affectedRows ?? 0) > 0;
+};
+
+/** Paginated user list with optional role filter and name/email search. */
+export const list = async ({ role = "", search = "", limit = 50, offset = 0 } = {}) => {
+  const where = [];
+  const params = [];
+  if (role) {
+    where.push("role = ?");
+    params.push(role);
+  }
+  if (search) {
+    where.push("(name LIKE ? OR email LIKE ?)");
+    const like = `%${search.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+    params.push(like, like);
+  }
+  const whereSql = where.length ? `WHERE ${where.join(" AND ")}` : "";
+  // LIMIT/OFFSET are validated integers; inlined because mysql2 prepared
+  // statements reject numeric placeholders for LIMIT on some server versions.
+  const safeLimit = Math.max(1, Math.min(200, Number.parseInt(limit, 10) || 50));
+  const safeOffset = Math.max(0, Number.parseInt(offset, 10) || 0);
+  const rows = await query(
+    `SELECT ${USER_SELECT}
+       FROM users
+       ${whereSql}
+      ORDER BY created_at DESC
+      LIMIT ${safeLimit} OFFSET ${safeOffset}`,
+    params,
+  );
+  const totals = await query(`SELECT COUNT(*) AS total FROM users ${whereSql}`, params);
+  return {
+    users: rows.map(toPublicUser),
+    total: Number(totals[0]?.total ?? 0),
+    limit: safeLimit,
+    offset: safeOffset,
+  };
+};
+
+export const findSuperAdmins = async () => {
+  const rows = await query(
+    `SELECT ${USER_SELECT} FROM users WHERE role = ? ORDER BY created_at ASC`,
+    [ROLES.SUPER_ADMIN],
+  );
+  return rows.map(toPublicUser);
 };

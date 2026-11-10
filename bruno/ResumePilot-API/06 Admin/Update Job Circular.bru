@@ -1,0 +1,43 @@
+meta {
+  name: Update Job Circular
+  type: http
+  seq: 19
+}
+
+put {
+  url: {{baseUrl}}/api/admin/jobs/{{adminJobId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{adminToken}}
+}
+
+body:json {
+  {
+    "job_title": "Senior Bruno Specialist",
+    "work_mode": "Remote",
+    "required_skills": [
+      "Bruno Skill High",
+      "Bruno Skill Extra"
+    ]
+  }
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("updated", function () {
+    const body = res.getBody();
+    expect(body.job.job_title).to.equal("Senior Bruno Specialist");
+    expect(body.job.company_name).to.equal("Bruno Admin Corp");
+  });
+}
+
+docs {
+  Partial update: only the fields you send change.
+}

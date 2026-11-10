@@ -1,0 +1,35 @@
+meta {
+  name: List Jobs (admin)
+  type: http
+  seq: 17
+}
+
+get {
+  url: {{baseUrl}}/api/admin/jobs?domain={{newDomain}}
+  body: none
+  auth: none
+}
+
+params:query {
+  domain: {{newDomain}}
+  ~include_expired: true
+}
+
+headers {
+  Authorization: Bearer {{adminToken}}
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("has job", function () {
+    const body = res.getBody();
+    expect(body.jobs.map((j) => j.id)).to.include(bru.getVar("adminJobId"));
+  });
+}
+
+docs {
+  Includes expired circulars by default. Set `include_expired=false` for active only.
+}

@@ -1,0 +1,42 @@
+meta {
+  name: Update Template
+  type: http
+  seq: 7
+}
+
+put {
+  url: {{baseUrl}}/api/admin/templates/{{newTemplateSlug}}
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{adminToken}}
+}
+
+body:json {
+  {
+    "name": "Bruno Template v2",
+    "popularity": 5,
+    "tags": [
+      "bruno",
+      "updated"
+    ]
+  }
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("updated", function () {
+    const body = res.getBody();
+    expect(body.template.name).to.equal("Bruno Template v2");
+  });
+}
+
+docs {
+  Partial update by slug or `_id`. The slug (`id`) itself cannot be changed. Send `isActive: false` to hide it from the public list.
+}

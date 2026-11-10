@@ -1,0 +1,30 @@
+meta {
+  name: List All Templates
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/admin/templates
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{adminToken}}
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("templates", function () {
+    const body = res.getBody();
+    expect(body.templates).to.be.an("array").that.is.not.empty;
+  });
+}
+
+docs {
+  Includes inactive templates (the public list only shows active ones).
+}

@@ -8,6 +8,8 @@ import resumeRoutes from "./modules/resume/resume.routes.js";
 import templateRoutes from "./modules/template/template.routes.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 import careerRoutes from "./modules/career/career.routes.js";
+import accountRoutes from "./modules/account/account.routes.js";
+import adminRoutes from "./modules/admin/admin.routes.js";
 
 /**
  * Builds the Express application.
@@ -23,7 +25,7 @@ export const createApp = () => {
     cors({
       origin: config.corsOrigin,
       credentials: true, // Allow cookies to be sent
-      methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+      methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
       allowedHeaders: ["Content-Type", "Authorization"],
     }),
   );
@@ -55,6 +57,8 @@ export const createApp = () => {
   app.use("/api/resumes", resumeRoutes);
   app.use("/api/auth", authRoutes);
   app.use("/api/career", careerRoutes);
+  app.use("/api/users", accountRoutes);
+  app.use("/api/admin", adminRoutes);
 
   // Both must be registered last: Express runs middleware in order, so a 404
   // handler placed earlier would intercept every real route below it.

@@ -16,8 +16,15 @@ import { normalizeEmail } from "./user.model.js";
 
 const SALT_ROUNDS = 10;
 
-const signToken = (userId) =>
-  jwt.sign({ id: userId }, config.jwt.secret, {
+/**
+ * `pwv` (password version) ties the token to the current password: changing
+ * or resetting the password changes the version and invalidates the token.
+ */
+export const passwordVersion = (passwordChangedAt) =>
+  passwordChangedAt ? new Date(passwordChangedAt).getTime() : 0;
+
+const signToken = (userId, passwordChangedAt = null) =>
+  jwt.sign({ id: userId, pwv: passwordVersion(passwordChangedAt) }, config.jwt.secret, {
     expiresIn: config.jwt.expiresIn,
   });
 
@@ -66,9 +73,14 @@ export const login = async ({ email, password }) => {
     throw AppError.badRequest("Invalid credentials");
   }
 
-  const { password: _password, ...publicUser } = user;
-  return { user: publicUser, token: signToken(publicUser._id) };
+  const { password: _password, passwordChangedAt, ...publicUser } = user;
+  return { user: publicUser, token: signToken(publicUser._id, passwordChangedAt) };
 };
 
 /** Resolves the account behind a verified token, for the auth middleware. */
 export const getUserById = (id) => userRepository.findPublicById(id);
+
+/** Public user + password_changed_at, so the middleware can reject stale tokens. */
+export const getSessionUserById = (id) => userRepository.findSessionById(id);
+
+export { signToken };

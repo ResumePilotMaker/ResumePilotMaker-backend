@@ -1,0 +1,32 @@
+meta {
+  name: Grant super_admin Role (400)
+  type: http
+  seq: 9
+}
+
+patch {
+  url: {{baseUrl}}/api/admin/users/{{targetUserId}}/role
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{superToken}}
+}
+
+body:json {
+  {
+    "role": "super_admin"
+  }
+}
+
+tests {
+  test("status is 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+}
+
+docs {
+  super_admin can only be granted by `npm run create:super-admin`.
+}

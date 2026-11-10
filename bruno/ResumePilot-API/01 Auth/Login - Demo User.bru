@@ -21,11 +21,6 @@ body:json {
   }
 }
 
-vars:pre-request {
-  demoPassword: Mdfahad225588@
-  demoEmail: fahad@gmail.com
-}
-
 script:post-response {
   const body = res.getBody();
   if (body && body.token) {
@@ -38,7 +33,7 @@ tests {
   test("status is 201", function () {
     expect(res.getStatus()).to.equal(201);
   });
-  
+
   test("returns token for demo user", function () {
     const body = res.getBody();
     expect(body.token).to.be.a("string");
