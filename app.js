@@ -2,7 +2,7 @@ import express from "express";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import path from "node:path";
-import { config } from "./config/env.js";
+import { config, isProduction } from "./config/env.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import resumeRoutes from "./modules/resume/resume.routes.js";
 import templateRoutes from "./modules/template/template.routes.js";
@@ -18,12 +18,30 @@ import adminRoutes from "./modules/admin/admin.routes.js";
  * without binding a port — the listener is the one part that makes an
  * application awkward to test.
  */
+// Any http://localhost:<port> / 127.0.0.1 / [::1] origin. Vite moves to
+// 5174, 5175, ... when 5173 is busy; without this the browser silently blocks
+// every API call and the UI reports "Cannot reach the server".
+const LOCAL_DEV_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
+
+/**
+ * CORS origin policy: the configured CORS_ORIGIN list always; additionally
+ * any loopback origin outside production. Requests without an Origin header
+ * (curl, Electron main process, server-to-server) are not affected by CORS.
+ */
+export const isAllowedOrigin = (origin) =>
+  config.corsOrigins.includes(origin) || (!isProduction && LOCAL_DEV_ORIGIN.test(origin));
+
+const corsOriginCheck = (origin, callback) => {
+  if (!origin || isAllowedOrigin(origin)) return callback(null, true);
+  return callback(null, false);
+};
+
 export const createApp = () => {
   const app = express();
 
   app.use(
     cors({
-      origin: config.corsOrigin,
+      origin: corsOriginCheck,
       credentials: true, // Allow cookies to be sent
       methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
       allowedHeaders: ["Content-Type", "Authorization"],
