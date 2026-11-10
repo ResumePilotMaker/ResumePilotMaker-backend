@@ -38,6 +38,27 @@ export const cleanupExpired = asyncHandler(async (req, res) => {
   });
 });
 
+export const domainSkills = asyncHandler(async (req, res) => {
+  const { domain_skills, domains } = await careerService.getDomainSkills({
+    domain: req.query.domain,
+  });
+  res.json({
+    success: true,
+    domain_skills,
+    domains,
+    message: "Domain skill requirements fetched successfully",
+  });
+});
+
+export const upsertDomainSkill = asyncHandler(async (req, res) => {
+  const domainSkill = await careerService.saveDomainSkill(req.body);
+  res.status(201).json({
+    success: true,
+    domain_skill: domainSkill,
+    message: "Domain skill requirement saved successfully",
+  });
+});
+
 export const analyse = asyncHandler(async (req, res) => {
   const analysis = await careerService.analyseResume(req.body.resume, {
     domain: req.body.domain,
@@ -46,7 +67,11 @@ export const analyse = asyncHandler(async (req, res) => {
     success: true,
     extracted_skills: analysis.extracted_skills,
     detected_domain: analysis.detected_domain,
+    domain_confidence: analysis.domain_confidence,
+    inferred_skills: analysis.inferred_skills,
     selected_domain: analysis.selected_domain,
+    domain_ranking: analysis.domain_ranking,
+    domain_skill_analysis: analysis.domain_skill_analysis,
     jobs: analysis.matched_jobs,
     analysis,
     source: "deterministic",
@@ -71,7 +96,11 @@ export const analysePdf = asyncHandler(async (req, res) => {
     success: true,
     extracted_skills: analysis.extracted_skills,
     detected_domain: analysis.detected_domain,
+    domain_confidence: analysis.domain_confidence,
+    inferred_skills: analysis.inferred_skills,
     selected_domain: analysis.selected_domain,
+    domain_ranking: analysis.domain_ranking,
+    domain_skill_analysis: analysis.domain_skill_analysis,
     jobs: analysis.matched_jobs,
     analysis,
     message: "Resume document analysis completed successfully",

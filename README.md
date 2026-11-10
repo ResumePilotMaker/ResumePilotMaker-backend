@@ -51,8 +51,14 @@ For an Electron installer on another machine, the API must be independently host
 | `npm start` | Start API without nodemon |
 | `npm run db:setup` | Create database and scoped app user; prompts for MySQL root password |
 | `npm run seed` | Insert starter resume templates |
+| `npm run seed:demo` | Seed templates, jobs, domain skills, demo user and demo resume for API testing (idempotent) |
+| `npm run bruno:generate` | Regenerate the Bruno API collection in `bruno/` from `seed/demoData.js` |
 | `npm run verify` | Run API verification checks; use only with a disposable local database because checks may create and clean test records |
 | `npm run previews` | Generate template preview assets |
+
+## API testing (Bruno)
+
+A complete [Bruno](https://www.usebruno.com/) collection for every endpoint lives in [`bruno/`](bruno/README.md). Quick start: `npm run seed:demo`, `npm run dev`, open `bruno/ResumePilot-API` in Bruno, select the **Local** environment and run **01 Auth / Login - Demo User**. See [bruno/README.md](bruno/README.md) for the full guide.
 
 ## Troubleshooting
 

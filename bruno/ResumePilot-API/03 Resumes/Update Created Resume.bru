@@ -1,0 +1,39 @@
+meta {
+  name: Update Created Resume
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/api/resumes/{{createdResumeId}}
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "title": "Bruno - Updated Resume",
+    "templateId": "china-executive-001",
+    "skills": "Node.js, Express, Python, Django, MySQL, PostgreSQL, Redis, Docker, AWS, REST API, Git, Kubernetes"
+  }
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("title updated", function () {
+    const body = res.getBody();
+    expect(body.resume.title).to.equal("Bruno - Updated Resume");
+    expect(body.resume.skills).to.contain("Kubernetes");
+  });
+}
+
+docs {
+  Partial update: fields not sent keep their stored value.
+}

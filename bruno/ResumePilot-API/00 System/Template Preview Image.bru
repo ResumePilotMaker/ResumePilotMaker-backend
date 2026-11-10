@@ -1,0 +1,29 @@
+meta {
+  name: Template Preview Image
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/templates/{{templateId}}.png
+  body: none
+  auth: none
+}
+
+vars:pre-request {
+  templateId: 1
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("is a png", function () {
+    expect(res.getHeader("content-type")).to.contain("image/png");
+  });
+}
+
+docs {
+  Static file from `public/templates/`.
+}

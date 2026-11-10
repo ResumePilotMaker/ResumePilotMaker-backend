@@ -1,0 +1,31 @@
+meta {
+  name: Analyse File (PDF)
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{baseUrl}}/api/career/analyse-file
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  resume: @file(demo-files/demo-resume.pdf)
+  domain: {{domain}}
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("skills extracted", function () {
+    const body = res.getBody();
+    expect(body.extracted_skills).to.be.an("array").that.is.not.empty;
+  });
+}
+
+docs {
+  Uploads `demo-files/demo-resume.pdf` (generated from the demo resume). Pick your own PDF in the Body tab if you like (max 10 MB).
+}

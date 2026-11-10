@@ -1,0 +1,60 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 1127 >>
+stream
+BT
+/F1 10 Tf
+13 TL
+50 800 Td
+(Demo User) Tj T*
+(Backend Engineer | demo@resumepilot.dev | Dhaka, Bangladesh) Tj T*
+() Tj T*
+(SUMMARY) Tj T*
+(Backend engineer focused on Node.js, Express, Python and Django. Experienced with MySQL,) Tj T*
+(PostgreSQL, Redis, Docker and AWS. Comfortable owning services end to end, from schema) Tj T*
+(design to CI/CD.) Tj T*
+() Tj T*
+(SKILLS) Tj T*
+(Node.js, Express, Python, Django, MySQL, PostgreSQL, Redis, Docker, AWS, REST API, Git) Tj T*
+() Tj T*
+(EXPERIENCE) Tj T*
+(Backend Engineer - TechNova Solutions \(2022 - Present\)) Tj T*
+(Built and scaled REST APIs with Node.js and Express on MySQL. Introduced Redis caching and) Tj T*
+(Docker-based deployments on AWS.) Tj T*
+(Junior Software Engineer - Northstar Labs \(2020 - 2022\)) Tj T*
+(Developed Django services backed by PostgreSQL and wrote automated tests.) Tj T*
+() Tj T*
+(EDUCATION) Tj T*
+(BSc in Computer Science and Engineering - University of Dhaka \(2016 - 2020\)) Tj T*
+() Tj T*
+(PROJECTS) Tj T*
+(ResumePilot \(Node.js, Express, MySQL, React\): Resume builder with templates, career) Tj T*
+(analysis and job matching.) Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001420 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1490
+%%EOF

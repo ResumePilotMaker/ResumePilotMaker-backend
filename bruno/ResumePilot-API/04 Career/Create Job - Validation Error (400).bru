@@ -1,0 +1,31 @@
+meta {
+  name: Create Job - Validation Error (400)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/career/jobs
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "company_name": "",
+    "domain": "",
+    "job_title": "",
+    "required_skills": [],
+    "application_deadline": "nope"
+  }
+}
+
+tests {
+  test("status is 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+}

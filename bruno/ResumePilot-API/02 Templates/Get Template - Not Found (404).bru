@@ -1,0 +1,17 @@
+meta {
+  name: Get Template - Not Found (404)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/templates/does-not-exist
+  body: none
+  auth: none
+}
+
+tests {
+  test("status is 404", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+}

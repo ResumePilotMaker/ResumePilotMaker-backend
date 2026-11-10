@@ -1,0 +1,23 @@
+meta {
+  name: Me
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/auth/me
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("is the demo user", function () {
+    const body = res.getBody();
+    expect(body.user.email).to.equal(bru.getEnvVar("demoEmail"));
+    expect(body.user).to.not.have.property("password");
+  });
+}

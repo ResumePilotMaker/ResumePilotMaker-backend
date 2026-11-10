@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import { createApp } from "../app.js";
 import { closePool, query } from "../db/pool.js";
 import { runMigrations } from "../db/migrate.js";
+import {
+  analyzeDomainSkillGapViaSql,
+  detectDomainViaSql,
+} from "../modules/career/career.repository.js";
 
 /**
  * End-to-end check that every endpoint still behaves as it did before the
@@ -463,6 +467,34 @@ const main = async () => {
         expectedDomain: "DevOps & Cloud",
         text: "DevOps and Cloud Engineer managing AWS, Kubernetes, Terraform, Docker, and CI/CD pipelines.",
       },
+      {
+        expectedDomain: "Frontend Development",
+        text: "Frontend Developer experienced in React, Next.js, TypeScript, JavaScript, Tailwind CSS, HTML, and CSS.",
+      },
+      {
+        expectedDomain: "Machine Learning",
+        text: "Machine Learning Engineer experienced in Python, PyTorch, TensorFlow, Scikit-learn, Deep Learning, and NLP.",
+      },
+      {
+        expectedDomain: "Mobile App Development",
+        text: "Mobile App Developer skilled in Flutter, React Native, Kotlin, Swift, Dart, and Firebase.",
+      },
+      {
+        expectedDomain: "QA & Software Testing",
+        text: "QA Automation Engineer and SDET skilled in Selenium, Cypress, Playwright, Postman, API Testing, and JMeter.",
+      },
+      {
+        expectedDomain: "Blockchain & Web3",
+        text: "Blockchain and Web3 Developer experienced in Solidity, Ethereum, Smart Contracts, Hardhat, Web3.js, and DeFi.",
+      },
+      {
+        expectedDomain: "Human Resources (HR)",
+        text: "HR Manager skilled in Talent Acquisition, HRIS, Payroll Management, Employee Relations, and Performance Management.",
+      },
+      {
+        expectedDomain: "Civil & Structural Engineering",
+        text: "Structural Engineer experienced in AutoCAD, Revit, STAAD.Pro, Structural Analysis, ETABS, and BIM.",
+      },
     ];
 
     for (const sample of multiDomainPdfs) {
@@ -483,8 +515,73 @@ const main = async () => {
         assert.equal(body.detected_domain, sample.expectedDomain);
         assert.ok(body.jobs.length > 0);
         assert.equal(body.jobs[0].domain, sample.expectedDomain);
+        assert.ok(body.domain_skill_analysis);
+        assert.equal(body.domain_skill_analysis.domain_name, sample.expectedDomain);
+        assert.ok(body.domain_skill_analysis.proficiency_breakdown.High);
+        assert.ok(body.domain_skill_analysis.proficiency_breakdown.Medium);
+        assert.ok(body.domain_skill_analysis.proficiency_breakdown.Low);
       });
     }
+
+    console.log("\ndomain_skill Table & Relational Workflows");
+    const distinctDomainRows = await query(
+      `SELECT COUNT(DISTINCT domain_name) AS total_domains, COUNT(*) AS total_skills FROM domain_skill`,
+      [],
+    );
+    check("domain_skill table contains at least 35 distinct domains and 350+ skill rows", () => {
+      assert.ok(Number(distinctDomainRows[0].total_domains) >= 35);
+      assert.ok(Number(distinctDomainRows[0].total_skills) >= 350);
+    });
+
+    const domainSkillsRes = await call(
+      "GET",
+      "/api/career/domain-skills?domain=Frontend%20Development",
+    );
+    check("GET /api/career/domain-skills returns High, Medium, Low proficiency rows", () => {
+      assert.equal(domainSkillsRes.status, 200);
+      assert.ok(domainSkillsRes.data.domain_skills.length > 0);
+      const levels = new Set(
+        domainSkillsRes.data.domain_skills.map((item) => item.proficiency_level),
+      );
+      assert.ok(levels.has("High"), "must include High proficiency skills");
+      assert.ok(levels.has("Medium"), "must include Medium proficiency skills");
+      assert.ok(levels.has("Low"), "must include Low proficiency skills");
+    });
+
+    const sqlDetected = await detectDomainViaSql([
+      "PyTorch",
+      "TensorFlow",
+      "Scikit-learn",
+      "Deep Learning",
+      "NLP",
+    ]);
+    check("Workflow 1 SQL (detectDomainViaSql) detects 'Machine Learning' from domain_skill", () => {
+      assert.ok(sqlDetected.length > 0);
+      assert.equal(sqlDetected[0].domain_name, "Machine Learning");
+      assert.ok(sqlDetected[0].high_proficiency_matches >= 4);
+    });
+
+    const sqlGaps = await analyzeDomainSkillGapViaSql("Frontend Development", [
+      "React",
+      "JavaScript",
+      "HTML",
+      "CSS",
+    ]);
+    check("Workflow 2 SQL (analyzeDomainSkillGapViaSql) classifies Matched vs Missing with High/Medium/Low proficiency", () => {
+      assert.ok(sqlGaps.length > 0);
+      const reactRow = sqlGaps.find((r) => r.skill_name === "React");
+      const tsRow = sqlGaps.find((r) => r.skill_name === "TypeScript");
+      const reduxRow = sqlGaps.find((r) => r.skill_name === "Redux");
+      const jestRow = sqlGaps.find((r) => r.skill_name === "Jest");
+      assert.equal(reactRow.gap_status, "Matched");
+      assert.equal(reactRow.proficiency_level, "High");
+      assert.equal(tsRow.gap_status, "Missing");
+      assert.equal(tsRow.proficiency_level, "High");
+      assert.equal(reduxRow.gap_status, "Missing");
+      assert.equal(reduxRow.proficiency_level, "Medium");
+      assert.equal(jestRow.gap_status, "Missing");
+      assert.equal(jestRow.proficiency_level, "Low");
+    });
 
     await query(`DELETE FROM job_circular WHERE id = ?`, [activeJobId]);
 

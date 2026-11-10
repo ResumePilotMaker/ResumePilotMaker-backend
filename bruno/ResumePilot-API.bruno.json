@@ -1,0 +1,1670 @@
+{
+  "name": "ResumePilot API",
+  "version": "1",
+  "items": [
+    {
+      "type": "folder",
+      "name": "00 System",
+      "seq": 1,
+      "root": {
+        "meta": {
+          "name": "00 System",
+          "seq": 1
+        },
+        "docs": "Liveness checks, static assets and the 404 handler. No auth required."
+      },
+      "items": [
+        {
+          "type": "http-request",
+          "name": "Root",
+          "seq": 1,
+          "request": {
+            "url": "{{baseUrl}}/",
+            "method": "GET",
+            "headers": [],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"says hello\", function () {\n  expect(res.getBody()).to.equal(\"Hello World!\");\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Health",
+          "seq": 2,
+          "request": {
+            "url": "{{baseUrl}}/health",
+            "method": "GET",
+            "headers": [],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"status ok\", function () {\n  const body = res.getBody();\n  expect(body.status).to.equal(\"ok\");\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Ready",
+          "seq": 3,
+          "request": {
+            "url": "{{baseUrl}}/ready",
+            "method": "GET",
+            "headers": [],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"status ready\", function () {\n  const body = res.getBody();\n  expect(body.status).to.equal(\"ready\");\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Template Preview Image",
+          "seq": 4,
+          "request": {
+            "url": "{{baseUrl}}/templates/{{templateId}}.png",
+            "method": "GET",
+            "headers": [],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"is a png\", function () {\n  expect(res.getHeader(\"content-type\")).to.contain(\"image/png\");\n});",
+            "docs": "Static file from `public/templates/`."
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Unknown Route (404)",
+          "seq": 5,
+          "request": {
+            "url": "{{baseUrl}}/api/does-not-exist",
+            "method": "GET",
+            "headers": [],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 404\", function () {\n  expect(res.getStatus()).to.equal(404);\n});\n\ntest(\"success false\", function () {\n  const body = res.getBody();\n  expect(body.success).to.equal(false);\n});",
+            "docs": ""
+          }
+        }
+      ]
+    },
+    {
+      "type": "folder",
+      "name": "01 Auth",
+      "seq": 2,
+      "root": {
+        "meta": {
+          "name": "01 Auth",
+          "seq": 2
+        },
+        "docs": "Register / login / me / logout.\n\n`Login - Demo User` stores the JWT in the runtime variable `token`, which the collection-level Bearer auth uses for every protected request."
+      },
+      "items": [
+        {
+          "type": "http-request",
+          "name": "Register - New Random User",
+          "seq": 1,
+          "request": {
+            "url": "{{baseUrl}}/api/auth/register",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"name\": \"Bruno Tester\",\n  \"email\": \"{{registerEmail}}\",\n  \"password\": \"secret123\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "bru.setVar(\"registerEmail\", \"bruno_\" + Date.now() + \"@example.com\");",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 201\", function () {\n  expect(res.getStatus()).to.equal(201);\n});\n\ntest(\"returns user + token\", function () {\n  const body = res.getBody();\n  expect(body.success).to.equal(true);\n  expect(body.token).to.be.a(\"string\");\n  expect(body.user.email).to.equal(bru.getVar(\"registerEmail\"));\n});",
+            "docs": "Creates a unique user on every run (email is generated in the pre-request script)."
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Register - Validation Error (400)",
+          "seq": 2,
+          "request": {
+            "url": "{{baseUrl}}/api/auth/register",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"name\": \"\",\n  \"email\": \"not-an-email\",\n  \"password\": \"123\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 400\", function () {\n  expect(res.getStatus()).to.equal(400);\n});\n\ntest(\"has validation errors\", function () {\n  const body = res.getBody();\n  expect(body.errors).to.be.an(\"array\").that.is.not.empty;\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Register - Duplicate Demo Email (400)",
+          "seq": 3,
+          "request": {
+            "url": "{{baseUrl}}/api/auth/register",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"name\": \"{{demoName}}\",\n  \"email\": \"{{demoEmail}}\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 400\", function () {\n  expect(res.getStatus()).to.equal(400);\n});\n\ntest(\"user already exists\", function () {\n  const body = res.getBody();\n  expect(body.message).to.equal(\"User already exists\");\n});",
+            "docs": "Requires `npm run seed:demo` so the demo user already exists."
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Login - Wrong Password (400)",
+          "seq": 4,
+          "request": {
+            "url": "{{baseUrl}}/api/auth/login",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"email\": \"{{demoEmail}}\",\n  \"password\": \"wrong-password\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 400\", function () {\n  expect(res.getStatus()).to.equal(400);\n});\n\ntest(\"invalid credentials\", function () {\n  const body = res.getBody();\n  expect(body.message).to.equal(\"Invalid credentials\");\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Login - Demo User",
+          "seq": 5,
+          "request": {
+            "url": "{{baseUrl}}/api/auth/login",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"email\": \"{{demoEmail}}\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": "const body = res.getBody();\nif (body && body.token) {\n  bru.setVar(\"token\", body.token);\n  bru.setVar(\"userId\", body.user._id);\n}"
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 201\", function () {\n  expect(res.getStatus()).to.equal(201);\n});\n\ntest(\"returns token for demo user\", function () {\n  const body = res.getBody();\n  expect(body.token).to.be.a(\"string\");\n  expect(body.user.email).to.equal(bru.getEnvVar(\"demoEmail\"));\n});",
+            "docs": "**Run this first.** Saves `token` and `userId` as runtime variables."
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Me",
+          "seq": 6,
+          "request": {
+            "url": "{{baseUrl}}/api/auth/me",
+            "method": "GET",
+            "headers": [],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "inherit"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"is the demo user\", function () {\n  const body = res.getBody();\n  expect(body.user.email).to.equal(bru.getEnvVar(\"demoEmail\"));\n  expect(body.user).to.not.have.property(\"password\");\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Logout",
+          "seq": 7,
+          "request": {
+            "url": "{{baseUrl}}/api/auth/logout",
+            "method": "POST",
+            "headers": [],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "inherit"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"success\", function () {\n  const body = res.getBody();\n  expect(body.success).to.equal(true);\n});",
+            "docs": "Clears the auth cookie. JWTs are stateless, so the Bearer `token` variable keeps working afterwards."
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Me - Invalid Token (401)",
+          "seq": 8,
+          "request": {
+            "url": "{{baseUrl}}/api/auth/me",
+            "method": "GET",
+            "headers": [
+              {
+                "name": "Cookie",
+                "value": "token=invalid-token",
+                "enabled": true
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer invalid-token",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 401\", function () {\n  expect(res.getStatus()).to.equal(401);\n});",
+            "docs": "Runs after Logout so the real auth cookie is gone (the server reads the `token` cookie before the Bearer header)."
+          }
+        }
+      ]
+    },
+    {
+      "type": "folder",
+      "name": "02 Templates",
+      "seq": 3,
+      "root": {
+        "meta": {
+          "name": "02 Templates",
+          "seq": 3
+        },
+        "docs": "List and get are public. Seed requires auth and **replaces** the catalogue with `data/templatesData.js` (same data as `npm run seed`)."
+      },
+      "items": [
+        {
+          "type": "http-request",
+          "name": "List Templates",
+          "seq": 1,
+          "request": {
+            "url": "{{baseUrl}}/api/templates",
+            "method": "GET",
+            "headers": [],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"has 10 templates\", function () {\n  const body = res.getBody();\n  expect(body.templates).to.be.an(\"array\");\n  expect(body.templates.length).to.be.at.least(1);\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Get Template By Id",
+          "seq": 2,
+          "request": {
+            "url": "{{baseUrl}}/api/templates/{{templateId}}",
+            "method": "GET",
+            "headers": [],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"template returned\", function () {\n  const body = res.getBody();\n  expect(body.template).to.be.an(\"object\");\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Get Template - Not Found (404)",
+          "seq": 3,
+          "request": {
+            "url": "{{baseUrl}}/api/templates/does-not-exist",
+            "method": "GET",
+            "headers": [],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 404\", function () {\n  expect(res.getStatus()).to.equal(404);\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Seed Templates (auth)",
+          "seq": 4,
+          "request": {
+            "url": "{{baseUrl}}/api/templates/seed",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"templates\": [\n    {\n      \"id\": \"china-executive-001\",\n      \"name\": \"China Executive Elite\",\n      \"layoutStyle\": \"modern\",\n      \"category\": \"Executive\",\n      \"tags\": [\n        \"executive\",\n        \"professional\",\n        \"minimal\",\n        \"dark-accent\"\n      ],\n      \"description\": \"Sophisticated template for C-suite executives with dark accent colors, perfect for senior management positions in China's top corporations.\",\n      \"styling\": {\n        \"canvas\": \"bg-white shadow-2xl\",\n        \"header\": \"bg-gray-900 text-white p-8\",\n        \"name\": \"text-4xl font-bold tracking-wide\",\n        \"role\": \"text-xl font-light text-gray-300 mt-2\",\n        \"heading\": \"text-lg font-semibold text-gray-800 border-b-2 border-gray-900 pb-2\",\n        \"skillContainer\": \"flex flex-wrap gap-2 mt-3\",\n        \"skillBadge\": \"bg-gray-200 text-gray-800 px-3 py-1 rounded-full text-sm\"\n      },\n      \"previewImage\": \"/templates/china-executive-001.png\",\n      \"isActive\": true,\n      \"version\": 1,\n      \"popularity\": 95\n    },\n    {\n      \"id\": \"china-tech-002\",\n      \"name\": \"China Tech Innovator\",\n      \"layoutStyle\": \"modern\",\n      \"category\": \"Tech\",\n      \"tags\": [\n        \"tech\",\n        \"startup\",\n        \"innovative\",\n        \"gradient\"\n      ],\n      \"description\": \"Dynamic template with gradient accents designed for software engineers, data scientists, and tech innovators in China's booming digital economy.\",\n      \"styling\": {\n        \"canvas\": \"bg-gradient-to-br from-blue-50 to-purple-50 shadow-xl\",\n        \"header\": \"bg-gradient-to-r from-blue-600 to-purple-600 text-white p-8\",\n        \"name\": \"text-4xl font-bold tracking-tight\",\n        \"role\": \"text-xl font-light text-blue-100 mt-2\",\n        \"heading\": \"text-lg font-semibold text-gray-800 border-b-2 border-blue-500 pb-2\",\n        \"skillContainer\": \"flex flex-wrap gap-2 mt-3\",\n        \"skillBadge\": \"bg-blue-100 text-blue-800 px-3 py-1 rounded-lg text-sm font-medium\"\n      },\n      \"previewImage\": \"/templates/china-tech-002.png\",\n      \"isActive\": true,\n      \"version\": 1,\n      \"popularity\": 92\n    },\n    {\n      \"id\": \"china-corporate-003\",\n      \"name\": \"China Corporate Standard\",\n      \"layoutStyle\": \"classic\",\n      \"category\": \"Corporate\",\n      \"tags\": [\n        \"corporate\",\n        \"traditional\",\n        \"reliable\",\n        \"blue\"\n      ],\n      \"description\": \"Clean corporate template with classic blue tones, widely accepted in Chinese state-owned enterprises and established corporations.\",\n      \"styling\": {\n        \"canvas\": \"bg-white shadow-lg\",\n        \"header\": \"bg-blue-800 text-white p-6\",\n        \"name\": \"text-3xl font-bold\",\n        \"role\": \"text-lg font-light text-blue-200 mt-1\",\n        \"heading\": \"text-base font-semibold text-gray-700 border-b-2 border-blue-600 pb-1\",\n        \"skillContainer\": \"flex flex-wrap gap-1 mt-2\",\n        \"skillBadge\": \"bg-blue-50 text-blue-700 px-2 py-1 rounded text-xs\"\n      },\n      \"previewImage\": \"/templates/china-corporate-003.png\",\n      \"isActive\": true,\n      \"version\": 1,\n      \"popularity\": 88\n    },\n    {\n      \"id\": \"china-creative-004\",\n      \"name\": \"China Creative Portfolio\",\n      \"layoutStyle\": \"creative\",\n      \"category\": \"Creative\",\n      \"tags\": [\n        \"creative\",\n        \"design\",\n        \"portfolio\",\n        \"colorful\"\n      ],\n      \"description\": \"Vibrant template for designers, artists, and creative professionals in China's advertising and entertainment industries.\",\n      \"styling\": {\n        \"canvas\": \"bg-white shadow-2xl rounded-2xl overflow-hidden\",\n        \"header\": \"bg-gradient-to-r from-pink-500 to-orange-400 text-white p-10\",\n        \"name\": \"text-5xl font-black tracking-wider\",\n        \"role\": \"text-xl font-light text-pink-100 mt-2\",\n        \"heading\": \"text-xl font-bold text-gray-800 border-l-4 border-pink-500 pl-3\",\n        \"skillContainer\": \"flex flex-wrap gap-3 mt-4\",\n        \"skillBadge\": \"bg-pink-100 text-pink-700 px-4 py-2 rounded-full text-sm font-medium\"\n      },\n      \"previewImage\": \"/templates/china-creative-004.png\",\n      \"isActive\": true,\n      \"version\": 1,\n      \"popularity\": 85\n    },\n    {\n      \"id\": \"china-finance-005\",\n      \"name\": \"China Financial Professional\",\n      \"layoutStyle\": \"modern\",\n      \"category\": \"Corporate\",\n      \"tags\": [\n        \"finance\",\n        \"banking\",\n        \"professional\",\n        \"green\"\n      ],\n      \"description\": \"Elegant template with forest green accents, tailored for banking, finance, and investment professionals in China's financial hubs.\",\n      \"styling\": {\n        \"canvas\": \"bg-gray-50 shadow-xl\",\n        \"header\": \"bg-green-800 text-white p-7\",\n        \"name\": \"text-3xl font-serif font-bold\",\n        \"role\": \"text-lg font-light text-green-200 mt-1\",\n        \"heading\": \"text-lg font-semibold text-gray-800 border-b-2 border-green-700 pb-2\",\n        \"skillContainer\": \"flex flex-wrap gap-2 mt-3\",\n        \"skillBadge\": \"bg-green-100 text-green-800 px-3 py-1 rounded-md text-sm\"\n      },\n      \"previewImage\": \"/templates/china-finance-005.png\",\n      \"isActive\": true,\n      \"version\": 1,\n      \"popularity\": 87\n    },\n    {\n      \"id\": \"china-academic-006\",\n      \"name\": \"China Academic Scholar\",\n      \"layoutStyle\": \"classic\",\n      \"category\": \"Executive\",\n      \"tags\": [\n        \"academic\",\n        \"research\",\n        \"education\",\n        \"maroon\"\n      ],\n      \"description\": \"Formal academic template for professors, researchers, and educators in Chinese universities and research institutions.\",\n      \"styling\": {\n        \"canvas\": \"bg-white shadow-lg\",\n        \"header\": \"bg-maroon-800 text-white p-6\",\n        \"name\": \"text-3xl font-serif font-bold\",\n        \"role\": \"text-lg font-light text-maroon-200 mt-1\",\n        \"heading\": \"text-base font-semibold text-gray-700 border-b-2 border-maroon-700 pb-1\",\n        \"skillContainer\": \"flex flex-wrap gap-1 mt-2\",\n        \"skillBadge\": \"bg-maroon-50 text-maroon-700 px-2 py-1 rounded-sm text-xs\"\n      },\n      \"previewImage\": \"/templates/china-academic-006.png\",\n      \"isActive\": true,\n      \"version\": 1,\n      \"popularity\": 82\n    },\n    {\n      \"id\": \"china-sales-007\",\n      \"name\": \"China Sales Achiever\",\n      \"layoutStyle\": \"modern\",\n      \"category\": \"Corporate\",\n      \"tags\": [\n        \"sales\",\n        \"marketing\",\n        \"dynamic\",\n        \"orange\"\n      ],\n      \"description\": \"High-impact template with orange accents for sales managers, marketing directors, and business development professionals.\",\n      \"styling\": {\n        \"canvas\": \"bg-white shadow-xl\",\n        \"header\": \"bg-gradient-to-r from-orange-600 to-red-600 text-white p-8\",\n        \"name\": \"text-4xl font-bold\",\n        \"role\": \"text-xl font-light text-orange-100 mt-2\",\n        \"heading\": \"text-lg font-bold text-gray-800 border-b-4 border-orange-500 pb-2\",\n        \"skillContainer\": \"flex flex-wrap gap-2 mt-3\",\n        \"skillBadge\": \"bg-orange-100 text-orange-800 px-3 py-1 rounded-lg text-sm font-medium\"\n      },\n      \"previewImage\": \"/templates/china-sales-007.png\",\n      \"isActive\": true,\n      \"version\": 1,\n      \"popularity\": 83\n    },\n    {\n      \"id\": \"china-minimal-008\",\n      \"name\": \"China Minimal Professional\",\n      \"layoutStyle\": \"minimal\",\n      \"category\": \"Tech\",\n      \"tags\": [\n        \"minimal\",\n        \"clean\",\n        \"modern\",\n        \"monochrome\"\n      ],\n      \"description\": \"Ultra-minimalist template with monochrome design, popular among China's tech startups and modern professionals.\",\n      \"styling\": {\n        \"canvas\": \"bg-white shadow-lg max-w-3xl\",\n        \"header\": \"bg-gray-50 border-b-2 border-gray-900 p-6\",\n        \"name\": \"text-4xl font-light tracking-wider\",\n        \"role\": \"text-lg font-light text-gray-600 mt-1\",\n        \"heading\": \"text-sm font-bold text-gray-900 uppercase tracking-widest border-t-2 border-gray-900 pt-2\",\n        \"skillContainer\": \"flex flex-wrap gap-2 mt-2\",\n        \"skillBadge\": \"bg-gray-100 text-gray-700 px-2 py-1 text-xs uppercase tracking-wide\"\n      },\n      \"previewImage\": \"/templates/china-minimal-008.png\",\n      \"isActive\": true,\n      \"version\": 1,\n      \"popularity\": 90\n    },\n    {\n      \"id\": \"china-healthcare-009\",\n      \"name\": \"China Healthcare Professional\",\n      \"layoutStyle\": \"modern\",\n      \"category\": \"Executive\",\n      \"tags\": [\n        \"healthcare\",\n        \"medical\",\n        \"trust\",\n        \"teal\"\n      ],\n      \"description\": \"Trustworthy template with teal accents for medical professionals, healthcare administrators, and pharmaceutical executives.\",\n      \"styling\": {\n        \"canvas\": \"bg-white shadow-xl\",\n        \"header\": \"bg-teal-700 text-white p-8\",\n        \"name\": \"text-4xl font-bold\",\n        \"role\": \"text-xl font-light text-teal-200 mt-2\",\n        \"heading\": \"text-lg font-semibold text-gray-800 border-b-2 border-teal-600 pb-2\",\n        \"skillContainer\": \"flex flex-wrap gap-2 mt-3\",\n        \"skillBadge\": \"bg-teal-50 text-teal-800 px-3 py-1 rounded-full text-sm\"\n      },\n      \"previewImage\": \"/templates/china-healthcare-009.png\",\n      \"isActive\": true,\n      \"version\": 1,\n      \"popularity\": 80\n    },\n    {\n      \"id\": \"china-legal-010\",\n      \"name\": \"China Legal Counsel\",\n      \"layoutStyle\": \"classic\",\n      \"category\": \"Executive\",\n      \"tags\": [\n        \"legal\",\n        \"law\",\n        \"formal\",\n        \"navy\"\n      ],\n      \"description\": \"Authoritative template with navy blue styling, designed for lawyers, legal professionals, and compliance officers.\",\n      \"styling\": {\n        \"canvas\": \"bg-white shadow-2xl\",\n        \"header\": \"bg-navy-900 text-white p-6\",\n        \"name\": \"text-3xl font-serif font-bold tracking-wide\",\n        \"role\": \"text-lg font-light text-gray-300 mt-1\",\n        \"heading\": \"text-base font-semibold text-gray-700 border-b-2 border-navy-800 pb-1\",\n        \"skillContainer\": \"flex flex-wrap gap-1 mt-2\",\n        \"skillBadge\": \"bg-navy-50 text-navy-800 px-2 py-1 rounded text-xs font-medium\"\n      },\n      \"previewImage\": \"/templates/china-legal-010.png\",\n      \"isActive\": true,\n      \"version\": 1,\n      \"popularity\": 78\n    }\n  ]\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "inherit"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"count matches\", function () {\n  const body = res.getBody();\n  expect(body.count).to.equal(10);\n});",
+            "docs": "Requires `Login - Demo User`. Idempotent: re-seeds the same catalogue."
+          }
+        }
+      ]
+    },
+    {
+      "type": "folder",
+      "name": "03 Resumes",
+      "seq": 4,
+      "root": {
+        "meta": {
+          "name": "03 Resumes",
+          "seq": 4
+        },
+        "docs": "All routes require auth. `Get Demo Resume` reads the seeded resume (`demoResumeId`).\nThe Create -> Get -> Update -> Delete chain works on a *new* resume (`createdResumeId`) so the demo data is never destroyed."
+      },
+      "items": [
+        {
+          "type": "http-request",
+          "name": "List My Resumes",
+          "seq": 1,
+          "request": {
+            "url": "{{baseUrl}}/api/resumes",
+            "method": "GET",
+            "headers": [],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "inherit"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"resumes array\", function () {\n  const body = res.getBody();\n  expect(body.resumes).to.be.an(\"array\");\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Get Demo Resume",
+          "seq": 2,
+          "request": {
+            "url": "{{baseUrl}}/api/resumes/{{demoResumeId}}",
+            "method": "GET",
+            "headers": [],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "inherit"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"seeded resume\", function () {\n  const body = res.getBody();\n  expect(body.resume._id).to.equal(bru.getEnvVar(\"demoResumeId\"));\n  expect(body.resume.title).to.equal(\"Demo - Backend Engineer Resume\");\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Create Resume",
+          "seq": 3,
+          "request": {
+            "url": "{{baseUrl}}/api/resumes",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"templateId\": \"china-tech-002\",\n  \"title\": \"Bruno - Created Resume\",\n  \"personalInfo\": {\n    \"fullname\": \"Demo User\",\n    \"email\": \"demo@resumepilot.dev\",\n    \"phone\": \"+880 1700-000000\",\n    \"location\": \"Dhaka, Bangladesh\",\n    \"website\": \"https://github.com/demo-user\",\n    \"role\": \"Backend Engineer\",\n    \"about\": \"Backend engineer with 4 years of experience building REST APIs and data-heavy services.\"\n  },\n  \"summary\": \"Backend engineer focused on Node.js, Express, Python and Django. Experienced with MySQL, PostgreSQL, Redis, Docker and AWS. Comfortable owning services end to end, from schema design to CI/CD.\",\n  \"skills\": \"Node.js, Express, Python, Django, MySQL, PostgreSQL, Redis, Docker, AWS, REST API, Git\",\n  \"experiences\": [\n    {\n      \"company\": \"TechNova Solutions\",\n      \"role\": \"Backend Engineer\",\n      \"duration\": \"2022 - Present\",\n      \"summary\": \"Built and scaled REST APIs with Node.js and Express on MySQL. Introduced Redis caching and Docker-based deployments on AWS.\"\n    },\n    {\n      \"company\": \"Northstar Labs\",\n      \"role\": \"Junior Software Engineer\",\n      \"duration\": \"2020 - 2022\",\n      \"summary\": \"Developed Django services backed by PostgreSQL and wrote automated tests.\"\n    }\n  ],\n  \"education\": [\n    {\n      \"school\": \"University of Dhaka\",\n      \"degree\": \"BSc in Computer Science and Engineering\",\n      \"duration\": \"2016 - 2020\"\n    }\n  ],\n  \"projects\": [\n    {\n      \"title\": \"ResumePilot\",\n      \"tech\": \"Node.js, Express, MySQL, React\",\n      \"details\": \"Resume builder with templates, career analysis and job matching.\"\n    }\n  ],\n  \"certifications\": [\n    {\n      \"name\": \"AWS Certified Developer - Associate\",\n      \"issuer\": \"Amazon Web Services\",\n      \"year\": \"2023\"\n    }\n  ],\n  \"languages\": [\n    {\n      \"name\": \"English\",\n      \"level\": \"Fluent\"\n    },\n    {\n      \"name\": \"Bengali\",\n      \"level\": \"Native\"\n    }\n  ],\n  \"customSections\": [\n    {\n      \"title\": \"Open Source\",\n      \"details\": \"Contributor to several Express middleware packages.\"\n    }\n  ]\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "inherit"
+            },
+            "script": {
+              "req": "",
+              "res": "const body = res.getBody();\nif (body && body.resume) {\n  bru.setVar(\"createdResumeId\", body.resume._id);\n}"
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 201\", function () {\n  expect(res.getStatus()).to.equal(201);\n});\n\ntest(\"all sections present\", function () {\n  const body = res.getBody();\n  expect(body.resume._id).to.be.a(\"string\");\n  expect(body.resume.experiences).to.have.length(2);\n  expect(body.resume.languages).to.have.length(2);\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Get Created Resume",
+          "seq": 4,
+          "request": {
+            "url": "{{baseUrl}}/api/resumes/{{createdResumeId}}",
+            "method": "GET",
+            "headers": [],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "inherit"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"same id\", function () {\n  const body = res.getBody();\n  expect(body.resume._id).to.equal(bru.getVar(\"createdResumeId\"));\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Update Created Resume",
+          "seq": 5,
+          "request": {
+            "url": "{{baseUrl}}/api/resumes/{{createdResumeId}}",
+            "method": "PUT",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"title\": \"Bruno - Updated Resume\",\n  \"templateId\": \"china-executive-001\",\n  \"skills\": \"Node.js, Express, Python, Django, MySQL, PostgreSQL, Redis, Docker, AWS, REST API, Git, Kubernetes\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "inherit"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"title updated\", function () {\n  const body = res.getBody();\n  expect(body.resume.title).to.equal(\"Bruno - Updated Resume\");\n  expect(body.resume.skills).to.contain(\"Kubernetes\");\n});",
+            "docs": "Partial update: fields not sent keep their stored value."
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Delete Created Resume",
+          "seq": 6,
+          "request": {
+            "url": "{{baseUrl}}/api/resumes/{{createdResumeId}}",
+            "method": "DELETE",
+            "headers": [],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "inherit"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"deleted\", function () {\n  const body = res.getBody();\n  expect(body.success).to.equal(true);\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Get Deleted Resume (404)",
+          "seq": 7,
+          "request": {
+            "url": "{{baseUrl}}/api/resumes/{{createdResumeId}}",
+            "method": "GET",
+            "headers": [],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "inherit"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 404\", function () {\n  expect(res.getStatus()).to.equal(404);\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "List Resumes - Invalid Token (401)",
+          "seq": 8,
+          "request": {
+            "url": "{{baseUrl}}/api/resumes",
+            "method": "GET",
+            "headers": [
+              {
+                "name": "Cookie",
+                "value": "token=invalid-token",
+                "enabled": true
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer invalid-token",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 401\", function () {\n  expect(res.getStatus()).to.equal(401);\n});",
+            "docs": ""
+          }
+        }
+      ]
+    },
+    {
+      "type": "folder",
+      "name": "04 Career",
+      "seq": 5,
+      "root": {
+        "meta": {
+          "name": "04 Career",
+          "seq": 5
+        },
+        "docs": "Job circulars, domain skills and resume analysis. These routes are public."
+      },
+      "items": [
+        {
+          "type": "http-request",
+          "name": "List Jobs",
+          "seq": 1,
+          "request": {
+            "url": "{{baseUrl}}/api/career/jobs",
+            "method": "GET",
+            "headers": [],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"jobs + domains\", function () {\n  const body = res.getBody();\n  expect(body.jobs).to.be.an(\"array\").that.is.not.empty;\n  expect(body.domains).to.be.an(\"array\");\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "List Jobs - Filtered",
+          "seq": 2,
+          "request": {
+            "url": "{{baseUrl}}/api/career/jobs?domain={{domain}}&location=Dhaka&mode=Hybrid&skills=Node.js,Python,MySQL",
+            "method": "GET",
+            "headers": [],
+            "params": [
+              {
+                "name": "domain",
+                "value": "{{domain}}",
+                "enabled": true,
+                "type": "query"
+              },
+              {
+                "name": "location",
+                "value": "Dhaka",
+                "enabled": true,
+                "type": "query"
+              },
+              {
+                "name": "mode",
+                "value": "Hybrid",
+                "enabled": true,
+                "type": "query"
+              },
+              {
+                "name": "skills",
+                "value": "Node.js,Python,MySQL",
+                "enabled": true,
+                "type": "query"
+              },
+              {
+                "name": "q",
+                "value": "engineer",
+                "enabled": false,
+                "type": "query"
+              },
+              {
+                "name": "skill",
+                "value": "Python",
+                "enabled": false,
+                "type": "query"
+              }
+            ],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});",
+            "docs": "Toggle the disabled params to try more filters.\n\n- `location`: All | Dhaka | Remote\n- `mode`: All | Remote | Hybrid | On-site\n- `skills`: comma separated candidate skills"
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "List Jobs - Invalid Filter (400)",
+          "seq": 3,
+          "request": {
+            "url": "{{baseUrl}}/api/career/jobs?location=Paris",
+            "method": "GET",
+            "headers": [],
+            "params": [
+              {
+                "name": "location",
+                "value": "Paris",
+                "enabled": true,
+                "type": "query"
+              }
+            ],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 400\", function () {\n  expect(res.getStatus()).to.equal(400);\n});\n\ntest(\"message\", function () {\n  const body = res.getBody();\n  expect(body.message).to.equal(\"Location filter is invalid\");\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Create Job",
+          "seq": 4,
+          "request": {
+            "url": "{{baseUrl}}/api/career/jobs",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"company_name\": \"ResumePilot Demo Corp\",\n  \"domain\": \"Software Engineering\",\n  \"job_title\": \"Node.js Backend Engineer (Demo)\",\n  \"description\": \"Demo job circular created from the Bruno collection. Build REST APIs with Node.js, Express and MySQL.\",\n  \"required_skills\": [\n    \"Node.js\",\n    \"Express\",\n    \"MySQL\",\n    \"REST API\"\n  ],\n  \"location\": \"Dhaka\",\n  \"work_mode\": \"Hybrid\",\n  \"application_deadline\": \"{{jobDeadline}}\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "const deadline = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);\nbru.setVar(\"jobDeadline\", deadline.toISOString().slice(0, 10));",
+              "res": "const body = res.getBody();\nif (body && body.job) {\n  bru.setVar(\"createdJobId\", body.job.id);\n}"
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 201\", function () {\n  expect(res.getStatus()).to.equal(201);\n});\n\ntest(\"job created\", function () {\n  const body = res.getBody();\n  expect(body.job.id).to.be.a(\"string\");\n});",
+            "docs": "Adds a new row to `job_circular` on every run (deadline = today + 30 days)."
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Create Job - Validation Error (400)",
+          "seq": 5,
+          "request": {
+            "url": "{{baseUrl}}/api/career/jobs",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"company_name\": \"\",\n  \"domain\": \"\",\n  \"job_title\": \"\",\n  \"required_skills\": [],\n  \"application_deadline\": \"nope\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 400\", function () {\n  expect(res.getStatus()).to.equal(400);\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Cleanup Expired Jobs",
+          "seq": 6,
+          "request": {
+            "url": "{{baseUrl}}/api/career/jobs/expired",
+            "method": "DELETE",
+            "headers": [],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"deletedCount\", function () {\n  const body = res.getBody();\n  expect(body.deletedCount).to.be.a(\"number\");\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "List Domain Skills",
+          "seq": 7,
+          "request": {
+            "url": "{{baseUrl}}/api/career/domain-skills",
+            "method": "GET",
+            "headers": [],
+            "params": [],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"domain_skills\", function () {\n  const body = res.getBody();\n  expect(body.domain_skills).to.be.an(\"array\").that.is.not.empty;\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "List Domain Skills - By Domain",
+          "seq": 8,
+          "request": {
+            "url": "{{baseUrl}}/api/career/domain-skills?domain={{domain}}",
+            "method": "GET",
+            "headers": [],
+            "params": [
+              {
+                "name": "domain",
+                "value": "{{domain}}",
+                "enabled": true,
+                "type": "query"
+              }
+            ],
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Upsert Domain Skill",
+          "seq": 9,
+          "request": {
+            "url": "{{baseUrl}}/api/career/domain-skills",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"domain_name\": \"Software Engineering\",\n  \"skill_name\": \"Node.js\",\n  \"proficiency_level\": \"High\",\n  \"is_core\": true\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 201\", function () {\n  expect(res.getStatus()).to.equal(201);\n});\n\ntest(\"saved\", function () {\n  const body = res.getBody();\n  expect(body.domain_skill).to.be.an(\"object\");\n});",
+            "docs": "Upsert on (domain_name, skill_name): re-running only updates the existing demo row."
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Analyse Resume (JSON)",
+          "seq": 10,
+          "request": {
+            "url": "{{baseUrl}}/api/career/analyse",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"resume\": {\n    \"templateId\": \"china-tech-002\",\n    \"title\": \"Demo - Backend Engineer Resume\",\n    \"personalInfo\": {\n      \"fullname\": \"Demo User\",\n      \"email\": \"demo@resumepilot.dev\",\n      \"phone\": \"+880 1700-000000\",\n      \"location\": \"Dhaka, Bangladesh\",\n      \"website\": \"https://github.com/demo-user\",\n      \"role\": \"Backend Engineer\",\n      \"about\": \"Backend engineer with 4 years of experience building REST APIs and data-heavy services.\"\n    },\n    \"summary\": \"Backend engineer focused on Node.js, Express, Python and Django. Experienced with MySQL, PostgreSQL, Redis, Docker and AWS. Comfortable owning services end to end, from schema design to CI/CD.\",\n    \"skills\": \"Node.js, Express, Python, Django, MySQL, PostgreSQL, Redis, Docker, AWS, REST API, Git\",\n    \"experiences\": [\n      {\n        \"company\": \"TechNova Solutions\",\n        \"role\": \"Backend Engineer\",\n        \"duration\": \"2022 - Present\",\n        \"summary\": \"Built and scaled REST APIs with Node.js and Express on MySQL. Introduced Redis caching and Docker-based deployments on AWS.\"\n      },\n      {\n        \"company\": \"Northstar Labs\",\n        \"role\": \"Junior Software Engineer\",\n        \"duration\": \"2020 - 2022\",\n        \"summary\": \"Developed Django services backed by PostgreSQL and wrote automated tests.\"\n      }\n    ],\n    \"education\": [\n      {\n        \"school\": \"University of Dhaka\",\n        \"degree\": \"BSc in Computer Science and Engineering\",\n        \"duration\": \"2016 - 2020\"\n      }\n    ],\n    \"projects\": [\n      {\n        \"title\": \"ResumePilot\",\n        \"tech\": \"Node.js, Express, MySQL, React\",\n        \"details\": \"Resume builder with templates, career analysis and job matching.\"\n      }\n    ],\n    \"certifications\": [\n      {\n        \"name\": \"AWS Certified Developer - Associate\",\n        \"issuer\": \"Amazon Web Services\",\n        \"year\": \"2023\"\n      }\n    ],\n    \"languages\": [\n      {\n        \"name\": \"English\",\n        \"level\": \"Fluent\"\n      },\n      {\n        \"name\": \"Bengali\",\n        \"level\": \"Native\"\n      }\n    ],\n    \"customSections\": [\n      {\n        \"title\": \"Open Source\",\n        \"details\": \"Contributor to several Express middleware packages.\"\n      }\n    ]\n  },\n  \"domain\": \"Software Engineering\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"skills extracted\", function () {\n  const body = res.getBody();\n  expect(body.extracted_skills).to.be.an(\"array\").that.is.not.empty;\n  expect(body.jobs).to.be.an(\"array\");\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Analyse Resume - Invalid Body (400)",
+          "seq": 11,
+          "request": {
+            "url": "{{baseUrl}}/api/career/analyse",
+            "method": "POST",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "params": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"resume\": \"not-an-object\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": []
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 400\", function () {\n  expect(res.getStatus()).to.equal(400);\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Analyse File (PDF)",
+          "seq": 12,
+          "request": {
+            "url": "{{baseUrl}}/api/career/analyse-file",
+            "method": "POST",
+            "headers": [],
+            "params": [],
+            "body": {
+              "mode": "multipartForm",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [
+                {
+                  "name": "resume",
+                  "value": [
+                    "demo-files/demo-resume.pdf"
+                  ],
+                  "enabled": true,
+                  "type": "file"
+                },
+                {
+                  "name": "domain",
+                  "value": "{{domain}}",
+                  "enabled": true,
+                  "type": "text"
+                }
+              ]
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"skills extracted\", function () {\n  const body = res.getBody();\n  expect(body.extracted_skills).to.be.an(\"array\").that.is.not.empty;\n});",
+            "docs": "Uploads `demo-files/demo-resume.pdf` (generated from the demo resume). Pick your own PDF in the Body tab if you like (max 10 MB)."
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Analyse File (DOCX)",
+          "seq": 13,
+          "request": {
+            "url": "{{baseUrl}}/api/career/analyse-file",
+            "method": "POST",
+            "headers": [],
+            "params": [],
+            "body": {
+              "mode": "multipartForm",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [
+                {
+                  "name": "resume",
+                  "value": [
+                    "demo-files/demo-resume.docx"
+                  ],
+                  "enabled": true,
+                  "type": "file"
+                },
+                {
+                  "name": "domain",
+                  "value": "{{domain}}",
+                  "enabled": true,
+                  "type": "text"
+                }
+              ]
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"skills extracted\", function () {\n  const body = res.getBody();\n  expect(body.extracted_skills).to.be.an(\"array\").that.is.not.empty;\n});",
+            "docs": ""
+          }
+        },
+        {
+          "type": "http-request",
+          "name": "Analyse File - Missing File (400)",
+          "seq": 14,
+          "request": {
+            "url": "{{baseUrl}}/api/career/analyse-file",
+            "method": "POST",
+            "headers": [],
+            "params": [],
+            "body": {
+              "mode": "multipartForm",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [
+                {
+                  "name": "domain",
+                  "value": "{{domain}}",
+                  "enabled": true,
+                  "type": "text"
+                }
+              ]
+            },
+            "auth": {
+              "mode": "none"
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "test(\"status is 400\", function () {\n  expect(res.getStatus()).to.equal(400);\n});",
+            "docs": ""
+          }
+        }
+      ]
+    }
+  ],
+  "environments": [
+    {
+      "name": "Local",
+      "variables": [
+        {
+          "name": "baseUrl",
+          "value": "http://localhost:3000",
+          "enabled": true,
+          "secret": false,
+          "type": "text"
+        },
+        {
+          "name": "demoName",
+          "value": "Demo User",
+          "enabled": true,
+          "secret": false,
+          "type": "text"
+        },
+        {
+          "name": "demoEmail",
+          "value": "demo@resumepilot.dev",
+          "enabled": true,
+          "secret": false,
+          "type": "text"
+        },
+        {
+          "name": "demoPassword",
+          "value": "Demo@12345",
+          "enabled": true,
+          "secret": false,
+          "type": "text"
+        },
+        {
+          "name": "demoResumeId",
+          "value": "de300000-0000-4000-8000-000000000001",
+          "enabled": true,
+          "secret": false,
+          "type": "text"
+        },
+        {
+          "name": "templateId",
+          "value": "china-tech-002",
+          "enabled": true,
+          "secret": false,
+          "type": "text"
+        },
+        {
+          "name": "domain",
+          "value": "Software Engineering",
+          "enabled": true,
+          "secret": false,
+          "type": "text"
+        }
+      ]
+    }
+  ],
+  "root": {
+    "request": {
+      "auth": {
+        "mode": "bearer",
+        "bearer": {
+          "token": "{{token}}"
+        }
+      },
+      "headers": [],
+      "script": {},
+      "vars": {},
+      "tests": ""
+    },
+    "docs": "# ResumePilot API\n\nGenerated by `npm run bruno:generate` from `seed/demoData.js`. Do not hand-edit; change the generator instead.\n\n1. `npm run seed:demo` then `npm run dev`\n2. Select the **Local** environment\n3. Run **01 Auth / Login - Demo User** (stores `token`)\n4. Send any request, or run the whole collection with the Runner\n\nDemo login: `demo@resumepilot.dev` / `Demo@12345`\n\nSee `bruno/README.md` for the full guide."
+  },
+  "brunoConfig": {
+    "version": "1",
+    "name": "ResumePilot API",
+    "type": "collection",
+    "ignore": [
+      "node_modules",
+      ".git"
+    ]
+  }
+}

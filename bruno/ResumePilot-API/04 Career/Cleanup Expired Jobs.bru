@@ -1,0 +1,22 @@
+meta {
+  name: Cleanup Expired Jobs
+  type: http
+  seq: 6
+}
+
+delete {
+  url: {{baseUrl}}/api/career/jobs/expired
+  body: none
+  auth: none
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("deletedCount", function () {
+    const body = res.getBody();
+    expect(body.deletedCount).to.be.a("number");
+  });
+}
