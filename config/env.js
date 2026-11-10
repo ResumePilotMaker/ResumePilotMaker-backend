@@ -37,7 +37,12 @@ export const config = {
     database: optional("DB_NAME", "resume_builder"),
     connectionLimit: Number(optional("DB_POOL_SIZE", 10)),
   },
-  corsOrigin: optional("CORS_ORIGIN", "http://localhost:5173"),
+  // Comma-separated list of allowed browser origins, e.g.
+  // "http://localhost:5173,https://app.example.com".
+  corsOrigins: optional("CORS_ORIGIN", "http://localhost:5173")
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
+    .filter(Boolean),
   // Used to build links in password-reset / email-change mails.
   appUrl: optional("APP_URL", "http://localhost:5173"),
   mail: {
