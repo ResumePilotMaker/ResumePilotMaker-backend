@@ -1,0 +1,34 @@
+meta {
+  name: List Jobs - Filtered
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/career/jobs?domain={{domain}}&location=Dhaka&mode=Hybrid&skills=Node.js,Python,MySQL
+  body: none
+  auth: none
+}
+
+params:query {
+  domain: {{domain}}
+  location: Dhaka
+  mode: Hybrid
+  skills: Node.js,Python,MySQL
+  ~q: engineer
+  ~skill: Python
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}
+
+docs {
+  Toggle the disabled params to try more filters.
+
+  - `location`: All | Dhaka | Remote
+  - `mode`: All | Remote | Hybrid | On-site
+  - `skills`: comma separated candidate skills
+}

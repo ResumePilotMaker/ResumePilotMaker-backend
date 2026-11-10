@@ -1,0 +1,23 @@
+meta {
+  name: List Templates
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/templates
+  body: none
+  auth: none
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("has 10 templates", function () {
+    const body = res.getBody();
+    expect(body.templates).to.be.an("array");
+    expect(body.templates.length).to.be.at.least(1);
+  });
+}

@@ -1,0 +1,23 @@
+meta {
+  name: Get Demo Resume
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/resumes/{{demoResumeId}}
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("seeded resume", function () {
+    const body = res.getBody();
+    expect(body.resume._id).to.equal(bru.getEnvVar("demoResumeId"));
+    expect(body.resume.title).to.equal("Demo - Backend Engineer Resume");
+  });
+}

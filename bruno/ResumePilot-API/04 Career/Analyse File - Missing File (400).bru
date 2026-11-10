@@ -1,0 +1,21 @@
+meta {
+  name: Analyse File - Missing File (400)
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{baseUrl}}/api/career/analyse-file
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  domain: {{domain}}
+}
+
+tests {
+  test("status is 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+}

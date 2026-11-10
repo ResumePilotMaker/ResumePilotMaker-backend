@@ -1,0 +1,26 @@
+meta {
+  name: Me - Invalid Token (401)
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/api/auth/me
+  body: none
+  auth: none
+}
+
+headers {
+  Cookie: token=invalid-token
+  Authorization: Bearer invalid-token
+}
+
+tests {
+  test("status is 401", function () {
+    expect(res.getStatus()).to.equal(401);
+  });
+}
+
+docs {
+  Runs after Logout so the real auth cookie is gone (the server reads the `token` cookie before the Bearer header).
+}

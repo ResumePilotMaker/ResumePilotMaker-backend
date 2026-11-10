@@ -26,7 +26,10 @@
       "Laravel",
       "Git",
       "System Design",
-      "Microservices"
+      "Microservices",
+      "Ruby on Rails",
+      "Data Structures",
+      "OOP"
     ],
     "Frontend Development": [
       "React",
@@ -40,7 +43,11 @@
       "Tailwind CSS",
       "Redux",
       "Testing",
-      "Jest"
+      "Jest",
+      "Bootstrap",
+      "SASS",
+      "Vite",
+      "Webpack"
     ],
     "Machine Learning": [
       "Python",
@@ -53,7 +60,13 @@
       "Computer Vision",
       "NumPy",
       "Pandas",
-      "Docker"
+      "Docker",
+      "Keras",
+      "OpenCV",
+      "Hugging Face",
+      "LLM",
+      "XGBoost",
+      "Generative AI"
     ],
     "Data & Analytics": [
       "Python",
@@ -73,7 +86,11 @@
       "Excel",
       "BigQuery",
       "Snowflake",
-      "Matplotlib"
+      "Matplotlib",
+      "SPSS",
+      "Looker Studio",
+      "Data Visualization",
+      "Google Sheets"
     ],
     "DevOps & Cloud": [
       "Docker",
@@ -92,7 +109,11 @@
       "Prometheus",
       "Grafana",
       "Helm",
-      "ArgoCD"
+      "ArgoCD",
+      "GitLab CI",
+      "Ubuntu",
+      "AWS EC2",
+      "Docker Compose"
     ],
     "Product & Design": [
       "Figma",
@@ -130,7 +151,13 @@
       "Splunk",
       "Wireshark",
       "Burp Suite",
-      "Kali Linux"
+      "Kali Linux",
+      "Nessus",
+      "Metasploit",
+      "Nmap",
+      "Threat Hunting",
+      "Malware Analysis",
+      "CEH"
     ],
     "Finance": [
       "Financial Modeling",
@@ -151,7 +178,15 @@
       "IFRS",
       "GAAP",
       "Credit Analysis",
-      "Portfolio Management"
+      "Portfolio Management",
+      "Financial Analysis",
+      "Tally",
+      "Accounts Payable",
+      "Accounts Receivable",
+      "General Ledger",
+      "Reconciliation",
+      "Variance Analysis",
+      "AML/KYC"
     ],
     "Marketing": [
       "SEO",
@@ -169,7 +204,13 @@
       "Brand Management",
       "Market Research",
       "Content Marketing",
-      "Public Relations"
+      "Public Relations",
+      "Canva",
+      "Mailchimp",
+      "Google Tag Manager",
+      "Influencer Marketing",
+      "Keyword Research",
+      "Digital Marketing"
     ],
     "Data Engineering & Big Data": [
       "Apache Spark",
@@ -193,7 +234,10 @@
       "iOS Development",
       "Firebase",
       "Xcode",
-      "Gradle"
+      "Gradle",
+      "Jetpack Compose",
+      "SwiftUI",
+      "Retrofit"
     ],
     "QA & Software Testing": [
       "Selenium",
@@ -205,7 +249,12 @@
       "Appium",
       "TestNG",
       "Jira",
-      "Bug Tracking"
+      "Bug Tracking",
+      "Manual Testing",
+      "Regression Testing",
+      "Test Case Design",
+      "Test Planning",
+      "Katalon"
     ],
     "Game Development": [
       "Unity",
@@ -238,7 +287,11 @@
       "Raspberry Pi",
       "PCB Design",
       "UART",
-      "SPI"
+      "SPI",
+      "ESP32",
+      "STM32",
+      "I2C",
+      "Firmware Development"
     ],
     "Database Administration": [
       "Oracle DB",
@@ -260,7 +313,11 @@
       "TCP/IP",
       "SD-WAN",
       "VPN",
-      "Wireshark"
+      "Wireshark",
+      "MikroTik",
+      "CCNA",
+      "LAN/WAN",
+      "Juniper"
     ],
     "IT Support & System Administration": [
       "Active Directory",
@@ -271,7 +328,11 @@
       "Help Desk",
       "DNS",
       "DHCP",
-      "ITIL"
+      "ITIL",
+      "Hardware Troubleshooting",
+      "Windows 10",
+      "Ticketing Systems",
+      "Microsoft 365"
     ],
     "Human Resources (HR)": [
       "Talent Acquisition",
@@ -282,7 +343,12 @@
       "Onboarding",
       "Labor Law",
       "Workday",
-      "Compensation & Benefits"
+      "Compensation & Benefits",
+      "Recruitment",
+      "Employee Engagement",
+      "HR Policies",
+      "Training & Development",
+      "Succession Planning"
     ],
     "Sales & Business Development": [
       "B2B Sales",
@@ -293,7 +359,11 @@
       "Contract Negotiation",
       "Cold Calling",
       "Client Retention",
-      "CRM"
+      "CRM",
+      "Negotiation",
+      "Sales Forecasting",
+      "Territory Management",
+      "Key Account Management"
     ],
     "Project Management": [
       "Project Management",
@@ -304,7 +374,10 @@
       "Kanban",
       "Jira",
       "MS Project",
-      "Resource Allocation"
+      "Resource Allocation",
+      "PRINCE2",
+      "Risk Management",
+      "Project Planning"
     ],
     "Supply Chain & Logistics": [
       "Supply Chain Management",
@@ -315,7 +388,11 @@
       "Vendor Management",
       "Freight Forwarding",
       "SAP MM",
-      "ERP"
+      "ERP",
+      "Logistics",
+      "Customs Clearance",
+      "Import/Export",
+      "Odoo"
     ],
     "Operations Management": [
       "Operations Management",
@@ -326,7 +403,11 @@
       "Resource Planning",
       "Capacity Planning",
       "Cost Reduction",
-      "ERP"
+      "ERP",
+      "Kaizen",
+      "Production Planning",
+      "5S",
+      "Quality Control"
     ],
     "Customer Success & Support": [
       "Zendesk",
@@ -337,7 +418,12 @@
       "Escalation Management",
       "CSAT",
       "Technical Support",
-      "CRM"
+      "CRM",
+      "Customer Service",
+      "Call Center",
+      "Complaint Handling",
+      "Ticketing Systems",
+      "Freshdesk"
     ],
     "Technical Writing": [
       "Technical Documentation",
@@ -359,7 +445,12 @@
       "Motion Graphics",
       "After Effects",
       "Color Theory",
-      "Figma"
+      "Figma",
+      "Canva",
+      "CorelDRAW",
+      "Logo Design",
+      "Adobe Creative Suite",
+      "Print Design"
     ],
     "E-Commerce Management": [
       "Shopify",
@@ -370,7 +461,9 @@
       "Payment Gateways",
       "Conversion Optimization",
       "Google Shopping",
-      "Inventory Sync"
+      "Inventory Sync",
+      "Daraz Seller Center",
+      "Magento"
     ],
     "Healthcare & Medical Informatics": [
       "HL7",
@@ -381,7 +474,19 @@
       "Medical Coding",
       "ICD-10",
       "Epic Systems",
-      "Telemedicine"
+      "Telemedicine",
+      "Patient Care",
+      "Clinical Documentation",
+      "Medication Administration",
+      "Vital Signs Monitoring",
+      "Infection Control",
+      "BLS",
+      "ACLS",
+      "Pharmacovigilance",
+      "Dispensing",
+      "Clinical Research",
+      "Patient Assessment",
+      "Nursing"
     ],
     "Bioinformatics & Computational Biology": [
       "Genomics",
@@ -392,7 +497,10 @@
       "BLAST",
       "Proteomics",
       "Molecular Modeling",
-      "R"
+      "R",
+      "NGS",
+      "Molecular Docking",
+      "Bioconductor"
     ],
     "Civil & Structural Engineering": [
       "AutoCAD",
@@ -403,7 +511,13 @@
       "BIM",
       "Construction Management",
       "Quantity Surveying",
-      "Primavera P6"
+      "Primavera P6",
+      "SAP2000",
+      "Civil 3D",
+      "Site Supervision",
+      "Estimation",
+      "RCC Design",
+      "Surveying"
     ],
     "Mechanical Engineering": [
       "SolidWorks",
@@ -414,7 +528,13 @@
       "HVAC Design",
       "CNC Machining",
       "CAD/CAM",
-      "GD&T"
+      "GD&T",
+      "AutoCAD Mechanical",
+      "Autodesk Inventor",
+      "Creo",
+      "Maintenance Engineering",
+      "Heat Transfer",
+      "Fluid Mechanics"
     ],
     "Electrical & Electronics Engineering": [
       "MATLAB",
@@ -425,7 +545,13 @@
       "Circuit Analysis",
       "PCB Design",
       "AutoCAD Electrical",
-      "LabVIEW"
+      "LabVIEW",
+      "Proteus",
+      "Multisim",
+      "Substation Design",
+      "Electrical Design",
+      "VHDL",
+      "Verilog"
     ],
     "Legal & Corporate Compliance": [
       "Corporate Law",
@@ -436,7 +562,10 @@
       "Intellectual Property",
       "Due Diligence",
       "Litigation Support",
-      "Arbitration"
+      "Arbitration",
+      "Legal Drafting",
+      "Company Law",
+      "Labor Law"
     ],
     "Education & Instructional Design": [
       "Instructional Design",
@@ -447,7 +576,14 @@
       "Moodle",
       "SCORM",
       "Assessment Design",
-      "Pedagogy"
+      "Pedagogy",
+      "Lesson Planning",
+      "Classroom Management",
+      "Student Assessment",
+      "Google Classroom",
+      "Teaching",
+      "Tutoring",
+      "IELTS"
     ],
     "Content Creation & Video Production": [
       "Premiere Pro",
@@ -458,7 +594,11 @@
       "Storyboarding",
       "Final Cut Pro",
       "YouTube SEO",
-      "Audio Mixing"
+      "Audio Mixing",
+      "Video Editing",
+      "Adobe Audition",
+      "Videography",
+      "Cinematography"
     ]
   },
   "domainKeywords": {
@@ -473,7 +613,19 @@
       "back-end developer",
       "django developer",
       "spring boot",
-      "microservices"
+      "microservices",
+      "programmer",
+      "web developer",
+      "mern stack",
+      "mean stack",
+      "api development",
+      "java developer",
+      "python developer",
+      ".net developer",
+      "node.js developer",
+      "php developer",
+      "laravel developer",
+      "software development"
     ],
     "Frontend Development": [
       "frontend development",
@@ -484,7 +636,12 @@
       "react developer",
       "next.js developer",
       "ui engineer",
-      "web frontend"
+      "web frontend",
+      "front end developer",
+      "frontend",
+      "front-end",
+      "ui developer",
+      "react.js developer"
     ],
     "Machine Learning": [
       "machine learning engineer",
@@ -496,7 +653,13 @@
       "computer vision",
       "neural network",
       "pytorch",
-      "tensorflow"
+      "tensorflow",
+      "artificial intelligence",
+      "ai/ml",
+      "large language model",
+      "generative ai",
+      "nlp engineer",
+      "data scientist"
     ],
     "Data & Analytics": [
       "data analyst",
@@ -510,7 +673,10 @@
       "tableau",
       "predictive modeling",
       "statistical analysis",
-      "data visualization"
+      "data visualization",
+      "data analysis",
+      "mis executive",
+      "reporting analyst"
     ],
     "Data Engineering & Big Data": [
       "big data engineer",
@@ -521,7 +687,10 @@
       "snowflake",
       "hadoop",
       "dbt",
-      "etl pipeline"
+      "etl pipeline",
+      "data engineer",
+      "etl developer",
+      "data engineering"
     ],
     "DevOps & Cloud": [
       "devops",
@@ -536,7 +705,10 @@
       "terraform",
       "ci/cd pipeline",
       "cloud infrastructure",
-      "aws certified"
+      "aws certified",
+      "sre",
+      "devsecops",
+      "cloud computing"
     ],
     "Product & Design": [
       "product designer",
@@ -553,7 +725,11 @@
       "prototyping",
       "design system",
       "usability testing",
-      "figma"
+      "figma",
+      "ux researcher",
+      "ui/ux designer",
+      "product design",
+      "user research"
     ],
     "Cybersecurity": [
       "cybersecurity",
@@ -573,7 +749,15 @@
       "network security",
       "iso 27001",
       "owasp",
-      "siem"
+      "siem",
+      "pentester",
+      "vapt",
+      "malware",
+      "ceh",
+      "oscp",
+      "cissp",
+      "security+",
+      "threat"
     ],
     "Finance": [
       "financial analyst",
@@ -598,11 +782,20 @@
       "bookkeeping",
       "budgeting",
       "forecasting",
-      "bank",
       "banking",
       "cfa",
       "acca",
-      "cpa"
+      "cpa",
+      "accounts officer",
+      "accounts executive",
+      "finance executive",
+      "finance officer",
+      "tally",
+      "vat",
+      "general ledger",
+      "reconciliation",
+      "chartered accountancy",
+      "banker"
     ],
     "Marketing": [
       "digital marketing",
@@ -625,7 +818,13 @@
       "facebook ads",
       "meta ads",
       "market research",
-      "public relations"
+      "public relations",
+      "marketing",
+      "digital marketer",
+      "seo",
+      "social media",
+      "campaigns",
+      "brand"
     ],
     "Mobile App Development": [
       "mobile app developer",
@@ -637,7 +836,12 @@
       "kotlin",
       "swift",
       "flutter",
-      "react native"
+      "react native",
+      "mobile application",
+      "android",
+      "ios",
+      "app developer",
+      "mobile app"
     ],
     "QA & Software Testing": [
       "qa engineer",
@@ -649,7 +853,15 @@
       "cypress",
       "playwright",
       "api testing",
-      "jmeter"
+      "jmeter",
+      "sqa",
+      "sqa engineer",
+      "software tester",
+      "qa tester",
+      "manual testing",
+      "test engineer",
+      "automation tester",
+      "test cases"
     ],
     "Game Development": [
       "game developer",
@@ -657,7 +869,10 @@
       "game engine",
       "unity developer",
       "unreal engine",
-      "shader programming"
+      "shader programming",
+      "game development",
+      "game design",
+      "gameplay"
     ],
     "Blockchain & Web3": [
       "blockchain developer",
@@ -667,7 +882,12 @@
       "solidity",
       "ethereum",
       "defi",
-      "hardhat"
+      "hardhat",
+      "blockchain",
+      "web3",
+      "cryptocurrency",
+      "dapp",
+      "nft"
     ],
     "Embedded Systems & IoT": [
       "embedded engineer",
@@ -677,7 +897,12 @@
       "embedded c",
       "microcontrollers",
       "rtos",
-      "mqtt"
+      "mqtt",
+      "firmware",
+      "embedded",
+      "iot",
+      "internet of things",
+      "arduino"
     ],
     "Database Administration": [
       "database administrator",
@@ -686,7 +911,9 @@
       "sql server",
       "database tuning",
       "backup & recovery",
-      "pl/sql"
+      "pl/sql",
+      "database administration",
+      "database management"
     ],
     "Network Engineering": [
       "network engineer",
@@ -696,7 +923,10 @@
       "routing & switching",
       "bgp",
       "ospf",
-      "sd-wan"
+      "sd-wan",
+      "network administration",
+      "noc engineer",
+      "isp"
     ],
     "IT Support & System Administration": [
       "system administrator",
@@ -706,7 +936,13 @@
       "active directory",
       "windows server",
       "vmware",
-      "office 365"
+      "office 365",
+      "it officer",
+      "it executive",
+      "it technician",
+      "desktop support",
+      "it support specialist",
+      "hardware troubleshooting"
     ],
     "Human Resources (HR)": [
       "human resources",
@@ -716,7 +952,15 @@
       "recruiter",
       "hris",
       "payroll management",
-      "employee relations"
+      "employee relations",
+      "hr executive",
+      "hr officer",
+      "hr generalist",
+      "hr",
+      "recruitment",
+      "payroll",
+      "people operations",
+      "employee engagement"
     ],
     "Sales & Business Development": [
       "sales manager",
@@ -726,7 +970,14 @@
       "lead generation",
       "salesforce",
       "account management",
-      "pipeline management"
+      "pipeline management",
+      "sales executive",
+      "sales officer",
+      "sales representative",
+      "territory sales",
+      "sales",
+      "business development executive",
+      "key account"
     ],
     "Project Management": [
       "project manager",
@@ -735,7 +986,11 @@
       "pmp certified",
       "pmp",
       "stakeholder management",
-      "ms project"
+      "ms project",
+      "project management",
+      "project coordinator",
+      "pmo",
+      "delivery manager"
     ],
     "Supply Chain & Logistics": [
       "supply chain",
@@ -744,7 +999,12 @@
       "inventory management",
       "warehouse management",
       "freight forwarding",
-      "sap mm"
+      "sap mm",
+      "logistics",
+      "procurement",
+      "purchase officer",
+      "warehouse",
+      "commercial officer"
     ],
     "Operations Management": [
       "operations manager",
@@ -752,7 +1012,11 @@
       "process improvement",
       "lean six sigma",
       "kpi tracking",
-      "sop development"
+      "sop development",
+      "operations executive",
+      "production manager",
+      "plant manager",
+      "production planning"
     ],
     "Customer Success & Support": [
       "customer success",
@@ -761,7 +1025,13 @@
       "customer retention",
       "sla management",
       "zendesk",
-      "intercom"
+      "intercom",
+      "customer service",
+      "call center",
+      "call centre",
+      "customer care",
+      "contact center",
+      "customer service officer"
     ],
     "Technical Writing": [
       "technical writer",
@@ -769,7 +1039,8 @@
       "technical documentation",
       "api documentation",
       "swagger",
-      "madcap flare"
+      "madcap flare",
+      "documentation specialist"
     ],
     "Graphic Design & Multimedia": [
       "graphic designer",
@@ -778,7 +1049,12 @@
       "indesign",
       "brand identity",
       "typography",
-      "motion graphics"
+      "motion graphics",
+      "graphic design",
+      "graphics designer",
+      "logo design",
+      "visual design",
+      "creative designer"
     ],
     "E-Commerce Management": [
       "e-commerce manager",
@@ -787,7 +1063,11 @@
       "woocommerce",
       "amazon fba",
       "merchandising",
-      "product cataloging"
+      "product cataloging",
+      "e-commerce",
+      "ecommerce",
+      "online store",
+      "marketplace"
     ],
     "Healthcare & Medical Informatics": [
       "health informatics",
@@ -797,7 +1077,24 @@
       "hipaa compliance",
       "hl7",
       "fhir",
-      "icd-10"
+      "icd-10",
+      "nurse",
+      "registered nurse",
+      "nursing",
+      "physician",
+      "doctor",
+      "mbbs",
+      "medical officer",
+      "pharmacist",
+      "pharmacy",
+      "hospital",
+      "patient care",
+      "clinical",
+      "healthcare",
+      "medical",
+      "clinic",
+      "icu",
+      "patients"
     ],
     "Bioinformatics & Computational Biology": [
       "bioinformatics",
@@ -807,7 +1104,13 @@
       "biopython",
       "rna-seq",
       "sequence alignment",
-      "nextflow"
+      "nextflow",
+      "biotechnology",
+      "molecular biology",
+      "genetics",
+      "bioinformatician",
+      "biochemistry",
+      "microbiology"
     ],
     "Civil & Structural Engineering": [
       "civil engineer",
@@ -817,7 +1120,12 @@
       "etabs",
       "revit",
       "construction management",
-      "quantity surveying"
+      "quantity surveying",
+      "civil engineering",
+      "site engineer",
+      "construction",
+      "quantity surveyor",
+      "structural design"
     ],
     "Mechanical Engineering": [
       "mechanical engineer",
@@ -827,7 +1135,11 @@
       "thermodynamics",
       "finite element analysis",
       "hvac design",
-      "cnc machining"
+      "cnc machining",
+      "mechanical engineering",
+      "maintenance engineer",
+      "production engineer",
+      "manufacturing"
     ],
     "Electrical & Electronics Engineering": [
       "electrical engineer",
@@ -836,7 +1148,13 @@
       "power systems",
       "scada",
       "simulink",
-      "circuit analysis"
+      "circuit analysis",
+      "electrical engineering",
+      "eee",
+      "electrical",
+      "electronics",
+      "power plant",
+      "substation"
     ],
     "Legal & Corporate Compliance": [
       "legal counsel",
@@ -846,7 +1164,15 @@
       "regulatory compliance",
       "legal research",
       "due diligence",
-      "litigation support"
+      "litigation support",
+      "lawyer",
+      "advocate",
+      "attorney",
+      "legal",
+      "llb",
+      "barrister",
+      "paralegal",
+      "compliance officer"
     ],
     "Education & Instructional Design": [
       "instructional designer",
@@ -855,7 +1181,17 @@
       "e-learning",
       "articulate storyline",
       "lms administration",
-      "scorm"
+      "scorm",
+      "teacher",
+      "lecturer",
+      "teaching",
+      "tutor",
+      "instructor",
+      "professor",
+      "lesson planning",
+      "classroom",
+      "educator",
+      "faculty"
     ],
     "Content Creation & Video Production": [
       "video editor",
@@ -865,7 +1201,13 @@
       "davinci resolve",
       "scriptwriting",
       "color grading",
-      "storyboarding"
+      "storyboarding",
+      "content creator",
+      "youtuber",
+      "videographer",
+      "video editing",
+      "filmmaker",
+      "cinematographer"
     ]
   },
   "aliases": {
@@ -926,11 +1268,342 @@
     "pen testing": "Penetration Testing",
     "pentesting": "Penetration Testing",
     "vulnerability scanning": "Vulnerability Assessment",
-    "financial analysis": "Financial Modeling",
     "financial modelling": "Financial Modeling",
-    "risk management": "Risk Analysis",
     "search engine optimization": "SEO",
     "search engine marketing": "SEM",
-    "social media": "Social Media Marketing"
+    "social media": "Social Media Marketing",
+    "express js": "Express",
+    "react js": "React",
+    "html5": "HTML",
+    "css3": "CSS",
+    "scss": "SASS",
+    "sass/scss": "SASS",
+    "es6": "JavaScript",
+    "vanilla js": "JavaScript",
+    "angularjs": "Angular",
+    "angular.js": "Angular",
+    "redux toolkit": "Redux",
+    "react testing library": "Testing",
+    "integration testing": "Testing",
+    "spring framework": "Spring Boot",
+    "spring mvc": "Spring Boot",
+    "asp.net core": ".NET",
+    ".net core": ".NET",
+    "github": "Git",
+    "gitlab": "Git",
+    "bitbucket": "Git",
+    "restful": "REST API",
+    "object oriented programming": "OOP",
+    "object-oriented programming": "OOP",
+    "data structures and algorithms": "Data Structures",
+    "dsa": "Data Structures",
+    "ror": "Ruby on Rails",
+    "pyspark": "Apache Spark",
+    "spark sql": "Apache Spark",
+    "k8s": "Kubernetes",
+    "gitlab ci/cd": "GitLab CI",
+    "continuous integration": "CI/CD",
+    "shell scripting": "Bash",
+    "shell script": "Bash",
+    "ubuntu server": "Ubuntu",
+    "centos": "Linux",
+    "rhel": "Linux",
+    "red hat": "Linux",
+    "ec2": "AWS EC2",
+    "ms sql": "SQL Server",
+    "mssql": "SQL Server",
+    "ms sql server": "SQL Server",
+    "t-sql": "SQL Server",
+    "oracle database": "Oracle DB",
+    "oracle 19c": "Oracle DB",
+    "performance tuning": "Database Tuning",
+    "query optimization": "Database Tuning",
+    "backup and recovery": "Backup & Recovery",
+    "rman": "Backup & Recovery",
+    "natural language processing": "NLP",
+    "huggingface": "Hugging Face",
+    "large language models": "LLM",
+    "llms": "LLM",
+    "neural networks": "Deep Learning",
+    "neural network": "Deep Learning",
+    "cnn": "Deep Learning",
+    "artificial intelligence": "Machine Learning",
+    "gen ai": "Generative AI",
+    "genai": "Generative AI",
+    "pivot tables": "Excel",
+    "pivot table": "Excel",
+    "vlookup": "Excel",
+    "advanced excel": "Excel",
+    "excel vba": "Excel",
+    "statistical analysis": "Statistics",
+    "data warehousing": "Data Warehouse",
+    "google data studio": "Looker Studio",
+    "ms power bi": "Power BI",
+    "dax": "Power BI",
+    "data visualisation": "Data Visualization",
+    "android studio": "Android SDK",
+    "android development": "Android SDK",
+    "ios": "iOS Development",
+    "react-native": "React Native",
+    "selenium webdriver": "Selenium",
+    "webdriver": "Selenium",
+    "rest assured": "API Testing",
+    "restassured": "API Testing",
+    "bug reporting": "Bug Tracking",
+    "defect tracking": "Bug Tracking",
+    "test cases": "Test Case Design",
+    "test case": "Test Case Design",
+    "test plan": "Test Planning",
+    "unity3d": "Unity",
+    "unity 3d": "Unity",
+    "unity engine": "Unity",
+    "ue4": "Unreal Engine",
+    "ue5": "Unreal Engine",
+    "hlsl": "Shader Programming",
+    "glsl": "Shader Programming",
+    "smart contract": "Smart Contracts",
+    "evm": "Ethereum",
+    "microcontroller": "Microcontrollers",
+    "freertos": "RTOS",
+    "embedded c/c++": "Embedded C",
+    "firmware": "Firmware Development",
+    "vapt": "Penetration Testing",
+    "pentest": "Penetration Testing",
+    "identity and access management": "IAM",
+    "iso/iec 27001": "ISO 27001",
+    "routing and switching": "Routing & Switching",
+    "tcp ip": "TCP/IP",
+    "ccnp": "Cisco",
+    "lan": "LAN/WAN",
+    "wan": "LAN/WAN",
+    "microsoft 365": "Microsoft 365",
+    "o365": "Office 365",
+    "m365": "Microsoft 365",
+    "helpdesk": "Help Desk",
+    "service desk": "Help Desk",
+    "vsphere": "VMware",
+    "esxi": "VMware",
+    "technical support": "Technical Support",
+    "tech support": "Technical Support",
+    "it support": "Technical Support",
+    "financial statements": "Financial Reporting",
+    "financial statement": "Financial Reporting",
+    "tax": "Taxation",
+    "vat": "Taxation",
+    "income tax": "Taxation",
+    "tax filing": "Taxation",
+    "internal audit": "Auditing",
+    "external audit": "Auditing",
+    "tally erp": "Tally",
+    "tally prime": "Tally",
+    "bank reconciliation": "Reconciliation",
+    "account reconciliation": "Reconciliation",
+    "budget planning": "Budgeting",
+    "budget preparation": "Budgeting",
+    "financial forecasting": "Forecasting",
+    "credit risk": "Credit Analysis",
+    "anti-money laundering": "AML/KYC",
+    "aml": "AML/KYC",
+    "kyc": "AML/KYC",
+    "facebook ads": "Meta Ads",
+    "facebook marketing": "Meta Ads",
+    "instagram ads": "Meta Ads",
+    "meta business suite": "Meta Ads",
+    "ppc": "SEM",
+    "pay per click": "SEM",
+    "google adwords": "Google Ads",
+    "adwords": "Google Ads",
+    "ga4": "Google Analytics",
+    "google analytics 4": "Google Analytics",
+    "email campaigns": "Email Marketing",
+    "on-page seo": "SEO",
+    "off-page seo": "SEO",
+    "technical seo": "SEO",
+    "conversion rate optimization": "Conversion Optimization",
+    "cro": "Conversion Optimization",
+    "content writing": "Content Marketing",
+    "branding": "Brand Management",
+    "social media management": "Social Media Marketing",
+    "smm": "Social Media Marketing",
+    "media relations": "Public Relations",
+    "market analysis": "Market Research",
+    "hubspot crm": "HubSpot",
+    "salesforce crm": "Salesforce",
+    "zoho crm": "CRM",
+    "recruiting": "Recruitment",
+    "talent sourcing": "Talent Acquisition",
+    "headhunting": "Talent Acquisition",
+    "payroll": "Payroll Management",
+    "payroll processing": "Payroll Management",
+    "performance appraisal": "Performance Management",
+    "performance review": "Performance Management",
+    "employee onboarding": "Onboarding",
+    "labour law": "Labor Law",
+    "labor laws": "Labor Law",
+    "labour laws": "Labor Law",
+    "bangladesh labour act": "Labor Law",
+    "employment law": "Labor Law",
+    "compensation and benefits": "Compensation & Benefits",
+    "benefits administration": "Compensation & Benefits",
+    "hrms": "HRIS",
+    "bamboohr": "HRIS",
+    "successfactors": "HRIS",
+    "training and development": "Training & Development",
+    "learning and development": "Training & Development",
+    "prospecting": "Lead Generation",
+    "lead gen": "Lead Generation",
+    "kam": "Key Account Management",
+    "sales negotiation": "Negotiation",
+    "client relationship management": "Account Management",
+    "sales pipeline": "Pipeline Management",
+    "telesales": "Cold Calling",
+    "cold calls": "Cold Calling",
+    "pmp certified": "PMP",
+    "stakeholder engagement": "Stakeholder Management",
+    "stakeholder communication": "Stakeholder Management",
+    "microsoft project": "MS Project",
+    "resource management": "Resource Allocation",
+    "project coordination": "Project Management",
+    "supply chain": "Supply Chain Management",
+    "scm": "Supply Chain Management",
+    "inventory control": "Inventory Management",
+    "stock management": "Inventory Management",
+    "purchasing": "Procurement",
+    "strategic sourcing": "Procurement",
+    "warehousing": "Warehouse Management",
+    "supplier management": "Vendor Management",
+    "import export": "Import/Export",
+    "import and export": "Import/Export",
+    "sap erp": "ERP",
+    "oracle erp": "ERP",
+    "six sigma": "Lean Six Sigma",
+    "lean manufacturing": "Lean Six Sigma",
+    "continuous improvement": "Process Improvement",
+    "standard operating procedures": "SOP Development",
+    "cost optimization": "Cost Reduction",
+    "cost saving": "Cost Reduction",
+    "quality assurance (qc)": "Quality Control",
+    "customer support": "Customer Service",
+    "customer care": "Customer Service",
+    "call centre": "Call Center",
+    "contact center": "Call Center",
+    "customer satisfaction": "CSAT",
+    "nps": "CSAT",
+    "sla": "SLA Management",
+    "escalations": "Escalation Management",
+    "customer complaints": "Complaint Handling",
+    "customer onboarding": "Client Onboarding",
+    "ticketing system": "Ticketing Systems",
+    "jira service desk": "Ticketing Systems",
+    "user manuals": "Technical Documentation",
+    "user guides": "Technical Documentation",
+    "openapi": "Swagger",
+    "proofreading": "Copy Editing",
+    "adobe indesign": "InDesign",
+    "adobe after effects": "After Effects",
+    "visual identity": "Brand Identity",
+    "motion design": "Motion Graphics",
+    "corel draw": "CorelDRAW",
+    "adobe premiere": "Premiere Pro",
+    "adobe premiere pro": "Premiere Pro",
+    "adobe creative cloud": "Adobe Creative Suite",
+    "woo commerce": "WooCommerce",
+    "amazon seller central": "Amazon FBA",
+    "product listing": "Product Cataloging",
+    "catalog management": "Product Cataloging",
+    "payment gateway": "Payment Gateways",
+    "stripe": "Payment Gateways",
+    "sslcommerz": "Payment Gateways",
+    "visual merchandising": "Merchandising",
+    "ehr": "Electronic Health Records",
+    "emr": "Electronic Health Records",
+    "electronic medical records": "Electronic Health Records",
+    "hipaa": "HIPAA Compliance",
+    "icd10": "ICD-10",
+    "icd 10": "ICD-10",
+    "medical billing": "Medical Coding",
+    "epic emr": "Epic Systems",
+    "telehealth": "Telemedicine",
+    "clinical trials": "Clinical Research",
+    "vital signs": "Vital Signs Monitoring",
+    "basic life support": "BLS",
+    "advanced cardiac life support": "ACLS",
+    "drug dispensing": "Dispensing",
+    "patient assessment": "Patient Assessment",
+    "nursing care": "Nursing",
+    "next-generation sequencing": "NGS",
+    "rna seq": "RNA-Seq",
+    "rnaseq": "RNA-Seq",
+    "mass spectrometry": "Proteomics",
+    "pymol": "Molecular Modeling",
+    "staad pro": "STAAD.Pro",
+    "staad": "STAAD.Pro",
+    "autocad civil 3d": "Civil 3D",
+    "boq": "Quantity Surveying",
+    "bill of quantities": "Quantity Surveying",
+    "cost estimation": "Estimation",
+    "site management": "Site Supervision",
+    "construction supervision": "Site Supervision",
+    "structural design": "Structural Analysis",
+    "rcc": "RCC Design",
+    "primavera": "Primavera P6",
+    "land survey": "Surveying",
+    "solid works": "SolidWorks",
+    "fea": "Finite Element Analysis",
+    "hvac": "HVAC Design",
+    "cnc": "CNC Machining",
+    "cad cam": "CAD/CAM",
+    "geometric dimensioning and tolerancing": "GD&T",
+    "preventive maintenance": "Maintenance Engineering",
+    "plc": "PLC Programming",
+    "tia portal": "PLC Programming",
+    "power system": "Power Systems",
+    "pspice": "Circuit Analysis",
+    "substation": "Substation Design",
+    "contract management": "Contract Drafting",
+    "contract review": "Contract Drafting",
+    "drafting contracts": "Contract Drafting",
+    "regulatory affairs": "Regulatory Compliance",
+    "trademark": "Intellectual Property",
+    "patents": "Intellectual Property",
+    "litigation": "Litigation Support",
+    "mediation": "Arbitration",
+    "curriculum development": "Curriculum Design",
+    "lesson plans": "Lesson Planning",
+    "elearning": "E-Learning",
+    "online teaching": "E-Learning",
+    "lms": "LMS Administration",
+    "assessment design": "Assessment Design",
+    "articulate 360": "Articulate Storyline",
+    "articulate rise": "Articulate Storyline",
+    "teaching methodology": "Pedagogy",
+    "final cut": "Final Cut Pro",
+    "davinci": "DaVinci Resolve",
+    "script writing": "Scriptwriting",
+    "colour grading": "Color Grading",
+    "storyboard": "Storyboarding",
+    "audio editing": "Audio Mixing",
+    "sound design": "Audio Mixing",
+    "video editor": "Video Editing",
+    "prince 2": "PRINCE2",
+    "esp8266": "ESP32",
+    "mikrotik routeros": "MikroTik",
+    "keras": "Keras",
+    "opencv": "OpenCV",
+    "statutory audit": "Auditing",
+    "project manager": "Project Management",
+    "operations manager": "Operations Management",
+    "supply chain manager": "Supply Chain Management",
+    "product manager": "Product Management",
+    "instructional designer": "Instructional Design",
+    "technical writer": "Technical Documentation",
+    "wireframes": "Wireframing",
+    "wireframe": "Wireframing",
+    "prototypes": "Prototyping",
+    "prototype": "Prototyping",
+    "low-fidelity prototypes": "Prototyping",
+    "high-fidelity prototypes": "Prototyping",
+    "user flows": "Interaction Design",
+    "interaction design": "Interaction Design"
   }
 }

@@ -1,0 +1,21 @@
+meta {
+  name: List Domain Skills - By Domain
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/api/career/domain-skills?domain={{domain}}
+  body: none
+  auth: none
+}
+
+params:query {
+  domain: {{domain}}
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

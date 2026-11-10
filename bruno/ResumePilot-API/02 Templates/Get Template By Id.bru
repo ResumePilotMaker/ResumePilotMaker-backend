@@ -1,0 +1,26 @@
+meta {
+  name: Get Template By Id
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/templates/{{templateId}}
+  body: none
+  auth: none
+}
+
+vars:pre-request {
+  templateId: 3397efd4-98a1-47e2-9b8e-d1411c2bd2a5
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("template returned", function () {
+    const body = res.getBody();
+    expect(body.template).to.be.an("object");
+  });
+}

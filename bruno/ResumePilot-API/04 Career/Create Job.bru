@@ -1,0 +1,60 @@
+meta {
+  name: Create Job
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/career/jobs
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "company_name": "ResumePilot Demo Corp",
+    "domain": "Software Engineering",
+    "job_title": "Node.js Backend Engineer (Demo)",
+    "description": "Demo job circular created from the Bruno collection. Build REST APIs with Node.js, Express and MySQL.",
+    "required_skills": [
+      "Node.js",
+      "Express",
+      "MySQL",
+      "REST API"
+    ],
+    "location": "Dhaka",
+    "work_mode": "Hybrid",
+    "application_deadline": "{{jobDeadline}}"
+  }
+}
+
+script:pre-request {
+  const deadline = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+  bru.setVar("jobDeadline", deadline.toISOString().slice(0, 10));
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body && body.job) {
+    bru.setVar("createdJobId", body.job.id);
+  }
+}
+
+tests {
+  test("status is 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("job created", function () {
+    const body = res.getBody();
+    expect(body.job.id).to.be.a("string");
+  });
+}
+
+docs {
+  Adds a new row to `job_circular` on every run (deadline = today + 30 days).
+}

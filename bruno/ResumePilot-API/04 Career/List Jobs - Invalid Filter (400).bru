@@ -1,0 +1,26 @@
+meta {
+  name: List Jobs - Invalid Filter (400)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/career/jobs?location=Paris
+  body: none
+  auth: none
+}
+
+params:query {
+  location: Paris
+}
+
+tests {
+  test("status is 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("message", function () {
+    const body = res.getBody();
+    expect(body.message).to.equal("Location filter is invalid");
+  });
+}

@@ -1,0 +1,39 @@
+meta {
+  name: Upsert Domain Skill
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/api/career/domain-skills
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "domain_name": "Software Engineering",
+    "skill_name": "Node.js",
+    "proficiency_level": "High",
+    "is_core": true
+  }
+}
+
+tests {
+  test("status is 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("saved", function () {
+    const body = res.getBody();
+    expect(body.domain_skill).to.be.an("object");
+  });
+}
+
+docs {
+  Upsert on (domain_name, skill_name): re-running only updates the existing demo row.
+}

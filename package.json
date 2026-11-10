@@ -9,8 +9,11 @@
     "db:setup": "node db/setup.js",
     "seed": "node seed/seedTemplates.js",
     "seed:jobs": "node seed/seedJobs.js",
+    "seed:demo": "node seed/seedDemo.js",
+    "bruno:generate": "node scripts/generateBrunoCollection.js",
     "verify": "node scripts/verifyApi.js",
-    "previews": "node scripts/generateTemplatePreviews.js"
+    "previews": "node scripts/generateTemplatePreviews.js",
+    "smoke:cv": "node scripts/smokeCvAnalyzer.js"
   },
   "keywords": [],
   "type": "module",

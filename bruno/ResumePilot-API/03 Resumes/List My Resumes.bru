@@ -1,0 +1,22 @@
+meta {
+  name: List My Resumes
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/resumes
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status is 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("resumes array", function () {
+    const body = res.getBody();
+    expect(body.resumes).to.be.an("array");
+  });
+}

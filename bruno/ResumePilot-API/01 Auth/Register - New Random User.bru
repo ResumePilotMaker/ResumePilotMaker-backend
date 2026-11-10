@@ -1,0 +1,48 @@
+meta {
+  name: Register - New Random User
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/auth/register
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "name": "Bruno Tester",
+    "email": "{{registerEmail}}",
+    "password": "secret123"
+  }
+}
+
+vars:pre-request {
+  registerEmail: fahad2@gmail.com
+}
+
+script:pre-request {
+  bru.setVar("registerEmail", "bruno_" + Date.now() + "@example.com");
+}
+
+tests {
+  test("status is 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+  
+  test("returns user + token", function () {
+    const body = res.getBody();
+    expect(body.success).to.equal(true);
+    expect(body.token).to.be.a("string");
+    expect(body.user.email).to.equal(bru.getVar("registerEmail"));
+  });
+}
+
+docs {
+  Creates a unique user on every run (email is generated in the pre-request script).
+}

@@ -1,0 +1,22 @@
+meta {
+  name: Unknown Route (404)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/does-not-exist
+  body: none
+  auth: none
+}
+
+tests {
+  test("status is 404", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+
+  test("success false", function () {
+    const body = res.getBody();
+    expect(body.success).to.equal(false);
+  });
+}
