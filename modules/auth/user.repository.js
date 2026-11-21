@@ -88,7 +88,7 @@ export const create = async ({ name, email, passwordHash, role = ROLES.USER }) =
 };
 
 /** Partial profile update; only the provided keys are written. */
-export const updateProfile = async (id, { name, phone, location, bio }) => {
+export const updateProfile = async (id, { name, phone, location, bio, avatarUrl }) => {
   const sets = [];
   const params = [];
   if (name !== undefined) {
@@ -106,6 +106,10 @@ export const updateProfile = async (id, { name, phone, location, bio }) => {
   if (bio !== undefined) {
     sets.push("bio = ?");
     params.push(bio);
+  }
+  if (avatarUrl !== undefined) {
+    sets.push("avatar_url = ?");
+    params.push(avatarUrl || null);
   }
   if (sets.length > 0) {
     await query(`UPDATE users SET ${sets.join(", ")} WHERE id = ?`, [...params, id]);

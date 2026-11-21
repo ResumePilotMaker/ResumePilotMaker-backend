@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS users (
   phone      VARCHAR(50)  NOT NULL DEFAULT '',
   location   VARCHAR(255) NOT NULL DEFAULT '',
   bio        TEXT         NULL,
+  avatar_url MEDIUMTEXT   NULL,
   -- Tokens issued before this instant are rejected (password change/reset
   -- signs out every other session).
   password_changed_at DATETIME(3) NULL,

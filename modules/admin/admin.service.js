@@ -1,4 +1,5 @@
 import { AppError } from "../../shared/AppError.js";
+import { query } from "../../db/pool.js";
 import * as userRepository from "../auth/user.repository.js";
 import { ASSIGNABLE_ROLES, ROLES } from "../auth/user.model.js";
 import * as templateRepository from "../template/template.repository.js";
@@ -56,6 +57,32 @@ export const changeUserRole = async (actor, id, role) => {
 /* ----------------------------- Templates (admin) ------------------------------ */
 
 export const listTemplates = () => templateRepository.findAll();
+
+export const getPlatformStats = async () => {
+  const [resumeTotals, recentResumes, roleRows] = await Promise.all([
+    query(`SELECT COUNT(*) AS total FROM resumes`, []),
+    query(
+      `SELECT COUNT(*) AS total FROM resumes WHERE updated_at >= DATE_SUB(CURRENT_TIMESTAMP(3), INTERVAL 7 DAY)`,
+      [],
+    ),
+    query(`SELECT role, COUNT(*) AS total FROM users GROUP BY role`, []),
+  ]);
+
+  const byRole = { user: 0, admin: 0, super_admin: 0 };
+  let totalUsers = 0;
+  for (const row of roleRows) {
+    const count = Number(row.total ?? 0);
+    if (row.role in byRole) byRole[row.role] = count;
+    totalUsers += count;
+  }
+
+  return {
+    totalResumes: Number(resumeTotals[0]?.total ?? 0),
+    resumesUpdatedLast7Days: Number(recentResumes[0]?.total ?? 0),
+    totalUsers,
+    usersByRole: byRole,
+  };
+};
 
 export const createTemplate = async (template) => {
   const slug = String(template.id).trim();

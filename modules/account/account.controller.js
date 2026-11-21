@@ -19,8 +19,15 @@ export const getProfile = asyncHandler(async (req, res) => {
 });
 
 export const updateProfile = asyncHandler(async (req, res) => {
-  const { name, phone, location, bio } = req.body;
-  const user = await accountService.updateProfile(req.user._id, { name, phone, location, bio });
+  const { name, phone, location, bio, avatar_url, avatarUrl } = req.body;
+  const resolvedAvatar = avatar_url !== undefined ? avatar_url : avatarUrl;
+  const user = await accountService.updateProfile(req.user._id, {
+    name,
+    phone,
+    location,
+    bio,
+    avatarUrl: resolvedAvatar,
+  });
   res.json({ success: true, user, message: "Profile updated successfully" });
 });
 

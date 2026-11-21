@@ -34,8 +34,11 @@ export const changeUserRole = asyncHandler(async (req, res) => {
 
 /* Templates */
 export const listTemplates = asyncHandler(async (req, res) => {
-  const templates = await adminService.listTemplates();
-  res.json({ success: true, templates, count: templates.length });
+  const [templates, stats] = await Promise.all([
+    adminService.listTemplates(),
+    adminService.getPlatformStats(),
+  ]);
+  res.json({ success: true, templates, count: templates.length, stats });
 });
 
 export const createTemplate = asyncHandler(async (req, res) => {

@@ -159,6 +159,22 @@ const main = async () => {
       const again = await call("GET", "/api/users/me", { token: alice.token });
       assert.equal(again.data.user.bio, "Backend dev", "profile change not persisted");
     });
+    await check("PUT /api/users/me updates and clears avatar_url, rejects invalid scheme", async () => {
+      const dataUrl = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+      const res = await call("PUT", "/api/users/me", {
+        token: alice.token,
+        body: { avatar_url: dataUrl },
+      });
+      expectStatus(res, 200);
+      assert.equal(res.data.user.avatarUrl, dataUrl);
+      const cleared = await call("PUT", "/api/users/me", {
+        token: alice.token,
+        body: { avatar_url: "" },
+      });
+      expectStatus(cleared, 200);
+      assert.equal(cleared.data.user.avatarUrl, "");
+      expectStatus(await call("PUT", "/api/users/me", { token: alice.token, body: { avatar_url: "javascript:alert(1)" } }), 400);
+    });
     await check("PUT /api/users/me with empty body -> 400", async () => {
       expectStatus(await call("PUT", "/api/users/me", { token: alice.token, body: {} }), 400);
     });

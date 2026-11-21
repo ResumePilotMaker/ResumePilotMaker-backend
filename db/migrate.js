@@ -25,6 +25,7 @@ const USERS_COLUMNS_TO_ADD = [
   ["phone", "VARCHAR(50) NOT NULL DEFAULT ''"],
   ["location", "VARCHAR(255) NOT NULL DEFAULT ''"],
   ["bio", "TEXT NULL"],
+  ["avatar_url", "MEDIUMTEXT NULL"],
   ["password_changed_at", "DATETIME(3) NULL"],
   [
     "updated_at",

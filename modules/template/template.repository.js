@@ -98,13 +98,22 @@ export const findByIdOrSlug = async (identifier) => {
   return toTemplateDocument(rows[0]);
 };
 
-/** Every template including inactive ones (admin view). */
+/** Every template including inactive ones (admin view), enriched with real resume usage counts. */
 export const findAll = async () => {
-  const rows = await query(
-    `SELECT ${TEMPLATE_COLUMNS} FROM templates ORDER BY created_at DESC`,
-    [],
+  const [rows, usageRows] = await Promise.all([
+    query(`SELECT ${TEMPLATE_COLUMNS} FROM templates ORDER BY popularity DESC, created_at DESC`, []),
+    query(`SELECT template_id, COUNT(*) AS total FROM resumes GROUP BY template_id`, []),
+  ]);
+  const usageMap = new Map(
+    usageRows.map((r) => [String(r.template_id), Number(r.total ?? 0)]),
   );
-  return rows.map(toTemplateDocument);
+  return rows.map((row) => {
+    const doc = toTemplateDocument(row);
+    return {
+      ...doc,
+      resumeCount: usageMap.get(doc.id) ?? 0,
+    };
+  });
 };
 
 export const existsBySlug = async (slug) => {

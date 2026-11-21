@@ -20,6 +20,7 @@ export const USER_COLUMNS = Object.freeze({
   phone: "phone",
   location: "location",
   bio: "bio",
+  avatarUrl: "avatar_url",
   passwordChangedAt: "password_changed_at",
   createdAt: "created_at",
   updatedAt: "updated_at",
@@ -39,7 +40,7 @@ export const isAdminRole = (role) =>
   role === ROLES.ADMIN || role === ROLES.SUPER_ADMIN;
 
 /** Columns every user query selects (never the hash unless asked). */
-export const USER_SELECT = `id, name, email, role, phone, location, bio,
+export const USER_SELECT = `id, name, email, role, phone, location, bio, avatar_url,
   password_changed_at, created_at, updated_at`;
 
 export const newUserId = () => crypto.randomUUID();
@@ -61,6 +62,7 @@ export const toPublicUser = (row) => {
     phone: row.phone ?? "",
     location: row.location ?? "",
     bio: row.bio ?? "",
+    avatarUrl: row.avatar_url ?? "",
     createdAt: row.created_at,
     updatedAt: row.updated_at ?? row.created_at,
   };
