@@ -1,6 +1,8 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { pool } from "./pool.js";
+import { templateData } from "../data/templatesData.js";
+import { normalizeDesign } from "../modules/template/template.model.js";
 import {
   seedDefaultDomainSkills,
   seedDefaultJobsIfEmpty,
@@ -53,18 +55,48 @@ const addMissingColumns = async (connection, table, columnsToAdd) => {
   return applied;
 };
 
-const upgradeExistingResumesTable = (connection) =>
-  addMissingColumns(connection, "resumes", RESUMES_COLUMNS_TO_ADD);
+const TEMPLATES_COLUMNS_TO_ADD = [
+  ["design", "JSON NULL"],
+];
+
+const ensureIndex = async (connection, table, indexName, columnList) => {
+  const [indexes] = await connection.query(
+    `SELECT 1 FROM information_schema.STATISTICS
+      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?
+        AND INDEX_NAME = ? LIMIT 1`,
+    [table, indexName],
+  );
+  if (indexes.length === 0) {
+    await connection.query(`ALTER TABLE ${table} ADD KEY ${indexName} (${columnList})`);
+    return 1;
+  }
+  return 0;
+};
+
+const upgradeExistingResumesTable = async (connection) => {
+  let applied = await addMissingColumns(connection, "resumes", RESUMES_COLUMNS_TO_ADD);
+  applied += await ensureIndex(connection, "resumes", "idx_resumes_template_id", "template_id");
+  return applied;
+};
 
 const upgradeExistingUsersTable = async (connection) => {
   const applied = await addMissingColumns(connection, "users", USERS_COLUMNS_TO_ADD);
-  const [indexes] = await connection.query(
-    `SELECT 1 FROM information_schema.STATISTICS
-      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users'
-        AND INDEX_NAME = 'idx_users_role' LIMIT 1`,
-  );
-  if (indexes.length === 0) {
-    await connection.query(`ALTER TABLE users ADD KEY idx_users_role (role)`);
+  await ensureIndex(connection, "users", "idx_users_role", "role");
+  return applied;
+};
+
+const upgradeExistingTemplatesTable = async (connection) => {
+  const applied = await addMissingColumns(connection, "templates", TEMPLATES_COLUMNS_TO_ADD);
+  // Backfill structured multi-layout `design` tokens on seeded templates that
+  // were inserted before the column existed, without overwriting admin edits.
+  for (const tpl of templateData) {
+    if (!tpl.design) continue;
+    await connection.execute(
+      `UPDATE templates
+          SET design = ?, layout_style = ?, version = GREATEST(version, ?)
+        WHERE slug = ? AND design IS NULL`,
+      [JSON.stringify(normalizeDesign(tpl.design)), tpl.layoutStyle, tpl.version, tpl.id],
+    );
   }
   return applied;
 };
@@ -107,6 +139,10 @@ export const runMigrations = async () => {
     const upgradedUserColumns = await upgradeExistingUsersTable(connection);
     if (upgradedUserColumns > 0) {
       console.log(`Upgraded users table (${upgradedUserColumns} columns added)`);
+    }
+    const upgradedTemplateColumns = await upgradeExistingTemplatesTable(connection);
+    if (upgradedTemplateColumns > 0) {
+      console.log(`Upgraded templates table (${upgradedTemplateColumns} columns added)`);
     }
   } finally {
     connection.release();

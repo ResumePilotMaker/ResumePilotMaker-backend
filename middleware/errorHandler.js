@@ -19,6 +19,9 @@ export const notFoundHandler = (req, res, next) => {
 // as a normal handler and never runs.
 export const errorHandler = (error, req, res, next) => {
   if (error instanceof AppError) {
+    if (error.retryAfterSeconds) {
+      res.setHeader("Retry-After", String(error.retryAfterSeconds));
+    }
     const body = { success: false, message: error.message };
     // express-validator details are surfaced as `errors`, matching what the
     // frontend's register form already reads.
@@ -26,6 +29,22 @@ export const errorHandler = (error, req, res, next) => {
       body.errors = error.details;
     }
     return res.status(error.statusCode).json(body);
+  }
+
+  // Body-parser errors: malformed JSON or oversized request payloads are
+  // client mistakes, not server faults.
+  if (
+    error?.type === "entity.parse.failed" ||
+    (error instanceof SyntaxError && error?.status === 400 && "body" in error)
+  ) {
+    return res
+      .status(400)
+      .json({ success: false, message: "Invalid JSON payload" });
+  }
+  if (error?.type === "entity.too.large" || error?.status === 413) {
+    return res
+      .status(413)
+      .json({ success: false, message: "Request payload is too large" });
   }
 
   // Translate the few driver errors that are really client mistakes.
@@ -36,6 +55,11 @@ export const errorHandler = (error, req, res, next) => {
     return res
       .status(413)
       .json({ success: false, message: "Uploaded file must be 10 MB or smaller" });
+  }
+  if (error?.name === "MulterError") {
+    return res
+      .status(400)
+      .json({ success: false, message: error.message || "Invalid file upload" });
   }
   // A dropped/unavailable database is an infrastructure fault; answering 503
   // tells the caller it is worth retrying, unlike a 500.

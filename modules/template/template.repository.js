@@ -1,12 +1,12 @@
 import { query, withTransaction } from "../../db/pool.js";
-import { toTemplateDocument, toTemplateRow } from "./template.model.js";
+import { normalizeDesign, toTemplateDocument, toTemplateRow } from "./template.model.js";
 
 /**
  * Data access for templates — raw parameterised SQL.
  */
 
 const TEMPLATE_COLUMNS = `id, slug, name, layout_style, category, description,
-  tags, styling, preview_image, is_active, version, popularity,
+  tags, styling, design, preview_image, is_active, version, popularity,
   created_at, updated_at`;
 
 export const findAllActive = async () => {
@@ -14,7 +14,7 @@ export const findAllActive = async () => {
     `SELECT ${TEMPLATE_COLUMNS}
        FROM templates
       WHERE is_active = 1
-      ORDER BY name DESC`,
+      ORDER BY popularity DESC, name ASC`,
     [],
   );
   return rows.map(toTemplateDocument);
@@ -56,8 +56,8 @@ export const replaceAll = async (templates) => {
       await connection.execute(
         `INSERT INTO templates
            (id, slug, name, layout_style, category, description,
-            tags, styling, preview_image, is_active, version, popularity)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            tags, styling, design, preview_image, is_active, version, popularity)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           row.id,
           row.slug,
@@ -67,6 +67,7 @@ export const replaceAll = async (templates) => {
           row.description,
           row.tags,
           row.styling,
+          row.design,
           row.preview_image,
           row.is_active,
           row.version,
@@ -127,11 +128,11 @@ export const create = async (template) => {
   await query(
     `INSERT INTO templates
        (id, slug, name, layout_style, category, description,
-        tags, styling, preview_image, is_active, version, popularity)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        tags, styling, design, preview_image, is_active, version, popularity)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       row.id, row.slug, row.name, row.layout_style, row.category, row.description,
-      row.tags, row.styling, row.preview_image, row.is_active, row.version, row.popularity,
+      row.tags, row.styling, row.design, row.preview_image, row.is_active, row.version, row.popularity,
     ],
   );
   return findByIdOrSlug(row.id);
@@ -144,6 +145,7 @@ const TEMPLATE_UPDATABLE = {
   description: ["description", (v) => (v === null ? null : String(v))],
   tags: ["tags", (v) => JSON.stringify(v)],
   styling: ["styling", (v) => JSON.stringify(v)],
+  design: ["design", (v) => JSON.stringify(normalizeDesign(v))],
   previewImage: ["preview_image", (v) => (v === null ? null : String(v))],
   isActive: ["is_active", (v) => (v ? 1 : 0)],
   version: ["version", (v) => Number(v)],
@@ -163,4 +165,17 @@ export const update = async (identifier, changes = {}) => {
   }
   await query(`UPDATE templates SET ${sets.join(", ")} WHERE id = ?`, [...params, existing._id]);
   return findByIdOrSlug(existing._id);
+};
+
+export const countResumesUsingTemplate = async (slug) => {
+  const rows = await query(
+    `SELECT COUNT(*) AS total FROM resumes WHERE template_id = ?`,
+    [slug],
+  );
+  return Number(rows[0]?.total ?? 0);
+};
+
+export const removeById = async (id) => {
+  const result = await query(`DELETE FROM templates WHERE id = ?`, [id]);
+  return Number(result?.affectedRows ?? 0) > 0;
 };

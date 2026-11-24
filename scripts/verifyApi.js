@@ -379,7 +379,7 @@ const main = async () => {
     const activeJobId = activeCircular.data.job.id;
 
     const jobsResponse = await call("GET", "/api/career/jobs?domain=Software%20Engineering");
-    check("expired job_circular rows past application_deadline are deleted and excluded", () => {
+    check("expired job_circular rows past application_deadline are excluded from public GET", () => {
       assert.equal(jobsResponse.status, 200);
       assert.equal(
         jobsResponse.data.jobs.some((j) => j.id === expiredJobId),
@@ -393,11 +393,17 @@ const main = async () => {
       );
     });
 
+    const cleanupRes = await call("DELETE", "/api/career/jobs/expired");
+    check("DELETE /api/career/jobs/expired removes expired job_circular rows", () => {
+      assert.equal(cleanupRes.status, 200);
+      assert.ok(cleanupRes.data.deletedCount >= 1);
+    });
+
     const expiredRemaining = await query(
       `SELECT COUNT(*) AS n FROM job_circular WHERE id = ?`,
       [expiredJobId],
     );
-    check("expired job is physically deleted from job_circular table", () => {
+    check("expired job is physically deleted from job_circular table after cleanup", () => {
       assert.equal(Number(expiredRemaining[0].n), 0);
     });
 

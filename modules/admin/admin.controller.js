@@ -51,6 +51,15 @@ export const updateTemplate = asyncHandler(async (req, res) => {
   res.json({ success: true, template, message: "Template updated successfully" });
 });
 
+export const deleteTemplate = asyncHandler(async (req, res) => {
+  const template = await adminService.deleteTemplate(req.params.id);
+  res.json({
+    success: true,
+    deleted_template_id: template.id,
+    message: "Template deleted successfully",
+  });
+});
+
 /* Job circulars */
 export const listJobs = asyncHandler(async (req, res) => {
   const jobs = await adminService.listJobs({
@@ -73,6 +82,15 @@ export const createJob = asyncHandler(async (req, res) => {
 export const updateJob = asyncHandler(async (req, res) => {
   const job = await adminService.updateJob(req.params.id, req.body);
   res.json({ success: true, job, message: "Job circular updated successfully" });
+});
+
+export const deleteJob = asyncHandler(async (req, res) => {
+  const job = await adminService.deleteJob(req.params.id);
+  res.json({
+    success: true,
+    deleted_job_id: job.id,
+    message: "Job circular deleted successfully",
+  });
 });
 
 /* Domains & skills */
@@ -104,4 +122,14 @@ export const renameDomain = asyncHandler(async (req, res) => {
 export const updateDomainSkill = asyncHandler(async (req, res) => {
   const domainSkill = await adminService.updateDomainSkill(req.params.id, req.body);
   res.json({ success: true, domain_skill: domainSkill, message: "Domain skill updated successfully" });
+});
+
+export const deleteDomainSkill = asyncHandler(async (req, res) => {
+  const removed = await adminService.deleteDomainSkill(req.params.id);
+  res.json({
+    success: true,
+    deleted_skill_id: removed.id,
+    domain_name: removed.domain_name,
+    message: "Domain skill deleted successfully",
+  });
 });

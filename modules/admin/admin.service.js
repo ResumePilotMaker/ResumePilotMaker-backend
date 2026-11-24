@@ -105,6 +105,19 @@ export const updateTemplate = async (identifier, changes) => {
   return template;
 };
 
+export const deleteTemplate = async (identifier) => {
+  const existing = await templateRepository.findByIdOrSlug(identifier);
+  if (!existing) throw AppError.notFound("Template not found");
+  const usageCount = await templateRepository.countResumesUsingTemplate(existing.id);
+  if (usageCount > 0) {
+    throw AppError.conflict(
+      `Cannot delete template "${existing.name}" because ${usageCount} resume${usageCount === 1 ? " uses" : "s use"} it. Deactivate it instead.`,
+    );
+  }
+  await templateRepository.removeById(existing._id);
+  return existing;
+};
+
 /* --------------------------- Job circulars (admin) ---------------------------- */
 
 const resolveDomain = async (domain) => {
@@ -138,6 +151,12 @@ export const updateJob = async (id, changes) => {
   }
   const job = await careerRepository.updateJob(id, next);
   if (!job) throw AppError.notFound("Job circular not found");
+  return job;
+};
+
+export const deleteJob = async (id) => {
+  const job = await getJob(id);
+  await careerRepository.removeById(id);
   return job;
 };
 
@@ -228,4 +247,22 @@ export const updateDomainSkill = async (id, changes) => {
     }
   }
   return careerRepository.updateDomainSkillById(id, next);
+};
+
+export const deleteDomainSkill = async (id) => {
+  const current = await careerRepository.findDomainSkillById(id);
+  if (!current) throw AppError.notFound("Domain skill not found");
+
+  const remaining = await careerRepository.countDomainSkillsForDomain(current.domain_name);
+  if (remaining <= 1) {
+    const jobCount = await careerRepository.countJobsForDomain(current.domain_name);
+    if (jobCount > 0) {
+      throw AppError.conflict(
+        `Cannot remove the last skill in "${current.domain_name}" while ${jobCount} job circular${jobCount === 1 ? " references" : "s reference"} this domain.`,
+      );
+    }
+  }
+
+  await careerRepository.deleteDomainSkillById(id);
+  return current;
 };

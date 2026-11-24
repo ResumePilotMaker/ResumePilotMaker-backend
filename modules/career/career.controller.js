@@ -3,7 +3,7 @@ import { AppError } from "../../shared/AppError.js";
 import * as careerService from "./career.service.js";
 
 export const jobs = asyncHandler(async (req, res) => {
-  const { jobs, domains, source } = await careerService.getJobs({
+  const { jobs, domains, locations, source } = await careerService.getJobs({
     query: req.query.q,
     domain: req.query.domain,
     location: req.query.location,
@@ -15,6 +15,7 @@ export const jobs = asyncHandler(async (req, res) => {
     success: true,
     jobs,
     domains,
+    locations,
     source,
     message: "Career opportunities fetched successfully",
   });
@@ -62,9 +63,13 @@ export const upsertDomainSkill = asyncHandler(async (req, res) => {
 export const analyse = asyncHandler(async (req, res) => {
   const analysis = await careerService.analyseResume(req.body.resume, {
     domain: req.body.domain,
+    userId: req.user?._id || null,
+    resumeId: req.body.resumeId || req.body.resume?._id || null,
+    source: "resume",
   });
   res.json({
     success: true,
+    saved_analysis_id: analysis.saved_analysis_id,
     extracted_skills: analysis.extracted_skills,
     detected_domain: analysis.detected_domain,
     domain_confidence: analysis.domain_confidence,
@@ -85,6 +90,7 @@ export const analysePdf = asyncHandler(async (req, res) => {
   }
   const options = {
     domain: req.body?.domain || req.query?.domain,
+    userId: req.user?._id || null,
   };
   const isPdf =
     req.file.mimetype === "application/pdf" ||
@@ -94,6 +100,7 @@ export const analysePdf = asyncHandler(async (req, res) => {
     : await careerService.analyseDocx(req.file, options);
   res.json({
     success: true,
+    saved_analysis_id: analysis.saved_analysis_id,
     extracted_skills: analysis.extracted_skills,
     detected_domain: analysis.detected_domain,
     domain_confidence: analysis.domain_confidence,
@@ -104,5 +111,24 @@ export const analysePdf = asyncHandler(async (req, res) => {
     jobs: analysis.matched_jobs,
     analysis,
     message: "Resume document analysis completed successfully",
+  });
+});
+
+export const history = asyncHandler(async (req, res) => {
+  const result = await careerService.getAnalysisHistory(req.user._id, {
+    limit: req.query.limit,
+  });
+  res.json({
+    success: true,
+    ...result,
+    message: "CV analysis history fetched successfully",
+  });
+});
+
+export const removeHistory = asyncHandler(async (req, res) => {
+  await careerService.deleteAnalysisHistory(req.params.id, req.user._id);
+  res.json({
+    success: true,
+    message: "CV analysis record deleted successfully",
   });
 });

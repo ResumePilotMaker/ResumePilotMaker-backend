@@ -1,5 +1,6 @@
 import bcrypt from "bcrypt";
 import { config } from "../../config/env.js";
+import { withTransaction } from "../../db/pool.js";
 import { AppError } from "../../shared/AppError.js";
 import { sendMail, shouldExposeDevToken } from "../../shared/mailer.js";
 import * as userRepository from "../auth/user.repository.js";
@@ -31,14 +32,14 @@ export const updateProfile = async (userId, changes) => {
 };
 
 /** Sets the password and returns a fresh token (all older tokens die). */
-const setPassword = async (userId, newPassword) => {
+const setPassword = async (userId, newPassword, connection = null) => {
   const passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
   // Millisecond precision matches the DATETIME(3) column exactly, so the token
   // version below equals what the middleware will read back.
   const changedAt = new Date();
-  await userRepository.updatePassword(userId, passwordHash, changedAt);
+  await userRepository.updatePassword(userId, passwordHash, changedAt, connection);
   // Any outstanding reset link is now pointless.
-  await tokenRepository.revokeAll(userId, TOKEN_TYPES.PASSWORD_RESET);
+  await tokenRepository.revokeAll(userId, TOKEN_TYPES.PASSWORD_RESET, connection);
   return signToken(userId, changedAt);
 };
 
@@ -92,14 +93,24 @@ export const resetPassword = async ({ token, newPassword }) => {
   if (!row) {
     throw AppError.badRequest("Reset token is invalid or has expired");
   }
-  if (!(await tokenRepository.consume(row.id))) {
-    throw AppError.badRequest("Reset token is invalid or has expired");
-  }
   const user = await userRepository.findPublicById(row.user_id);
   if (!user) {
     throw AppError.badRequest("Reset token is invalid or has expired");
   }
-  await setPassword(user._id, newPassword);
+
+  // Hash outside the DB transaction so we do not hold a pooled connection
+  // during bcrypt CPU work, then consume token + update password atomically.
+  const passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
+  const changedAt = new Date();
+
+  await withTransaction(async (connection) => {
+    if (!(await tokenRepository.consume(row.id, connection))) {
+      throw AppError.badRequest("Reset token is invalid or has expired");
+    }
+    await userRepository.updatePassword(user._id, passwordHash, changedAt, connection);
+    await tokenRepository.revokeAll(user._id, TOKEN_TYPES.PASSWORD_RESET, connection);
+  });
+
   return { user };
 };
 
@@ -142,16 +153,18 @@ export const confirmEmailChange = async (token) => {
   if (await userRepository.existsByEmail(row.new_email)) {
     throw AppError.conflict("Email is already in use");
   }
-  if (!(await tokenRepository.consume(row.id))) {
-    throw AppError.badRequest("Email confirmation token is invalid or has expired");
-  }
 
   const before = await userRepository.findPublicById(row.user_id);
   if (!before) throw AppError.badRequest("Email confirmation token is invalid or has expired");
 
   let user;
   try {
-    user = await userRepository.updateEmail(row.user_id, row.new_email);
+    user = await withTransaction(async (connection) => {
+      if (!(await tokenRepository.consume(row.id, connection))) {
+        throw AppError.badRequest("Email confirmation token is invalid or has expired");
+      }
+      return userRepository.updateEmail(row.user_id, row.new_email, connection);
+    });
   } catch (error) {
     if (error?.code === "ER_DUP_ENTRY") throw AppError.conflict("Email is already in use");
     throw error;

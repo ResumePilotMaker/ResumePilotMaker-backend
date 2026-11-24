@@ -118,15 +118,32 @@ export const updateProfile = async (id, { name, phone, location, bio, avatarUrl 
 };
 
 /** Sets a new hash and stamps password_changed_at (invalidates old tokens). */
-export const updatePassword = async (id, passwordHash, changedAt = new Date()) => {
-  await query(
-    `UPDATE users SET password = ?, password_changed_at = ? WHERE id = ?`,
-    [passwordHash, changedAt, id],
-  );
+export const updatePassword = async (
+  id,
+  passwordHash,
+  changedAt = new Date(),
+  connection = null,
+) => {
+  const sql = `UPDATE users SET password = ?, password_changed_at = ? WHERE id = ?`;
+  const params = [passwordHash, changedAt, id];
+  if (connection) {
+    await connection.execute(sql, params);
+    return;
+  }
+  await query(sql, params);
 };
 
-export const updateEmail = async (id, email) => {
-  await query(`UPDATE users SET email = ? WHERE id = ?`, [email, id]);
+export const updateEmail = async (id, email, connection = null) => {
+  const sql = `UPDATE users SET email = ? WHERE id = ?`;
+  if (connection) {
+    await connection.execute(sql, [email, id]);
+    const [rows] = await connection.execute(
+      `SELECT ${USER_SELECT} FROM users WHERE id = ? LIMIT 1`,
+      [id],
+    );
+    return toPublicUser(rows[0]);
+  }
+  await query(sql, [email, id]);
   return findPublicById(id);
 };
 

@@ -1,6 +1,64 @@
 import { body, param, query } from "express-validator";
-import { TEMPLATE_CATEGORIES } from "../template/template.model.js";
+import {
+  TEMPLATE_CATEGORIES,
+  TEMPLATE_DENSITIES,
+  TEMPLATE_FONTS,
+  TEMPLATE_LAYOUTS,
+  TEMPLATE_SECTIONS,
+  TEMPLATE_SKILL_STYLES,
+} from "../template/template.model.js";
 import { WORK_MODES, PROFICIENCY_LEVELS } from "../career/career.model.js";
+
+const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
+const DESIGN_KEYS = [
+  "layout",
+  "accent",
+  "accentSecondary",
+  "surfaceTint",
+  "headerBg",
+  "headerText",
+  "fontHeading",
+  "fontBody",
+  "skillStyle",
+  "density",
+  "sectionOrder",
+];
+
+const validateDesignObject = (design) => {
+  const keys = Object.keys(design);
+  const unknown = keys.filter((k) => !DESIGN_KEYS.includes(k));
+  if (unknown.length > 0) {
+    throw new Error(`Unknown design key(s): ${unknown.join(", ")}`);
+  }
+  if (design.layout !== undefined && !TEMPLATE_LAYOUTS.includes(design.layout)) {
+    throw new Error(`design.layout must be one of: ${TEMPLATE_LAYOUTS.join(", ")}`);
+  }
+  for (const colorKey of ["accent", "accentSecondary", "surfaceTint", "headerBg", "headerText"]) {
+    if (design[colorKey] !== undefined && !HEX_COLOR.test(String(design[colorKey]))) {
+      throw new Error(`design.${colorKey} must be a 6-digit hex color like #2563EB`);
+    }
+  }
+  for (const fontKey of ["fontHeading", "fontBody"]) {
+    if (design[fontKey] !== undefined && !TEMPLATE_FONTS.includes(design[fontKey])) {
+      throw new Error(`design.${fontKey} must be one of: ${TEMPLATE_FONTS.join(", ")}`);
+    }
+  }
+  if (design.skillStyle !== undefined && !TEMPLATE_SKILL_STYLES.includes(design.skillStyle)) {
+    throw new Error(`design.skillStyle must be one of: ${TEMPLATE_SKILL_STYLES.join(", ")}`);
+  }
+  if (design.density !== undefined && !TEMPLATE_DENSITIES.includes(design.density)) {
+    throw new Error(`design.density must be one of: ${TEMPLATE_DENSITIES.join(", ")}`);
+  }
+  if (design.sectionOrder !== undefined) {
+    if (
+      !Array.isArray(design.sectionOrder) ||
+      !design.sectionOrder.every((s) => TEMPLATE_SECTIONS.includes(s))
+    ) {
+      throw new Error(`design.sectionOrder must contain valid section keys`);
+    }
+  }
+  return true;
+};
 
 const onlyKnownKeys = (allowed, { atLeastOne = false } = {}) =>
   body().custom((value) => {
@@ -31,7 +89,7 @@ export const changeRoleRules = [
 ];
 
 /* Templates */
-const templateFields = ["id", "name", "layoutStyle", "category", "description", "tags", "styling", "previewImage", "isActive", "version", "popularity"];
+const templateFields = ["id", "name", "layoutStyle", "category", "description", "tags", "styling", "design", "previewImage", "isActive", "version", "popularity"];
 const templateOptionalRules = [
   body("layoutStyle").optional().isString().trim().isLength({ min: 1, max: 100 }).withMessage("layoutStyle must be 1-100 characters"),
   body("description").optional({ values: "null" }).isString().isLength({ max: 500 }).withMessage("description must be 500 characters or fewer"),
@@ -41,11 +99,14 @@ const templateOptionalRules = [
   body("styling").optional().isObject({ strict: true }).withMessage("styling must be an object")
     .custom((styling) => Object.values(styling).every((v) => typeof v === "string"))
     .withMessage("styling values must be class strings"),
+  body("design").optional().isObject({ strict: true }).withMessage("design must be an object")
+    .custom(validateDesignObject),
   body("previewImage").optional({ values: "null" }).isString().isLength({ max: 500 }).withMessage("previewImage must be a path or URL"),
   body("isActive").optional().isBoolean({ strict: true }).withMessage("isActive must be a boolean"),
   body("version").optional().isInt({ min: 1 }).withMessage("version must be a positive integer"),
   body("popularity").optional().isInt({ min: 0 }).withMessage("popularity must be >= 0"),
 ];
+export const templateIdParam = [param("id").isString().trim().notEmpty().withMessage("Template id is required")];
 export const createTemplateRules = [
   onlyKnownKeys(templateFields),
   body("id").isString().trim().matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
@@ -125,6 +186,8 @@ export const renameDomainRules = [
   onlyKnownKeys(["domain_name"]),
   body("domain_name").isString().trim().notEmpty().withMessage("domain_name is required").isLength({ max: 191 }),
 ];
+export const domainSkillIdRules = [uuidParam("id")];
+
 export const updateDomainSkillRules = [
   uuidParam("id"),
   onlyKnownKeys(["skill_name", "proficiency_level", "weight", "is_core"], { atLeastOne: true }),

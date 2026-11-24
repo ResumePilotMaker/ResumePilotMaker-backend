@@ -40,3 +40,10 @@ export const remove = asyncHandler(async (req, res) => {
   await resumeService.deleteForUser(req.params.id, req.user._id);
   res.json({ success: true, message: "Resume deleted successfully" });
 });
+
+export const duplicate = asyncHandler(async (req, res) => {
+  const resume = await resumeService.duplicateForUser(req.params.id, req.user._id);
+  res
+    .status(201)
+    .json({ success: true, resume, message: "Resume duplicated successfully" });
+});

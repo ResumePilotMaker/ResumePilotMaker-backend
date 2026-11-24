@@ -70,3 +70,35 @@ export const authMiddleware = async (req, res, next) => {
     return next(error);
   }
 };
+
+/**
+ * Best-effort auth middleware for routes that work both anonymously and for
+ * signed-in users (e.g. CV analysis saving history when logged in). Never
+ * blocks a request if the token is missing or expired.
+ */
+export const optionalAuthMiddleware = async (req, res, next) => {
+  try {
+    const header = req.headers.authorization || "";
+    const bearerToken = header.startsWith("Bearer ") ? header.slice(7).trim() : null;
+    const token = bearerToken || req.cookies?.token;
+    if (!token) {
+      req.user = null;
+      return next();
+    }
+
+    const decoded = jwt.verify(token, config.jwt.secret);
+    const sessionUser = await authService.getSessionUserById(decoded.id);
+    if (!sessionUser) {
+      req.user = null;
+      return next();
+    }
+
+    const { passwordChangedAt, ...user } = sessionUser;
+    const currentVersion = passwordChangedAt ? new Date(passwordChangedAt).getTime() : 0;
+    req.user = (decoded.pwv ?? 0) === currentVersion ? user : null;
+    return next();
+  } catch {
+    req.user = null;
+    return next();
+  }
+};

@@ -39,6 +39,14 @@ export class AppError extends Error {
     return new AppError(409, message);
   }
 
+  static payloadTooLarge(message = "Request payload is too large") {
+    return new AppError(413, message);
+  }
+
+  static tooManyRequests(message = "Too many requests, please try again later") {
+    return new AppError(429, message);
+  }
+
   static serviceUnavailable(message = "Service temporarily unavailable") {
     return new AppError(503, message);
   }

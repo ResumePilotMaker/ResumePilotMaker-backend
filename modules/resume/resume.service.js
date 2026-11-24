@@ -65,3 +65,27 @@ export const deleteForUser = async (id, userId) => {
     throw AppError.notFound("Resume not found");
   }
 };
+
+export const duplicateForUser = async (id, userId) => {
+  const source = await getForUser(id, userId);
+  const suffix = " (Copy)";
+  const baseTitle = String(source.title || "Untitled Resume").trim();
+  const title =
+    baseTitle.length + suffix.length <= 255
+      ? `${baseTitle}${suffix}`
+      : `${baseTitle.slice(0, 255 - suffix.length)}${suffix}`;
+
+  return resumeRepository.create(userId, {
+    templateId: source.templateId,
+    title,
+    summary: source.summary,
+    skills: source.skills,
+    personalInfo: { ...source.personalInfo },
+    experiences: source.experiences,
+    education: source.education,
+    projects: source.projects,
+    certifications: source.certifications,
+    languages: source.languages,
+    customSections: source.customSections,
+  });
+};

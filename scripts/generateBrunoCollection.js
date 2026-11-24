@@ -97,7 +97,7 @@ const FOLDERS = [
         auth: "none",
         tests: tests(
           statusTest(200),
-          `test("says hello", function () {\n  expect(res.getBody()).to.equal("Hello World!");\n});`,
+          bodyTest("status ok", `expect(body.status).to.equal("ok");`),
         ),
       },
       {

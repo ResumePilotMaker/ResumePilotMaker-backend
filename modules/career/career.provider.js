@@ -75,9 +75,21 @@ export const loadJobs = async ({ domain = "" } = {}) => {
 export const loadDomains = async () => {
   try {
     const dbDomains = await careerRepository.findDistinctDomains();
-    return [...new Set([...JOB_DOMAINS, ...dbDomains])];
+    if (dbDomains.length > 0) return dbDomains;
   } catch {
-    return [...JOB_DOMAINS];
+    // Fallback to static domain list if DB is unavailable
+  }
+  return [...JOB_DOMAINS];
+};
+
+export const loadLocations = async () => {
+  if (config.career.jobFeedUrl) {
+    return ["Remote"];
+  }
+  try {
+    return await careerRepository.findDistinctLocations();
+  } catch {
+    return [];
   }
 };
 

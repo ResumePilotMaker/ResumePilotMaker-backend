@@ -55,7 +55,9 @@ CREATE TABLE IF NOT EXISTS resumes (
     REFERENCES users (id) ON DELETE CASCADE,
   -- Covers the list query, which always filters by owner and orders by
   -- updated_at DESC. Without this the resume list degrades to a full scan.
-  KEY idx_resumes_user_updated (user_id, updated_at DESC)
+  KEY idx_resumes_user_updated (user_id, updated_at DESC),
+  -- Covers admin template usage counts (`GROUP BY template_id`).
+  KEY idx_resumes_template_id (template_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- The six repeatable sections each get their own child table.
@@ -160,12 +162,15 @@ CREATE TABLE IF NOT EXISTS templates (
   -- queried by element, so normalising them would add joins for no benefit.
   tags          JSON         NULL,
   styling       JSON         NULL,
+  -- Structured layout archetype + design tokens (layout, colors, fonts,
+  -- skillStyle, density, sectionOrder) that never break Tailwind v4 JIT.
+  design        JSON         NULL,
   preview_image VARCHAR(500) NULL,
   is_active     TINYINT(1)   NOT NULL DEFAULT 1,
   version       INT          NOT NULL DEFAULT 1,
   popularity    INT          NOT NULL DEFAULT 0,
   created_at    DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  updated_at    DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at    DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
   PRIMARY KEY (id),
   UNIQUE KEY uq_templates_slug (slug),
   -- Mirrors the old compound index { category, isActive, popularity }.
@@ -221,4 +226,32 @@ CREATE TABLE IF NOT EXISTS user_tokens (
   KEY idx_user_tokens_user_type (user_id, type),
   CONSTRAINT fk_user_tokens_user FOREIGN KEY (user_id)
     REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Saved CV analysis snapshots per signed-in user so Dashboard and CV Analyzer
+-- display real readiness scores, detected domains and skill gaps across reloads.
+CREATE TABLE IF NOT EXISTS cv_analyses (
+  id                CHAR(36)     NOT NULL,
+  user_id           CHAR(36)     NOT NULL,
+  resume_id         CHAR(36)     NULL,
+  source            VARCHAR(32)  NOT NULL DEFAULT 'resume',
+  file_name         VARCHAR(255) NULL,
+  detected_domain   VARCHAR(191) NULL,
+  selected_domain   VARCHAR(191) NULL,
+  domain_confidence VARCHAR(32)  NULL,
+  readiness_score   DECIMAL(5,2) NOT NULL DEFAULT 0,
+  top_match_score   DECIMAL(5,2) NOT NULL DEFAULT 0,
+  extracted_skills  JSON         NOT NULL,
+  inferred_skills   JSON         NOT NULL,
+  skill_gaps        JSON         NOT NULL,
+  summary           TEXT         NULL,
+  top_job_title     VARCHAR(255) NULL,
+  top_job_company   VARCHAR(255) NULL,
+  created_at        DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (id),
+  KEY idx_cv_analyses_user_created (user_id, created_at DESC),
+  CONSTRAINT fk_cv_analyses_user FOREIGN KEY (user_id)
+    REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT fk_cv_analyses_resume FOREIGN KEY (resume_id)
+    REFERENCES resumes (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -1189,14 +1189,14 @@ export const careerSkillGaps = [
     proficiency_level: "High",
     priority: "High",
     progress: 20,
-    reason: "High proficiency required in Software Engineering (domain_skill).",
+    reason: "High priority skill for Software Engineering.",
   },
   {
     skill: "TypeScript",
     proficiency_level: "High",
     priority: "High",
     progress: 20,
-    reason: "High proficiency required in Frontend Development (domain_skill).",
+    reason: "High priority skill for Frontend Development.",
   },
   {
     skill: "Docker",

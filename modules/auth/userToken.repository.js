@@ -49,17 +49,27 @@ export const findValid = async (token, type) => {
   return rows[0] || null;
 };
 
+const execSql = async (connection, sql, params) => {
+  if (connection) {
+    const [result] = await connection.execute(sql, params);
+    return result;
+  }
+  return query(sql, params);
+};
+
 /** Marks a token used. Returns false if it was already consumed (race). */
-export const consume = async (id) => {
-  const result = await query(
+export const consume = async (id, connection = null) => {
+  const result = await execSql(
+    connection,
     `UPDATE user_tokens SET used_at = CURRENT_TIMESTAMP(3) WHERE id = ? AND used_at IS NULL`,
     [id],
   );
   return Number(result?.affectedRows ?? 0) === 1;
 };
 
-export const revokeAll = async (userId, type) => {
-  await query(
+export const revokeAll = async (userId, type, connection = null) => {
+  await execSql(
+    connection,
     `DELETE FROM user_tokens WHERE user_id = ? AND type = ? AND used_at IS NULL`,
     [userId, type],
   );
