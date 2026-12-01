@@ -1,5 +1,3 @@
-// data/templatesData.js
-
 export const templateData = [
   {
     id: "china-executive-001",

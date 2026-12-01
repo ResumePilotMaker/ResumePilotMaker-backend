@@ -2,13 +2,6 @@ import { AppError } from "../shared/AppError.js";
 
 const MAX_BUCKETS = 10_000;
 
-/**
- * Lightweight in-memory fixed-window rate limiter.
- *
- * Uses a per-instance Map so each `createApp()` call in tests gets an isolated
- * store. The cleanup interval is `unref()`'d so it never keeps a short-lived
- * CLI or test process alive.
- */
 export const createRateLimiter = ({
   windowMs = 15 * 60_000,
   max = 60,
@@ -43,7 +36,6 @@ export const createRateLimiter = ({
     if (buckets.size >= MAX_BUCKETS) {
       prune(now);
       if (buckets.size >= MAX_BUCKETS) {
-        // Evict the oldest bucket if every entry is still active under a flood.
         const oldestKey = buckets.keys().next().value;
         if (oldestKey !== undefined) buckets.delete(oldestKey);
       }

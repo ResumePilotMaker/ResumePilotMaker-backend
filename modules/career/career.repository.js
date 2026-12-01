@@ -13,12 +13,6 @@ const JOB_CIRCULAR_COLUMNS = `id, company_name, domain, job_title, description,
 const DOMAIN_SKILL_COLUMNS = `id, domain_name, skill_name, proficiency_level,
   weight, is_core, created_at, updated_at`;
 
-/**
- * Deletes expired job postings from the database.
- *
- * Matches the blueprint SQL:
- *   DELETE FROM job_circular WHERE application_deadline < CURRENT_DATE;
- */
 export const purgeExpiredJobs = async () => {
   const result = await query(
     `DELETE FROM job_circular WHERE application_deadline < CURRENT_DATE`,
@@ -173,21 +167,11 @@ export const removeById = async (id) => {
   return Number(result?.affectedRows ?? 0) > 0;
 };
 
-/* ==========================================================================
-   domain_skill Repository Methods & Relational Workflows
-   ========================================================================== */
-
 export const countDomainSkills = async () => {
   const rows = await query(`SELECT COUNT(*) AS total FROM domain_skill`, []);
   return Number(rows[0]?.total ?? 0);
 };
 
-/**
- * Inserts default domain_skill rows that are MISSING. Existing rows are never
- * overwritten, so admin edits (proficiency, weight, is_core) survive restarts.
- * With `onlyIfEmpty`, nothing is inserted unless the table is empty — used at
- * boot so a renamed/removed default domain is not resurrected.
- */
 export const seedDefaultDomainSkills = async (
   items = defaultDomainSkills,
   { onlyIfEmpty = false } = {},
@@ -217,7 +201,6 @@ export const seedDefaultDomainSkills = async (
   });
   return missing.length;
 };
-
 
 export const findDomainSkills = async ({ domain = "" } = {}) => {
   const normalizedDomain = String(domain || "").trim();
@@ -284,16 +267,6 @@ export const upsertDomainSkill = async (payload) => {
   return toDomainSkillDocument(rows[0]);
 };
 
-/**
- * WORKFLOW 1 (SQL): Domain Detection via `domain_skill`
- *
- * Matches extracted candidate skills against `domain_skill` and computes:
- * - matched_skill_count: number of matched skills in each domain
- * - weighted_proficiency_score: SUM(weight) where High=3, Medium=2, Low=1
- * - high_proficiency_matches: count of High-proficiency core skills matched
- * - specificity_adjusted_score: weights skills inverse to how many domains share them
- * - domain_coverage_pct: percentage of the domain's total proficiency weight covered
- */
 export const detectDomainViaSql = async (candidateSkills = []) => {
   const cleanSkills = candidateSkills
     .map((s) => String(s || "").trim().toLowerCase())
@@ -354,12 +327,6 @@ export const detectDomainViaSql = async (candidateSkills = []) => {
   }));
 };
 
-/**
- * WORKFLOW 2 (SQL): Skill Gap Analysis against `domain_skill`
- *
- * Compares the candidate's extracted CV skills against all required skills
- * and their `proficiency_level` (High, Medium, Low) for the target domain.
- */
 export const analyzeDomainSkillGapViaSql = async (
   domainName,
   candidateSkills = [],
@@ -416,11 +383,6 @@ export const analyzeDomainSkillGapViaSql = async (
   return query(sql, [...cleanSkills, cleanDomain]);
 };
 
-/* ==========================================================================
-   Admin: job circular + domain skill management
-   ========================================================================== */
-
-/** Every circular, including expired ones (admin view). */
 export const findAllJobsForAdmin = async ({ domain = "", includeExpired = true } = {}) => {
   const where = [];
   const params = [];
@@ -453,7 +415,6 @@ const JOB_UPDATABLE = {
   application_deadline: (v) => new Date(v),
 };
 
-/** Partial update; returns the updated circular or null when not found. */
 export const updateJob = async (id, changes = {}) => {
   const sets = [];
   const params = [];
@@ -472,7 +433,6 @@ export const updateJob = async (id, changes = {}) => {
   return findById(id);
 };
 
-/** Distinct domains with their skill counts. */
 export const listDomainSummaries = async () => {
   const rows = await query(
     `SELECT domain_name,
@@ -494,7 +454,6 @@ export const listDomainSummaries = async () => {
   }));
 };
 
-/** Canonical stored spelling of a domain (case-insensitive), or null. */
 export const findDomainName = async (domainName) => {
   const rows = await query(
     `SELECT domain_name FROM domain_skill WHERE LOWER(domain_name) = LOWER(?) LIMIT 1`,
@@ -503,7 +462,6 @@ export const findDomainName = async (domainName) => {
   return rows[0]?.domain_name ?? null;
 };
 
-/** Existing skill names (lower-cased) for a domain. */
 export const findSkillNamesForDomain = async (domainName) => {
   const rows = await query(
     `SELECT skill_name FROM domain_skill WHERE LOWER(domain_name) = LOWER(?)`,
@@ -512,7 +470,6 @@ export const findSkillNamesForDomain = async (domainName) => {
   return new Set(rows.map((row) => row.skill_name.toLowerCase()));
 };
 
-/** Inserts many domain_skill rows atomically. */
 export const insertDomainSkills = async (items = []) => {
   const rows = items.map(toDomainSkillRow);
   await withTransaction(async (connection) => {
@@ -528,7 +485,6 @@ export const insertDomainSkills = async (items = []) => {
   return findDomainSkills({ domain: rows[0]?.domain_name ?? "" });
 };
 
-/** Partial update of one domain_skill row; null when not found. */
 export const updateDomainSkillById = async (id, changes = {}) => {
   const sets = [];
   const params = [];
@@ -556,7 +512,6 @@ export const updateDomainSkillById = async (id, changes = {}) => {
   return findDomainSkillById(id);
 };
 
-/** Renames a domain across domain_skill and job_circular in one transaction. */
 export const renameDomain = async (from, to) => {
   let updated = 0;
   await withTransaction(async (connection) => {
@@ -593,10 +548,6 @@ export const deleteDomainSkillById = async (id) => {
   const result = await query(`DELETE FROM domain_skill WHERE id = ?`, [id]);
   return Number(result?.affectedRows ?? 0) > 0;
 };
-
-/* ==========================================================================
-   CV Analysis History (`cv_analyses`)
-   ========================================================================== */
 
 const parseJsonSafe = (value, fallback) => {
   if (value === null || value === undefined) return fallback;

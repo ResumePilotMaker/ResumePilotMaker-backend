@@ -1,27 +1,10 @@
 import crypto from "node:crypto";
 
-/**
- * The Resume model: table/column definitions plus the mapping between the
- * relational rows and the nested JSON document the API exposes.
- *
- * The frontend contract is a single nested object (personalInfo + six arrays).
- * Storing that relationally is the right call — it lets the database enforce
- * ownership and row order — but it means the shape must be assembled on read
- * and decomposed on write. Both directions live here so the two can never
- * drift apart.
- */
-
 export const newResumeId = () => crypto.randomUUID();
 
 export const DEFAULT_TEMPLATE_ID = "china-executive-001";
 export const DEFAULT_TITLE = "Untitled Resume";
 
-/**
- * Section table metadata, driving every section read/write generically.
- *
- * Declaring these once removes six near-identical copies of the same
- * insert/select logic; adding a seventh section becomes a single entry here.
- */
 export const SECTIONS = Object.freeze([
   {
     key: "experiences",
@@ -58,13 +41,6 @@ export const SECTIONS = Object.freeze([
 const str = (value, fallback = "") =>
   value === undefined || value === null ? fallback : String(value);
 
-/**
- * Normalises one section row to exactly its declared fields.
- *
- * Anything extra the client sends is dropped rather than passed to SQL, and
- * missing fields default to "" — mirroring the old schema, where no sub-field
- * was required so a half-filled row could still be saved mid-draft.
- */
 export const normalizeSectionRow = (section, row = {}) => {
   const clean = {};
   for (const field of section.fields) {
@@ -73,13 +49,10 @@ export const normalizeSectionRow = (section, row = {}) => {
   return clean;
 };
 
-/** Parent-table columns from a (already sanitised) payload. */
 export const toResumeRow = (payload = {}, existing = null) => {
   const personalInfo = payload.personalInfo ?? {};
   const fallback = existing ?? {};
 
-  // `??` rather than `||` throughout: a deliberately cleared field arrives as
-  // "" and must be saved as "", not silently replaced by the previous value.
   return {
     template_id: str(payload.templateId ?? fallback.templateId, DEFAULT_TEMPLATE_ID),
     title: str(payload.title ?? fallback.title, DEFAULT_TITLE),
@@ -95,13 +68,6 @@ export const toResumeRow = (payload = {}, existing = null) => {
   };
 };
 
-/**
- * Rows -> the nested resume document the API returns.
- *
- * Field names (`_id`, `user`, `templateId`, `personalInfo`, `createdAt`) are
- * kept exactly as the Mongoose version produced them so no frontend code has
- * to change.
- */
 export const toResumeDocument = (row, sectionRows = {}) => {
   if (!row) return null;
 
@@ -125,8 +91,6 @@ export const toResumeDocument = (row, sectionRows = {}) => {
     updatedAt: row.updated_at,
   };
 
-  // Sections always appear, as arrays, even when empty. The editor indexes into
-  // them directly, so a missing key would throw on render.
   for (const section of SECTIONS) {
     document[section.key] = (sectionRows[section.key] ?? []).map((sectionRow) => {
       const item = {};

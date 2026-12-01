@@ -77,7 +77,6 @@ export const loadDomains = async () => {
     const dbDomains = await careerRepository.findDistinctDomains();
     if (dbDomains.length > 0) return dbDomains;
   } catch {
-    // Fallback to static domain list if DB is unavailable
   }
   return [...JOB_DOMAINS];
 };
@@ -98,7 +97,6 @@ export const loadDomainSkills = async ({ domain = "" } = {}) => {
     const rows = await careerRepository.findDomainSkills({ domain });
     if (rows.length > 0) return rows;
   } catch {
-    // Fallback to in-memory seed if called without an active DB connection
   }
 
   const normalizedDomain = String(domain || "").trim().toLowerCase();

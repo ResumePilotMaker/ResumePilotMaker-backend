@@ -7,17 +7,6 @@ import {
   detectDomainViaSql,
 } from "../modules/career/career.repository.js";
 
-/**
- * End-to-end check that every endpoint still behaves as it did before the
- * MySQL migration.
- *
- *   node scripts/verifyApi.js
- *
- * It drives the real app over HTTP against the real database, so it exercises
- * routing, middleware, services and SQL together — the layers where a
- * regression would actually hide.
- */
-
 let passed = 0;
 const check = (label, fn) => {
   try {
@@ -33,13 +22,10 @@ const check = (label, fn) => {
 const main = async () => {
   await runMigrations();
 
-  // Port 0 lets the OS pick a free port, so this cannot collide with a dev
-  // server the user already has running.
   const server = createApp().listen(0);
   const { port } = server.address();
   const base = `http://127.0.0.1:${port}`;
 
-  // Unique email per run keeps repeated invocations idempotent.
   const email = `verify_${Date.now()}@example.com`;
   const password = "secret123";
   let token = "";
@@ -233,7 +219,6 @@ const main = async () => {
       assert.equal(reordered.data.resume.experiences[1].company, "First Co");
     });
     check("partial update leaves untouched fields intact", () => {
-      // `skills` and `education` were not in the PUT body.
       assert.equal(reordered.data.resume.skills, "SQL, Node.js, React");
       assert.equal(reordered.data.resume.education.length, 1);
       assert.equal(reordered.data.resume.personalInfo.fullname, "Verify User");
@@ -321,7 +306,6 @@ const main = async () => {
     });
 
     console.log("\nCareer & Job Circulars (Non-AI Engine & Smoke Test)");
-    // Creating job circulars is admin-only: promote this run's own test user.
     await query(`UPDATE users SET role = 'admin' WHERE email = ?`, [email]);
     const makeMinimalPdf = (text) => {
       const content = `BT /F1 12 Tf 72 720 Td (${text}) Tj ET`;
@@ -593,7 +577,6 @@ const main = async () => {
 
     await query(`DELETE FROM job_circular WHERE id = ?`, [activeJobId]);
 
-    // Test accounts are removed so repeated runs do not accumulate rows.
     await query(`DELETE FROM users WHERE email LIKE 'verify_%@example.com'`);
     await query(`DELETE FROM users WHERE email LIKE 'other_%@example.com'`);
 

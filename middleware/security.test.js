@@ -23,7 +23,6 @@ test("root, health, and security headers", async (t) => {
   assert.equal(rootBody.status, "ok");
   assert.equal(rootBody.service, "ResumePilot API");
 
-  // Helmet + disabled x-powered-by
   assert.equal(rootRes.headers.get("x-powered-by"), null);
   assert.equal(rootRes.headers.get("x-content-type-options"), "nosniff");
   assert.equal(rootRes.headers.get("x-frame-options"), "SAMEORIGIN");
@@ -96,7 +95,6 @@ test("default JSON limit accepts payloads larger than Express 100kb default (e.g
   const srv = await startServer(createApp({ checkDb: async () => {} }));
   t.after(() => srv.close());
 
-  // Unauthenticated PUT /api/users/me parses JSON first (401), proving 150kb is not rejected with 413.
   const res = await fetch(`${srv.baseUrl}/api/users/me`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
@@ -138,7 +136,6 @@ test("rate limiters enforce 429 with Retry-After + CORS headers and skip OPTIONS
   );
   t.after(() => srv.close());
 
-  // OPTIONS preflight must not consume quota
   const optRes = await fetch(`${srv.baseUrl}/api/auth/login`, {
     method: "OPTIONS",
     headers: { Origin: "http://localhost:5173" },
@@ -172,7 +169,6 @@ test("rate limiters enforce 429 with Retry-After + CORS headers and skip OPTIONS
   assert.equal(thirdBody.success, false);
   assert.match(thirdBody.message, /too many/i);
 
-  // Separate limiter bucket for CV analyse
   const analyseCall = () =>
     fetch(`${srv.baseUrl}/api/career/analyse`, {
       method: "POST",

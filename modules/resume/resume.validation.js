@@ -28,13 +28,6 @@ const sectionArrayRules = (sectionKey, fieldLimits) => [
   ),
 ];
 
-/**
- * Shared validation rules for creating and updating resumes.
- *
- * Every field remains optional so drafts and partial PUT updates continue to
- * work seamlessly, while preventing non-strings, oversized strings (which
- * otherwise throw MySQL ER_DATA_TOO_LONG 500s), and unbounded section arrays.
- */
 export const resumePayloadRules = [
   optionalText("title", 255, "Resume title"),
   optionalText("templateId", 191, "Template id"),

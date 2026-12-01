@@ -14,31 +14,12 @@ import {
   demoResumeText,
 } from "../seed/demoData.js";
 
-/**
- * Generates the Bruno API collection from seed/demoData.js.
- *
- *   npm run bruno:generate
- *
- * Output (all under bruno/):
- *   ResumePilot-API/               native Bruno collection -> "Open Collection"
- *     bruno.json, collection.bru, environments/Local.bru, <folders>/*.bru
- *     demo-files/demo-resume.pdf|docx   upload fixtures for /analyse-file
- *   ResumePilot-API.bruno.json     same collection as one JSON file -> "Import Collection"
- *
- * The collection is generated (not hand-edited) so request bodies and
- * environment values always match what `npm run seed:demo` puts in MySQL.
- */
-
 const ROOT = path.join(import.meta.dirname, "..", "bruno");
 const COLLECTION_NAME = "ResumePilot API";
 const COLLECTION_DIR = path.join(ROOT, "ResumePilot-API");
 const JSON_EXPORT = path.join(ROOT, "ResumePilot-API.bruno.json");
 const PDF_FILE = "demo-files/demo-resume.pdf";
 const DOCX_FILE = "demo-files/demo-resume.docx";
-
-/* ------------------------------------------------------------------------ */
-/* Environment                                                               */
-/* ------------------------------------------------------------------------ */
 
 const ENVIRONMENTS = {
   Local: {
@@ -51,17 +32,11 @@ const ENVIRONMENTS = {
     domain: DEMO_DOMAIN,
     demoAdminEmail: DEMO_ADMIN.email,
     demoAdminPassword: DEMO_ADMIN.password,
-    // From SUPER_ADMIN_EMAIL in .env. The password is a Bruno *secret* var:
-    // set it in Environments -> Local (it is never written to these files).
     superAdminEmail: (process.env.SUPER_ADMIN_EMAIL || "admin@example.com").trim().toLowerCase(),
   },
 };
 
 const SECRET_ENV_VARS = { Local: ["superAdminPassword"] };
-
-/* ------------------------------------------------------------------------ */
-/* Test helpers (emit Bruno/Chai test code)                                  */
-/* ------------------------------------------------------------------------ */
 
 const statusTest = (code) =>
   `test("status is ${code}", function () {\n  expect(res.getStatus()).to.equal(${code});\n});`;
@@ -71,13 +46,8 @@ const bodyTest = (label, expression) =>
 
 const tests = (...parts) => parts.join("\n\n");
 
-/* ------------------------------------------------------------------------ */
-/* Request definitions                                                       */
-/* ------------------------------------------------------------------------ */
-
 const json = (value) => ({ json: value });
 
-/** Send as a specific account, regardless of the collection-level token. */
 const as = (tokenVar) => ({ auth: "none", headers: { Authorization: `Bearer {{${tokenVar}}}` } });
 const asAdmin = as("adminToken");
 const asUser = as("token");
@@ -1029,10 +999,6 @@ Demo login: \`${DEMO_USER.email}\` / \`${DEMO_USER.password}\`
 
 See \`bruno/README.md\` for the full guide.`;
 
-/* ------------------------------------------------------------------------ */
-/* .bru serialisation                                                        */
-/* ------------------------------------------------------------------------ */
-
 const indent = (text) =>
   String(text)
     .split("\n")
@@ -1094,10 +1060,6 @@ const toBru = (req, seq) => {
 };
 
 const fileName = (name) => `${name.replace(/[\\/:*?"<>|]/g, "-")}.bru`;
-
-/* ------------------------------------------------------------------------ */
-/* Bruno JSON export serialisation                                           */
-/* ------------------------------------------------------------------------ */
 
 const toJsonItem = (req, seq) => ({
   type: "http-request",
@@ -1186,11 +1148,6 @@ const toJsonCollection = () => ({
   },
 });
 
-/* ------------------------------------------------------------------------ */
-/* Demo upload files                                                          */
-/* ------------------------------------------------------------------------ */
-
-/** Minimal single-page PDF with real (extractable) text. */
 const buildPdf = (lines) => {
   const esc = (s) => s.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
   const wrap = (s, width = 90) => {
@@ -1242,7 +1199,6 @@ const crc32 = (buf) => {
   return (c ^ 0xffffffff) >>> 0;
 };
 
-/** Uncompressed ("stored") ZIP — enough for a valid DOCX container. */
 const buildZip = (files) => {
   const locals = [];
   const centrals = [];
@@ -1313,10 +1269,6 @@ const buildDocx = (lines) => {
   ]);
 };
 
-/* ------------------------------------------------------------------------ */
-/* Write                                                                     */
-/* ------------------------------------------------------------------------ */
-
 const write = (relative, content) => {
   const target = path.join(COLLECTION_DIR, relative);
   fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -1324,7 +1276,6 @@ const write = (relative, content) => {
 };
 
 const generate = () => {
-  // Remove only generated content; anything else under bruno/ (README) stays.
   fs.rmSync(COLLECTION_DIR, { recursive: true, force: true });
 
   write(

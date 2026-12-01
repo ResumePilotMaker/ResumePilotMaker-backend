@@ -89,7 +89,6 @@ test("B2: auth validation trims whitespace names, resume validation guards limit
   assert.equal(regB.status, 201);
   const tokenB = regB.data.token;
 
-  // Invalid resume payloads must return 400 (never 500)
   const tooLongTitle = await api("POST", "/api/resumes", {
     token: tokenA,
     body: { title: "A".repeat(300) },
@@ -108,7 +107,6 @@ test("B2: auth validation trims whitespace names, resume validation guards limit
   });
   assert.equal(tooManyRows.status, 400);
 
-  // Create valid resume and duplicate it
   const created = await api("POST", "/api/resumes", {
     token: tokenA,
     body: {
@@ -126,7 +124,6 @@ test("B2: auth validation trims whitespace names, resume validation guards limit
   assert.equal(created.status, 201);
   const srcId = created.data.resume._id;
 
-  // Another user cannot duplicate Alice's resume
   const stolenDup = await api("POST", `/api/resumes/${srcId}/duplicate`, { token: tokenB });
   assert.equal(stolenDup.status, 404);
 
@@ -150,7 +147,6 @@ test("B3: non-destructive GET jobs, dynamic locations, clean copy, and saved CV 
   const token = reg.data.token;
   await query(`UPDATE users SET role = 'admin' WHERE email = ?`, [email]);
 
-  // Unknown domain rejected on legacy /api/career/jobs too
   const badDomainJob = await api("POST", "/api/career/jobs", {
     token,
     body: {
@@ -163,7 +159,6 @@ test("B3: non-destructive GET jobs, dynamic locations, clean copy, and saved CV 
   });
   assert.equal(badDomainJob.status, 400);
 
-  // Create one Chittagong active job + one expired job
   const ctgJob = await api("POST", "/api/admin/jobs", {
     token,
     body: {
@@ -194,7 +189,6 @@ test("B3: non-destructive GET jobs, dynamic locations, clean copy, and saved CV 
   assert.equal(expJob.status, 201);
   cleanup.jobIds.push(expJob.data.job.id);
 
-  // Public GET filters by Chittagong (was rejected before) and exposes dynamic locations
   const filtered = await api("GET", "/api/career/jobs?location=Chittagong");
   assert.equal(filtered.status, 200);
   assert.ok(Array.isArray(filtered.data.locations));
@@ -202,7 +196,6 @@ test("B3: non-destructive GET jobs, dynamic locations, clean copy, and saved CV 
   assert.ok(filtered.data.jobs.some((j) => j.id === ctgJob.data.job.id));
   assert.ok(!filtered.data.jobs.some((j) => j.id === expJob.data.job.id));
 
-  // Expired job MUST STILL EXIST for admin review after public GET
   const adminList = await api("GET", "/api/admin/jobs?include_expired=true", { token });
   assert.equal(adminList.status, 200);
   assert.ok(
@@ -210,7 +203,6 @@ test("B3: non-destructive GET jobs, dynamic locations, clean copy, and saved CV 
     "Public GET must not physically delete expired jobs",
   );
 
-  // CV Analysis saves history for signed-in users and contains ZERO raw 'domain_skill' jargon
   const analysed = await api("POST", "/api/career/analyse", {
     token,
     body: {
@@ -242,7 +234,6 @@ test("B3: non-destructive GET jobs, dynamic locations, clean copy, and saved CV 
 });
 
 test("B4 & B5: multi-layout template design tokens, DB index, and safe Admin delete endpoints", async () => {
-  // Check resumes.idx_resumes_template_id exists
   const idx = await query(
     `SELECT 1 FROM information_schema.STATISTICS
       WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'resumes'
@@ -250,7 +241,6 @@ test("B4 & B5: multi-layout template design tokens, DB index, and safe Admin del
   );
   assert.equal(idx.length, 1, "idx_resumes_template_id must exist");
 
-  // Public templates sorted by popularity DESC and expose structured design tokens
   const pubTemplates = await api("GET", "/api/templates");
   assert.equal(pubTemplates.status, 200);
   const list = pubTemplates.data.templates;
@@ -272,7 +262,6 @@ test("B4 & B5: multi-layout template design tokens, DB index, and safe Admin del
   const token = reg.data.token;
   await query(`UPDATE users SET role = 'admin' WHERE email = ?`, [email]);
 
-  // Create custom template with design tokens & reject invalid design
   const badDesign = await api("POST", "/api/admin/templates", {
     token,
     body: {
@@ -305,7 +294,6 @@ test("B4 & B5: multi-layout template design tokens, DB index, and safe Admin del
   assert.equal(createdTpl.data.template.design.layout, "swiss-minimal");
   assert.equal(createdTpl.data.template.design.accent, "#2563EB");
 
-  // Create resume referencing tplSlug -> DELETE template must return 409
   const resUsingTpl = await api("POST", "/api/resumes", {
     token,
     body: { title: "Uses Custom Tpl", templateId: tplSlug },
@@ -315,12 +303,10 @@ test("B4 & B5: multi-layout template design tokens, DB index, and safe Admin del
   const blockedDel = await api("DELETE", `/api/admin/templates/${tplSlug}`, { token });
   assert.equal(blockedDel.status, 409);
 
-  // Delete resume -> DELETE template now succeeds (200)
   await api("DELETE", `/api/resumes/${resUsingTpl.data.resume._id}`, { token });
   const allowedDel = await api("DELETE", `/api/admin/templates/${tplSlug}`, { token });
   assert.equal(allowedDel.status, 200);
 
-  // Domain skill delete + last-skill protection when jobs reference domain
   const testDomain = `B5 Domain ${RUN}`;
   cleanup.domains.push(testDomain);
   const domRes = await api("POST", "/api/admin/domains", {
@@ -349,15 +335,12 @@ test("B4 & B5: multi-layout template design tokens, DB index, and safe Admin del
   assert.equal(domJob.status, 201);
   const domJobId = domJob.data.job.id;
 
-  // Deleting 1 of 2 skills succeeds
   const delSkill1 = await api("DELETE", `/api/admin/domain-skills/${skill1.id}`, { token });
   assert.equal(delSkill1.status, 200);
 
-  // Deleting last skill while job exists -> 409
   const delLastBlocked = await api("DELETE", `/api/admin/domain-skills/${skill2.id}`, { token });
   assert.equal(delLastBlocked.status, 409);
 
-  // DELETE /api/admin/jobs/:id removes the job, then last skill can be deleted
   const delJob = await api("DELETE", `/api/admin/jobs/${domJobId}`, { token });
   assert.equal(delJob.status, 200);
   const delJobAgain = await api("DELETE", `/api/admin/jobs/${domJobId}`, { token });

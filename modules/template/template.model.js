@@ -1,10 +1,5 @@
 import crypto from "node:crypto";
 
-/**
- * The Template model. Templates are read-heavy reference data: the catalogue is
- * seeded, then only ever listed and fetched by the UI.
- */
-
 export const newTemplateId = () => crypto.randomUUID();
 
 export const TEMPLATE_CATEGORIES = Object.freeze([
@@ -72,7 +67,6 @@ export const DEFAULT_DESIGN = Object.freeze({
 
 const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
 
-/** Ensures every template always exposes a complete, safe `design` token object. */
 export const normalizeDesign = (raw) => {
   const input = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
   const validOrder = Array.isArray(input.sectionOrder)
@@ -113,11 +107,6 @@ export const normalizeDesign = (raw) => {
   };
 };
 
-/**
- * MySQL returns JSON columns already parsed, but a column written as a JSON
- * *string* comes back as a string. Normalising both cases here stops a
- * `tags.map is not a function` crash in the UI.
- */
 const parseJson = (value, fallback) => {
   if (value === null || value === undefined) return fallback;
   if (typeof value === "object") return value;
@@ -128,13 +117,6 @@ const parseJson = (value, fallback) => {
   }
 };
 
-/**
- * Row -> the template document the API returns.
- *
- * `id` carries the slug, not the primary key, because the frontend matches
- * templates by slug (`resume.templateId === template.id`). `_id` exposes the
- * surrogate key alongside it, preserving the previous Mongo response shape.
- */
 export const toTemplateDocument = (row) => {
   if (!row) return null;
   const parsedDesign = parseJson(row.design, null);
@@ -149,8 +131,6 @@ export const toTemplateDocument = (row) => {
     styling: parseJson(row.styling, {}),
     design: normalizeDesign(parsedDesign),
     previewImage: row.preview_image ?? null,
-    // MySQL has no native boolean: TINYINT(1) arrives as 0/1 and must be cast,
-    // or the UI's `isActive !== false` filter would treat 0 as truthy.
     isActive: Boolean(row.is_active),
     version: row.version,
     popularity: row.popularity,
@@ -159,7 +139,6 @@ export const toTemplateDocument = (row) => {
   };
 };
 
-/** Template document -> row values, for seeding. */
 export const toTemplateRow = (template = {}) => ({
   id: newTemplateId(),
   slug: String(template.id ?? "").trim(),
@@ -167,8 +146,6 @@ export const toTemplateRow = (template = {}) => ({
   layout_style: String(template.layoutStyle ?? "modern"),
   category: template.category,
   description: template.description ?? null,
-  // Stringified explicitly: passing a JS array as a bound parameter would be
-  // coerced to "[object Object]" rather than valid JSON.
   tags: JSON.stringify(template.tags ?? []),
   styling: JSON.stringify(template.styling ?? {}),
   design: JSON.stringify(normalizeDesign(template.design)),

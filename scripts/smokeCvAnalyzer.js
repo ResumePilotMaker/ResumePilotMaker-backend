@@ -11,23 +11,6 @@ import {
 import { defaultDomainSkills, defaultJobCirculars } from "../modules/career/career.data.js";
 import { toDomainSkillDocument, toDomainSkillRow } from "../modules/career/career.model.js";
 
-/**
- * Strict smoke test for the CV analyzer (domain detection, skill extraction,
- * skill gap analysis).
- *
- *   node scripts/smokeCvAnalyzer.js          # engine + DB-backed service + PDF/DOCX
- *   node scripts/smokeCvAnalyzer.js --no-db  # engine only (no MySQL needed)
- *
- * Every CV below is a realistic multi-line resume with the noise real CVs
- * have (contact lines, education, English words that collide with skill
- * names). For each one we assert:
- *   - the detected domain,
- *   - skills that MUST be extracted,
- *   - skills that must NOT be extracted (false positives),
- *   - skill-gap invariants (no gap the candidate already covers, no gap from
- *     another domain, consistent counts).
- */
-
 const require = createRequire(import.meta.url);
 const NO_DB = process.argv.includes("--no-db");
 
@@ -387,7 +370,6 @@ Video Editor, Ten Minute School (2020-2024)
   },
 ];
 
-// CVs with no real domain evidence must NOT be forced into a domain.
 const UNDETECTABLE = [
   {
     name: "Generic CV",

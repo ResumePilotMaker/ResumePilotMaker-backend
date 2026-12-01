@@ -14,26 +14,8 @@ import { defaultDomainSkills, defaultJobCirculars } from "../modules/career/care
 import { DEMO_ADMIN, DEMO_RESUME, DEMO_RESUME_ID, DEMO_USER } from "./demoData.js";
 import { ROLES } from "../modules/auth/user.model.js";
 
-/**
- * Seeds everything the Bruno collection expects, in one idempotent step:
- *
- *   npm run seed:demo
- *
- *   1. templates       (data/templatesData.js)
- *   2. job circulars + domain skills (modules/career/career.data.js)
- *   3. demo user       (seed/demoData.js -> DEMO_USER)
- *   4. demo resume     (seed/demoData.js -> DEMO_RESUME, fixed id DEMO_RESUME_ID)
- *
- * Re-running it resets the demo user's password and the demo resume content,
- * so the collection always starts from a known state.
- */
-
 const SALT_ROUNDS = 10;
 
-/**
- * Creates or resets a demo account: password, role and session version are
- * all reset so Bruno always starts from a known state.
- */
 const upsertAccount = async ({ name, email: rawEmail, password }, role) => {
   const email = normalizeEmail(rawEmail);
   const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
@@ -62,14 +44,11 @@ const upsertDemoResume = async (userId) => {
   ]);
 
   if (rows.length && rows[0].user_id !== userId) {
-    // The demo user was recreated: re-home the resume rather than failing.
     await query(`UPDATE resumes SET user_id = ? WHERE id = ?`, [userId, DEMO_RESUME_ID]);
   }
 
   const created = rows.length === 0;
   if (created) {
-    // Insert the parent row with the fixed id; update() below fills every
-    // column and section through the normal repository path.
     await query(`INSERT INTO resumes (id, user_id) VALUES (?, ?)`, [DEMO_RESUME_ID, userId]);
   }
 
