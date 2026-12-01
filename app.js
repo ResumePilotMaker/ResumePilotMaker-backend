@@ -126,7 +126,7 @@ export const createApp = ({
     windowMs,
     max: rateLimits?.analyseMax ?? config.http.rateLimit.analyseMax,
     methods: ["POST"],
-    message: "Too many CV analysis requests. Please wait a moment and try again.",
+    message: "Too many resume analysis requests. Please wait a moment and try again.",
   });
 
   app.use("/api/auth/login", authLimiter);

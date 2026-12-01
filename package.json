@@ -13,7 +13,8 @@
     "bruno:generate": "node scripts/generateBrunoCollection.js",
     "verify": "node scripts/verifyApi.js",
     "previews": "node scripts/generateTemplatePreviews.js",
-    "smoke:cv": "node scripts/smokeCvAnalyzer.js",
+    "smoke:resume": "node scripts/smokeResumeAnalyzer.js",
+    "smoke:cv": "node scripts/smokeResumeAnalyzer.js",
     "create:super-admin": "node scripts/createSuperAdmin.js",
     "smoke:api": "node scripts/smokeAdminAccountApi.js"
   },

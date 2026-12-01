@@ -595,7 +595,7 @@ export const deleteDomainSkillById = async (id) => {
 };
 
 /* ==========================================================================
-   CV Analysis History (`cv_analyses`)
+   Resume Analysis History (`resume_analyses`)
    ========================================================================== */
 
 const parseJsonSafe = (value, fallback) => {
@@ -657,7 +657,7 @@ export const saveCvAnalysis = async ({
   topJobCompany = null,
 }) => {
   await query(
-    `INSERT INTO cv_analyses
+    `INSERT INTO resume_analyses
        (id, user_id, resume_id, source, file_name, detected_domain, selected_domain,
         domain_confidence, readiness_score, top_match_score, extracted_skills,
         inferred_skills, skill_gaps, summary, top_job_title, top_job_company)
@@ -681,7 +681,7 @@ export const saveCvAnalysis = async ({
       topJobCompany ? String(topJobCompany).slice(0, 255) : null,
     ],
   );
-  const rows = await query(`SELECT * FROM cv_analyses WHERE id = ? LIMIT 1`, [id]);
+  const rows = await query(`SELECT * FROM resume_analyses WHERE id = ? LIMIT 1`, [id]);
   return toCvAnalysisDocument(rows[0]);
 };
 
@@ -689,7 +689,7 @@ export const findCvAnalysesByUser = async (userId, { limit = 10 } = {}) => {
   const safeLimit = Math.max(1, Math.min(50, Number.parseInt(limit, 10) || 10));
   const rows = await query(
     `SELECT *
-       FROM cv_analyses
+       FROM resume_analyses
       WHERE user_id = ?
       ORDER BY created_at DESC
       LIMIT ${safeLimit}`,
@@ -700,7 +700,7 @@ export const findCvAnalysesByUser = async (userId, { limit = 10 } = {}) => {
 
 export const deleteCvAnalysisForUser = async (id, userId) => {
   const result = await query(
-    `DELETE FROM cv_analyses WHERE id = ? AND user_id = ?`,
+    `DELETE FROM resume_analyses WHERE id = ? AND user_id = ?`,
     [id, userId],
   );
   return Number(result?.affectedRows ?? 0) > 0;
