@@ -4,12 +4,7 @@ const daysFromNow = (days) => {
   return date;
 };
 
-/**
- * Relational seed dataset for `domain_skill`.
- * Each row maps (domain_name, skill_name) -> required proficiency_level ('High' | 'Medium' | 'Low').
- */
 export const defaultDomainSkills = [
-  // --- Software Engineering ---
   { domain_name: "Software Engineering", skill_name: "Python", proficiency_level: "High" },
   { domain_name: "Software Engineering", skill_name: "Django", proficiency_level: "High" },
   { domain_name: "Software Engineering", skill_name: "PostgreSQL", proficiency_level: "High" },
@@ -32,7 +27,6 @@ export const defaultDomainSkills = [
   { domain_name: "Software Engineering", skill_name: "GraphQL", proficiency_level: "Low" },
   { domain_name: "Software Engineering", skill_name: "Git", proficiency_level: "Low" },
 
-  // --- Frontend Development ---
   { domain_name: "Frontend Development", skill_name: "React", proficiency_level: "High" },
   { domain_name: "Frontend Development", skill_name: "JavaScript", proficiency_level: "High" },
   { domain_name: "Frontend Development", skill_name: "TypeScript", proficiency_level: "High" },
@@ -46,7 +40,6 @@ export const defaultDomainSkills = [
   { domain_name: "Frontend Development", skill_name: "Testing", proficiency_level: "Medium" },
   { domain_name: "Frontend Development", skill_name: "Jest", proficiency_level: "Low" },
 
-  // --- Machine Learning ---
   { domain_name: "Machine Learning", skill_name: "Python", proficiency_level: "High" },
   { domain_name: "Machine Learning", skill_name: "PyTorch", proficiency_level: "High" },
   { domain_name: "Machine Learning", skill_name: "TensorFlow", proficiency_level: "High" },
@@ -59,7 +52,6 @@ export const defaultDomainSkills = [
   { domain_name: "Machine Learning", skill_name: "Pandas", proficiency_level: "Medium" },
   { domain_name: "Machine Learning", skill_name: "Docker", proficiency_level: "Low" },
 
-  // --- Data & Analytics ---
   { domain_name: "Data & Analytics", skill_name: "SQL", proficiency_level: "High" },
   { domain_name: "Data & Analytics", skill_name: "Python", proficiency_level: "High" },
   { domain_name: "Data & Analytics", skill_name: "Pandas", proficiency_level: "High" },
@@ -75,7 +67,6 @@ export const defaultDomainSkills = [
   { domain_name: "Data & Analytics", skill_name: "Statistics", proficiency_level: "Low" },
   { domain_name: "Data & Analytics", skill_name: "R", proficiency_level: "Low" },
 
-  // --- DevOps & Cloud ---
   { domain_name: "DevOps & Cloud", skill_name: "AWS", proficiency_level: "High" },
   { domain_name: "DevOps & Cloud", skill_name: "Docker", proficiency_level: "High" },
   { domain_name: "DevOps & Cloud", skill_name: "Kubernetes", proficiency_level: "High" },
@@ -91,7 +82,6 @@ export const defaultDomainSkills = [
   { domain_name: "DevOps & Cloud", skill_name: "Prometheus", proficiency_level: "Low" },
   { domain_name: "DevOps & Cloud", skill_name: "Grafana", proficiency_level: "Low" },
 
-  // --- Product & Design ---
   { domain_name: "Product & Design", skill_name: "Figma", proficiency_level: "High" },
   { domain_name: "Product & Design", skill_name: "UX Research", proficiency_level: "High" },
   { domain_name: "Product & Design", skill_name: "UI Design", proficiency_level: "High" },
@@ -106,7 +96,6 @@ export const defaultDomainSkills = [
   { domain_name: "Product & Design", skill_name: "Scrum", proficiency_level: "Low" },
   { domain_name: "Product & Design", skill_name: "Jira", proficiency_level: "Low" },
 
-  // --- Cybersecurity ---
   { domain_name: "Cybersecurity", skill_name: "Network Security", proficiency_level: "High" },
   { domain_name: "Cybersecurity", skill_name: "Penetration Testing", proficiency_level: "High" },
   { domain_name: "Cybersecurity", skill_name: "SIEM", proficiency_level: "High" },
@@ -120,7 +109,6 @@ export const defaultDomainSkills = [
   { domain_name: "Cybersecurity", skill_name: "ISO 27001", proficiency_level: "Low" },
   { domain_name: "Cybersecurity", skill_name: "Linux", proficiency_level: "Low" },
 
-  // --- Finance ---
   { domain_name: "Finance", skill_name: "Financial Modeling", proficiency_level: "High" },
   { domain_name: "Finance", skill_name: "Excel", proficiency_level: "High" },
   { domain_name: "Finance", skill_name: "Accounting", proficiency_level: "High" },
@@ -135,7 +123,6 @@ export const defaultDomainSkills = [
   { domain_name: "Finance", skill_name: "QuickBooks", proficiency_level: "Low" },
   { domain_name: "Finance", skill_name: "SQL", proficiency_level: "Low" },
 
-  // --- Marketing ---
   { domain_name: "Marketing", skill_name: "SEO", proficiency_level: "High" },
   { domain_name: "Marketing", skill_name: "SEM", proficiency_level: "High" },
   { domain_name: "Marketing", skill_name: "Google Analytics", proficiency_level: "High" },
@@ -149,7 +136,6 @@ export const defaultDomainSkills = [
   { domain_name: "Marketing", skill_name: "Google Ads", proficiency_level: "Low" },
   { domain_name: "Marketing", skill_name: "Brand Management", proficiency_level: "Low" },
 
-  // --- 10. Data Engineering & Big Data ---
   { domain_name: "Data Engineering & Big Data", skill_name: "Apache Spark", proficiency_level: "High" },
   { domain_name: "Data Engineering & Big Data", skill_name: "Kafka", proficiency_level: "High" },
   { domain_name: "Data Engineering & Big Data", skill_name: "Airflow", proficiency_level: "High" },
@@ -161,7 +147,6 @@ export const defaultDomainSkills = [
   { domain_name: "Data Engineering & Big Data", skill_name: "Hadoop", proficiency_level: "Low" },
   { domain_name: "Data Engineering & Big Data", skill_name: "SQL", proficiency_level: "Low" },
 
-  // --- 11. Mobile App Development ---
   { domain_name: "Mobile App Development", skill_name: "Flutter", proficiency_level: "High" },
   { domain_name: "Mobile App Development", skill_name: "React Native", proficiency_level: "High" },
   { domain_name: "Mobile App Development", skill_name: "Kotlin", proficiency_level: "High" },
@@ -173,7 +158,6 @@ export const defaultDomainSkills = [
   { domain_name: "Mobile App Development", skill_name: "Xcode", proficiency_level: "Low" },
   { domain_name: "Mobile App Development", skill_name: "Gradle", proficiency_level: "Low" },
 
-  // --- 12. QA & Software Testing ---
   { domain_name: "QA & Software Testing", skill_name: "Selenium", proficiency_level: "High" },
   { domain_name: "QA & Software Testing", skill_name: "Cypress", proficiency_level: "High" },
   { domain_name: "QA & Software Testing", skill_name: "Playwright", proficiency_level: "High" },
@@ -185,7 +169,6 @@ export const defaultDomainSkills = [
   { domain_name: "QA & Software Testing", skill_name: "Jira", proficiency_level: "Low" },
   { domain_name: "QA & Software Testing", skill_name: "Bug Tracking", proficiency_level: "Low" },
 
-  // --- 13. Game Development ---
   { domain_name: "Game Development", skill_name: "Unity", proficiency_level: "High" },
   { domain_name: "Game Development", skill_name: "Unreal Engine", proficiency_level: "High" },
   { domain_name: "Game Development", skill_name: "C#", proficiency_level: "High" },
@@ -196,7 +179,6 @@ export const defaultDomainSkills = [
   { domain_name: "Game Development", skill_name: "OpenGL", proficiency_level: "Low" },
   { domain_name: "Game Development", skill_name: "Physics Simulation", proficiency_level: "Low" },
 
-  // --- 14. Blockchain & Web3 ---
   { domain_name: "Blockchain & Web3", skill_name: "Solidity", proficiency_level: "High" },
   { domain_name: "Blockchain & Web3", skill_name: "Ethereum", proficiency_level: "High" },
   { domain_name: "Blockchain & Web3", skill_name: "Smart Contracts", proficiency_level: "High" },
@@ -207,7 +189,6 @@ export const defaultDomainSkills = [
   { domain_name: "Blockchain & Web3", skill_name: "Rust", proficiency_level: "Low" },
   { domain_name: "Blockchain & Web3", skill_name: "IPFS", proficiency_level: "Low" },
 
-  // --- 15. Embedded Systems & IoT ---
   { domain_name: "Embedded Systems & IoT", skill_name: "Embedded C", proficiency_level: "High" },
   { domain_name: "Embedded Systems & IoT", skill_name: "Microcontrollers", proficiency_level: "High" },
   { domain_name: "Embedded Systems & IoT", skill_name: "RTOS", proficiency_level: "High" },
@@ -218,7 +199,6 @@ export const defaultDomainSkills = [
   { domain_name: "Embedded Systems & IoT", skill_name: "UART", proficiency_level: "Low" },
   { domain_name: "Embedded Systems & IoT", skill_name: "SPI", proficiency_level: "Low" },
 
-  // --- 16. Database Administration ---
   { domain_name: "Database Administration", skill_name: "Oracle DB", proficiency_level: "High" },
   { domain_name: "Database Administration", skill_name: "SQL Server", proficiency_level: "High" },
   { domain_name: "Database Administration", skill_name: "Database Tuning", proficiency_level: "High" },
@@ -229,7 +209,6 @@ export const defaultDomainSkills = [
   { domain_name: "Database Administration", skill_name: "MySQL", proficiency_level: "Low" },
   { domain_name: "Database Administration", skill_name: "MongoDB", proficiency_level: "Low" },
 
-  // --- 17. Network Engineering ---
   { domain_name: "Network Engineering", skill_name: "Cisco", proficiency_level: "High" },
   { domain_name: "Network Engineering", skill_name: "Routing & Switching", proficiency_level: "High" },
   { domain_name: "Network Engineering", skill_name: "BGP", proficiency_level: "High" },
@@ -240,7 +219,6 @@ export const defaultDomainSkills = [
   { domain_name: "Network Engineering", skill_name: "VPN", proficiency_level: "Low" },
   { domain_name: "Network Engineering", skill_name: "Wireshark", proficiency_level: "Low" },
 
-  // --- 18. IT Support & System Administration ---
   { domain_name: "IT Support & System Administration", skill_name: "Active Directory", proficiency_level: "High" },
   { domain_name: "IT Support & System Administration", skill_name: "Windows Server", proficiency_level: "High" },
   { domain_name: "IT Support & System Administration", skill_name: "VMware", proficiency_level: "High" },
@@ -251,7 +229,6 @@ export const defaultDomainSkills = [
   { domain_name: "IT Support & System Administration", skill_name: "DHCP", proficiency_level: "Low" },
   { domain_name: "IT Support & System Administration", skill_name: "ITIL", proficiency_level: "Low" },
 
-  // --- 19. Human Resources (HR) ---
   { domain_name: "Human Resources (HR)", skill_name: "Talent Acquisition", proficiency_level: "High" },
   { domain_name: "Human Resources (HR)", skill_name: "HRIS", proficiency_level: "High" },
   { domain_name: "Human Resources (HR)", skill_name: "Payroll Management", proficiency_level: "High" },
@@ -262,7 +239,6 @@ export const defaultDomainSkills = [
   { domain_name: "Human Resources (HR)", skill_name: "Workday", proficiency_level: "Low" },
   { domain_name: "Human Resources (HR)", skill_name: "Compensation & Benefits", proficiency_level: "Low" },
 
-  // --- 20. Sales & Business Development ---
   { domain_name: "Sales & Business Development", skill_name: "B2B Sales", proficiency_level: "High" },
   { domain_name: "Sales & Business Development", skill_name: "Lead Generation", proficiency_level: "High" },
   { domain_name: "Sales & Business Development", skill_name: "Salesforce", proficiency_level: "High" },
@@ -273,7 +249,6 @@ export const defaultDomainSkills = [
   { domain_name: "Sales & Business Development", skill_name: "Client Retention", proficiency_level: "Low" },
   { domain_name: "Sales & Business Development", skill_name: "CRM", proficiency_level: "Low" },
 
-  // --- 21. Project Management ---
   { domain_name: "Project Management", skill_name: "Project Management", proficiency_level: "High" },
   { domain_name: "Project Management", skill_name: "Agile", proficiency_level: "High" },
   { domain_name: "Project Management", skill_name: "Scrum", proficiency_level: "High" },
@@ -284,7 +259,6 @@ export const defaultDomainSkills = [
   { domain_name: "Project Management", skill_name: "MS Project", proficiency_level: "Low" },
   { domain_name: "Project Management", skill_name: "Resource Allocation", proficiency_level: "Low" },
 
-  // --- 22. Supply Chain & Logistics ---
   { domain_name: "Supply Chain & Logistics", skill_name: "Supply Chain Management", proficiency_level: "High" },
   { domain_name: "Supply Chain & Logistics", skill_name: "Inventory Management", proficiency_level: "High" },
   { domain_name: "Supply Chain & Logistics", skill_name: "Procurement", proficiency_level: "High" },
@@ -295,7 +269,6 @@ export const defaultDomainSkills = [
   { domain_name: "Supply Chain & Logistics", skill_name: "SAP MM", proficiency_level: "Low" },
   { domain_name: "Supply Chain & Logistics", skill_name: "ERP", proficiency_level: "Low" },
 
-  // --- 23. Operations Management ---
   { domain_name: "Operations Management", skill_name: "Operations Management", proficiency_level: "High" },
   { domain_name: "Operations Management", skill_name: "Process Improvement", proficiency_level: "High" },
   { domain_name: "Operations Management", skill_name: "Lean Six Sigma", proficiency_level: "High" },
@@ -306,7 +279,6 @@ export const defaultDomainSkills = [
   { domain_name: "Operations Management", skill_name: "Cost Reduction", proficiency_level: "Low" },
   { domain_name: "Operations Management", skill_name: "ERP", proficiency_level: "Low" },
 
-  // --- 24. Customer Success & Support ---
   { domain_name: "Customer Success & Support", skill_name: "Zendesk", proficiency_level: "High" },
   { domain_name: "Customer Success & Support", skill_name: "Customer Retention", proficiency_level: "High" },
   { domain_name: "Customer Success & Support", skill_name: "SLA Management", proficiency_level: "High" },
@@ -317,7 +289,6 @@ export const defaultDomainSkills = [
   { domain_name: "Customer Success & Support", skill_name: "Technical Support", proficiency_level: "Low" },
   { domain_name: "Customer Success & Support", skill_name: "CRM", proficiency_level: "Low" },
 
-  // --- 25. Technical Writing ---
   { domain_name: "Technical Writing", skill_name: "Technical Documentation", proficiency_level: "High" },
   { domain_name: "Technical Writing", skill_name: "API Documentation", proficiency_level: "High" },
   { domain_name: "Technical Writing", skill_name: "Markdown", proficiency_level: "High" },
@@ -328,7 +299,6 @@ export const defaultDomainSkills = [
   { domain_name: "Technical Writing", skill_name: "MadCap Flare", proficiency_level: "Low" },
   { domain_name: "Technical Writing", skill_name: "Git", proficiency_level: "Low" },
 
-  // --- 26. Graphic Design & Multimedia ---
   { domain_name: "Graphic Design & Multimedia", skill_name: "Photoshop", proficiency_level: "High" },
   { domain_name: "Graphic Design & Multimedia", skill_name: "Illustrator", proficiency_level: "High" },
   { domain_name: "Graphic Design & Multimedia", skill_name: "InDesign", proficiency_level: "High" },
@@ -339,7 +309,6 @@ export const defaultDomainSkills = [
   { domain_name: "Graphic Design & Multimedia", skill_name: "Color Theory", proficiency_level: "Low" },
   { domain_name: "Graphic Design & Multimedia", skill_name: "Figma", proficiency_level: "Low" },
 
-  // --- 27. E-Commerce Management ---
   { domain_name: "E-Commerce Management", skill_name: "Shopify", proficiency_level: "High" },
   { domain_name: "E-Commerce Management", skill_name: "WooCommerce", proficiency_level: "High" },
   { domain_name: "E-Commerce Management", skill_name: "Amazon FBA", proficiency_level: "High" },
@@ -350,7 +319,6 @@ export const defaultDomainSkills = [
   { domain_name: "E-Commerce Management", skill_name: "Google Shopping", proficiency_level: "Low" },
   { domain_name: "E-Commerce Management", skill_name: "Inventory Sync", proficiency_level: "Low" },
 
-  // --- 28. Healthcare & Medical Informatics ---
   { domain_name: "Healthcare & Medical Informatics", skill_name: "HL7", proficiency_level: "High" },
   { domain_name: "Healthcare & Medical Informatics", skill_name: "FHIR", proficiency_level: "High" },
   { domain_name: "Healthcare & Medical Informatics", skill_name: "Electronic Health Records", proficiency_level: "High" },
@@ -361,7 +329,6 @@ export const defaultDomainSkills = [
   { domain_name: "Healthcare & Medical Informatics", skill_name: "Epic Systems", proficiency_level: "Low" },
   { domain_name: "Healthcare & Medical Informatics", skill_name: "Telemedicine", proficiency_level: "Low" },
 
-  // --- 29. Bioinformatics & Computational Biology ---
   { domain_name: "Bioinformatics & Computational Biology", skill_name: "Genomics", proficiency_level: "High" },
   { domain_name: "Bioinformatics & Computational Biology", skill_name: "Biopython", proficiency_level: "High" },
   { domain_name: "Bioinformatics & Computational Biology", skill_name: "RNA-Seq", proficiency_level: "High" },
@@ -372,7 +339,6 @@ export const defaultDomainSkills = [
   { domain_name: "Bioinformatics & Computational Biology", skill_name: "Molecular Modeling", proficiency_level: "Low" },
   { domain_name: "Bioinformatics & Computational Biology", skill_name: "R", proficiency_level: "Low" },
 
-  // --- 30. Civil & Structural Engineering ---
   { domain_name: "Civil & Structural Engineering", skill_name: "AutoCAD", proficiency_level: "High" },
   { domain_name: "Civil & Structural Engineering", skill_name: "Revit", proficiency_level: "High" },
   { domain_name: "Civil & Structural Engineering", skill_name: "STAAD.Pro", proficiency_level: "High" },
@@ -383,7 +349,6 @@ export const defaultDomainSkills = [
   { domain_name: "Civil & Structural Engineering", skill_name: "Quantity Surveying", proficiency_level: "Low" },
   { domain_name: "Civil & Structural Engineering", skill_name: "Primavera P6", proficiency_level: "Low" },
 
-  // --- 31. Mechanical Engineering ---
   { domain_name: "Mechanical Engineering", skill_name: "SolidWorks", proficiency_level: "High" },
   { domain_name: "Mechanical Engineering", skill_name: "ANSYS", proficiency_level: "High" },
   { domain_name: "Mechanical Engineering", skill_name: "Thermodynamics", proficiency_level: "High" },
@@ -394,7 +359,6 @@ export const defaultDomainSkills = [
   { domain_name: "Mechanical Engineering", skill_name: "CAD/CAM", proficiency_level: "Low" },
   { domain_name: "Mechanical Engineering", skill_name: "GD&T", proficiency_level: "Low" },
 
-  // --- 32. Electrical & Electronics Engineering ---
   { domain_name: "Electrical & Electronics Engineering", skill_name: "MATLAB", proficiency_level: "High" },
   { domain_name: "Electrical & Electronics Engineering", skill_name: "Simulink", proficiency_level: "High" },
   { domain_name: "Electrical & Electronics Engineering", skill_name: "PLC Programming", proficiency_level: "High" },
@@ -405,7 +369,6 @@ export const defaultDomainSkills = [
   { domain_name: "Electrical & Electronics Engineering", skill_name: "AutoCAD Electrical", proficiency_level: "Low" },
   { domain_name: "Electrical & Electronics Engineering", skill_name: "LabVIEW", proficiency_level: "Low" },
 
-  // --- 33. Legal & Corporate Compliance ---
   { domain_name: "Legal & Corporate Compliance", skill_name: "Corporate Law", proficiency_level: "High" },
   { domain_name: "Legal & Corporate Compliance", skill_name: "Contract Drafting", proficiency_level: "High" },
   { domain_name: "Legal & Corporate Compliance", skill_name: "Regulatory Compliance", proficiency_level: "High" },
@@ -416,7 +379,6 @@ export const defaultDomainSkills = [
   { domain_name: "Legal & Corporate Compliance", skill_name: "Litigation Support", proficiency_level: "Low" },
   { domain_name: "Legal & Corporate Compliance", skill_name: "Arbitration", proficiency_level: "Low" },
 
-  // --- 34. Education & Instructional Design ---
   { domain_name: "Education & Instructional Design", skill_name: "Instructional Design", proficiency_level: "High" },
   { domain_name: "Education & Instructional Design", skill_name: "Curriculum Design", proficiency_level: "High" },
   { domain_name: "Education & Instructional Design", skill_name: "E-Learning", proficiency_level: "High" },
@@ -427,7 +389,6 @@ export const defaultDomainSkills = [
   { domain_name: "Education & Instructional Design", skill_name: "Assessment Design", proficiency_level: "Low" },
   { domain_name: "Education & Instructional Design", skill_name: "Pedagogy", proficiency_level: "Low" },
 
-  // --- 35. Content Creation & Video Production ---
   { domain_name: "Content Creation & Video Production", skill_name: "Premiere Pro", proficiency_level: "High" },
   { domain_name: "Content Creation & Video Production", skill_name: "DaVinci Resolve", proficiency_level: "High" },
   { domain_name: "Content Creation & Video Production", skill_name: "After Effects", proficiency_level: "High" },
@@ -440,7 +401,6 @@ export const defaultDomainSkills = [
 ];
 
 export const defaultJobCirculars = [
-  // --- Software Engineering ---
   {
     id: "11111111-1111-4111-8111-111111111101",
     company_name: "TechNova Solutions",
@@ -538,7 +498,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(48),
   },
 
-  // --- Frontend Development ---
   {
     id: "11111111-1111-4111-8111-111111111125",
     company_name: "Aurora UI Systems",
@@ -564,7 +523,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(34),
   },
 
-  // --- Machine Learning ---
   {
     id: "11111111-1111-4111-8111-111111111127",
     company_name: "NeuroCore AI",
@@ -590,7 +548,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(51),
   },
 
-  // --- Data & Analytics ---
   {
     id: "11111111-1111-4111-8111-111111111105",
     company_name: "InsightGrid Analytics",
@@ -640,7 +597,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(28),
   },
 
-  // --- DevOps & Cloud ---
   {
     id: "11111111-1111-4111-8111-111111111107",
     company_name: "SkyScale Infrastructure",
@@ -678,7 +634,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(37),
   },
 
-  // --- Product & Design ---
   {
     id: "11111111-1111-4111-8111-111111111108",
     company_name: "BrightWorks Studio",
@@ -716,7 +671,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(46),
   },
 
-  // --- Cybersecurity ---
   {
     id: "11111111-1111-4111-8111-111111111109",
     company_name: "ShieldNet Cyber",
@@ -742,7 +696,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(49),
   },
 
-  // --- Finance ---
   {
     id: "11111111-1111-4111-8111-111111111110",
     company_name: "Apex Capital Partners",
@@ -768,7 +721,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(39),
   },
 
-  // --- Marketing ---
   {
     id: "11111111-1111-4111-8111-111111111123",
     company_name: "GrowthPulse Media",
@@ -794,7 +746,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(41),
   },
 
-  // --- 10. Data Engineering & Big Data ---
   {
     id: "11111111-1111-4111-8111-111111111129",
     company_name: "StreamScale Data",
@@ -808,7 +759,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(44),
   },
 
-  // --- 11. Mobile App Development ---
   {
     id: "11111111-1111-4111-8111-111111111130",
     company_name: "PocketPulse Mobile",
@@ -822,7 +772,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(38),
   },
 
-  // --- 12. QA & Software Testing ---
   {
     id: "11111111-1111-4111-8111-111111111131",
     company_name: "QualityGate Labs",
@@ -836,7 +785,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(42),
   },
 
-  // --- 13. Game Development ---
   {
     id: "11111111-1111-4111-8111-111111111132",
     company_name: "Nebula Forge Studios",
@@ -850,7 +798,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(46),
   },
 
-  // --- 14. Blockchain & Web3 ---
   {
     id: "11111111-1111-4111-8111-111111111133",
     company_name: "ChainVault Labs",
@@ -864,7 +811,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(50),
   },
 
-  // --- 15. Embedded Systems & IoT ---
   {
     id: "11111111-1111-4111-8111-111111111134",
     company_name: "EdgeSense Robotics",
@@ -878,7 +824,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(37),
   },
 
-  // --- 16. Database Administration ---
   {
     id: "11111111-1111-4111-8111-111111111135",
     company_name: "CoreData Enterprise",
@@ -892,7 +837,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(43),
   },
 
-  // --- 17. Network Engineering ---
   {
     id: "11111111-1111-4111-8111-111111111136",
     company_name: "MetroLink Telecom",
@@ -906,7 +850,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(39),
   },
 
-  // --- 18. IT Support & System Administration ---
   {
     id: "11111111-1111-4111-8111-111111111137",
     company_name: "GlobalDesk IT Services",
@@ -920,7 +863,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(34),
   },
 
-  // --- 19. Human Resources (HR) ---
   {
     id: "11111111-1111-4111-8111-111111111138",
     company_name: "PeopleFirst Advisory",
@@ -934,7 +876,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(36),
   },
 
-  // --- 20. Sales & Business Development ---
   {
     id: "11111111-1111-4111-8111-111111111139",
     company_name: "Velocity Enterprise Sales",
@@ -948,7 +889,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(40),
   },
 
-  // --- 21. Project Management ---
   {
     id: "11111111-1111-4111-8111-111111111140",
     company_name: "PrimeDelivery Consulting",
@@ -962,7 +902,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(45),
   },
 
-  // --- 22. Supply Chain & Logistics ---
   {
     id: "11111111-1111-4111-8111-111111111141",
     company_name: "TransGlobal Logistics",
@@ -976,7 +915,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(41),
   },
 
-  // --- 23. Operations Management ---
   {
     id: "11111111-1111-4111-8111-111111111142",
     company_name: "Optima Operations Group",
@@ -990,7 +928,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(38),
   },
 
-  // --- 24. Customer Success & Support ---
   {
     id: "11111111-1111-4111-8111-111111111143",
     company_name: "ClientJoy SaaS",
@@ -1004,7 +941,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(33),
   },
 
-  // --- 25. Technical Writing ---
   {
     id: "11111111-1111-4111-8111-111111111144",
     company_name: "DocuCraft Developer Platforms",
@@ -1018,7 +954,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(47),
   },
 
-  // --- 26. Graphic Design & Multimedia ---
   {
     id: "11111111-1111-4111-8111-111111111145",
     company_name: "VividCanvas Creative",
@@ -1032,7 +967,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(35),
   },
 
-  // --- 27. E-Commerce Management ---
   {
     id: "11111111-1111-4111-8111-111111111146",
     company_name: "CartScale Commerce",
@@ -1046,7 +980,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(42),
   },
 
-  // --- 28. Healthcare & Medical Informatics ---
   {
     id: "11111111-1111-4111-8111-111111111147",
     company_name: "MedBridge Health Systems",
@@ -1060,7 +993,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(48),
   },
 
-  // --- 29. Bioinformatics & Computational Biology ---
   {
     id: "11111111-1111-4111-8111-111111111148",
     company_name: "GeneVantage Labs",
@@ -1074,7 +1006,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(52),
   },
 
-  // --- 30. Civil & Structural Engineering ---
   {
     id: "11111111-1111-4111-8111-111111111149",
     company_name: "StructuraBuild Engineering",
@@ -1088,7 +1019,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(44),
   },
 
-  // --- 31. Mechanical Engineering ---
   {
     id: "11111111-1111-4111-8111-111111111150",
     company_name: "AeroMech Industrial",
@@ -1102,7 +1032,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(40),
   },
 
-  // --- 32. Electrical & Electronics Engineering ---
   {
     id: "11111111-1111-4111-8111-111111111151",
     company_name: "VoltGrid Automation",
@@ -1116,7 +1045,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(45),
   },
 
-  // --- 33. Legal & Corporate Compliance ---
   {
     id: "11111111-1111-4111-8111-111111111152",
     company_name: "LexShield Corporate Counsel",
@@ -1130,7 +1058,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(39),
   },
 
-  // --- 34. Education & Instructional Design ---
   {
     id: "11111111-1111-4111-8111-111111111153",
     company_name: "EduSpark Learning",
@@ -1144,7 +1071,6 @@ export const defaultJobCirculars = [
     application_deadline: daysFromNow(36),
   },
 
-  // --- 35. Content Creation & Video Production ---
   {
     id: "11111111-1111-4111-8111-111111111154",
     company_name: "FramePulse Studios",
@@ -1189,14 +1115,14 @@ export const careerSkillGaps = [
     proficiency_level: "High",
     priority: "High",
     progress: 20,
-    reason: "High proficiency required in Software Engineering (domain_skill).",
+    reason: "High priority skill for Software Engineering.",
   },
   {
     skill: "TypeScript",
     proficiency_level: "High",
     priority: "High",
     progress: 20,
-    reason: "High proficiency required in Frontend Development (domain_skill).",
+    reason: "High priority skill for Frontend Development.",
   },
   {
     skill: "Docker",

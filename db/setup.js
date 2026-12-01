@@ -3,20 +3,6 @@ import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";
 import { config } from "../config/env.js";
 
-/**
- * One-time privileged setup: creates the database and the application user.
- *
- *   npm run db:setup
- *
- * This exists as a Node script rather than a `mysql < bootstrap.sql` command
- * because the CLI client is often not on PATH on Windows, and PowerShell does
- * not support the `<` redirection operator at all. Going through mysql2 — which
- * the project already depends on — removes both failure modes.
- *
- * The root password is prompted for and never written to disk or .env; only the
- * scoped application account is persisted.
- */
-
 const ROOT_USER = process.env.MYSQL_ROOT_USER || "root";
 
 const statements = (dbName, appUser, appPassword) => [
@@ -33,15 +19,11 @@ const statements = (dbName, appUser, appPassword) => [
           `user "${appUser}" ready`,
           [appUser, appPassword],
         ],
-        // Re-applied on every run so changing DB_PASSWORD in .env and re-running is
-        // enough to resynchronise the account.
         [
           `ALTER USER ?@'localhost' IDENTIFIED BY ?`,
           "password synchronised",
           [appUser, appPassword],
         ],
-        // Deliberately not GRANT ALL: the application never needs DROP or the
-        // server-wide privileges root carries.
         [
           `GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, INDEX, ALTER, REFERENCES
              ON \`${dbName}\`.* TO ?@'localhost'`,
@@ -69,8 +51,6 @@ const main = async () => {
       port,
       user: ROOT_USER,
       password: rootPassword,
-      // No `database` here: it may not exist yet, and naming it would make the
-      // connection itself fail with ER_BAD_DB_ERROR.
     });
   } catch (error) {
     if (error.code === "ER_ACCESS_DENIED_ERROR") {

@@ -7,13 +7,6 @@ import {
   stopExpiredJobCleanupScheduler,
 } from "./modules/career/career.scheduler.js";
 
-/**
- * Process entry point: connect, migrate, then listen.
- *
- * The database must be reachable *before* the server accepts traffic.
- * Listening first leaves a window where routes run against a dead pool and
- * every request answers 500 (e.g. "Failed to fetch templates").
- */
 const startServer = async () => {
   try {
     await assertConnection();
@@ -22,8 +15,6 @@ const startServer = async () => {
     const applied = await runMigrations();
     console.log(`Schema verified (${applied} statements)`);
   } catch (error) {
-    // A misconfigured database is not something the app can recover from, and
-    // a half-running server would only produce confusing 500s. Fail loudly.
     console.error("Failed to initialise the database:", error.message);
     if (error.code === "ER_ACCESS_DENIED_ERROR") {
       console.error("Check DB_USER / DB_PASSWORD in backend/.env");
@@ -46,8 +37,6 @@ const startServer = async () => {
     console.log(`Server is running on http://localhost:${config.port}`);
   });
 
-  // Without this the pool keeps its sockets open and the process ignores
-  // Ctrl-C / container stop signals until it is force-killed.
   const shutdown = async (signal) => {
     console.log(`\n${signal} received, shutting down...`);
     stopExpiredJobCleanupScheduler();

@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { PDFParse } from "pdf-parse";
 import mammoth from "mammoth";
 import { assertDocxSignature, assertPdfSignature } from "./career.upload.js";
@@ -7,9 +8,11 @@ import {
   loadDomains,
   loadDomainSkills,
   loadJobs,
+  loadLocations,
 } from "./career.provider.js";
 import { careerJobs } from "./career.data.js";
 import * as careerRepository from "./career.repository.js";
+import * as resumeRepository from "../resume/resume.repository.js";
 import {
   analyzeDomainSkillGaps,
   buildDomainSkillGaps,
@@ -34,8 +37,6 @@ const parseCandidateSkillsParam = (skillsParam) => {
 
 export const resumeText = (resume = {}) => {
   if (typeof resume === "string") return resume;
-  // Headline first (role/title), so domain detection can weight it highest.
-  // Each part goes on its own line to preserve the CV's structure.
   return [
     resume.personalInfo?.role,
     resume.title,
@@ -94,9 +95,10 @@ export const getJobs = async (filters = {}) => {
   } = filters;
 
   const candidateSkills = parseCandidateSkillsParam(skills);
-  const [jobs, domains] = await Promise.all([
+  const [jobs, domains, locations] = await Promise.all([
     loadJobs({ domain }),
     loadDomains(),
+    loadLocations(),
   ]);
   const source = getJobSource();
   const results = rankJobsAndFindSkillGaps({
@@ -112,12 +114,19 @@ export const getJobs = async (filters = {}) => {
   return {
     jobs: results,
     domains,
+    locations,
     source,
   };
 };
 
 export const createJobCircular = async (payload) => {
-  return careerRepository.create(payload);
+  const storedDomain = await careerRepository.findDomainName(payload.domain);
+  if (!storedDomain) {
+    throw AppError.badRequest(
+      `Unknown domain "${payload.domain}". Create it first in Admin Domains.`,
+    );
+  }
+  return careerRepository.create({ ...payload, domain: storedDomain });
 };
 
 export const removeJobCircular = async (id) => {
@@ -160,11 +169,9 @@ export const analyseResume = async (resume = {}, options = {}) => {
     ...allDomainSkills.map((row) => row.skill_name || row.skill),
   ];
 
-  // Step 1: Extract candidate skills from CV text (Non-AI regex dictionary + domain_skill rows)
   const extractedSkills = extractSkillsFromText(rawText, extraDbSkills);
   const { inferred: inferredSkills } = expandSkillsWithImplications(extractedSkills);
 
-  // Step 2 (Workflow 1): Detect candidate's primary domain against `domain_skill`
   const domainRanking = rankDomainsBySkillMatch(
     extractedSkills,
     allActiveJobs,
@@ -176,12 +183,8 @@ export const analyseResume = async (resume = {}, options = {}) => {
     domainRanking.length > 0 && domainRanking[0].score >= MIN_DOMAIN_SCORE
       ? domainRanking[0].domain_name
       : null;
-  // No silent default: if nothing is detected and the user did not pick a
-  // domain, the analysis stays domain-less instead of pretending to be
-  // "Software Engineering".
   const effectiveDomain = requestedDomain || detectedDomain || null;
 
-  // Step 3: Filter & rank `job_circular` postings for the target domain
   const domainScopedJobs = effectiveDomain
     ? rankJobsAndFindSkillGaps({
         jobs: allActiveJobs,
@@ -199,7 +202,6 @@ export const analyseResume = async (resume = {}, options = {}) => {
           domain: "All",
         }).filter((job) => job.matching_skills.length > 0);
 
-  // Step 4 (Workflow 2): Skill Gap Analysis against `domain_skill` proficiency levels (High/Medium/Low)
   const domainSkillAnalysis = analyzeDomainSkillGaps(
     extractedSkills,
     effectiveDomain,
@@ -224,7 +226,7 @@ export const analyseResume = async (resume = {}, options = {}) => {
         ? `Extracted ${extractedSkills.length} skill${extractedSkills.length === 1 ? "" : "s"} (${extractedSkills.join(", ")}), but they are not specific enough to identify a career domain. Select a target domain to see your skill gaps.`
         : "Could not identify a career domain or any known skills in this CV. Make sure the file contains selectable text (not a scanned image), or select a target domain manually.";
   } else if (extractedSkills.length > 0) {
-    summary = `Extracted ${extractedSkills.length} skill${extractedSkills.length === 1 ? "" : "s"} (${extractedSkills.join(", ")}) for ${effectiveDomain} (${domainSkillAnalysis.matched_count}/${domainSkillAnalysis.total_required_skills} domain_skill benchmarks matched, ${domainSkillAnalysis.domain_readiness_score}% domain readiness). Top circular match: ${topJob ? `${topJob.job_title} at ${topJob.company_name} (${topJob.match_score}% match)` : "No active circulars in this domain"}.`;
+    summary = `Extracted ${extractedSkills.length} skill${extractedSkills.length === 1 ? "" : "s"} (${extractedSkills.join(", ")}) for ${effectiveDomain} (${domainSkillAnalysis.matched_count}/${domainSkillAnalysis.total_required_skills} core benchmarks matched, ${domainSkillAnalysis.domain_readiness_score}% domain readiness). Top circular match: ${topJob ? `${topJob.job_title} at ${topJob.company_name} (${topJob.match_score}% match)` : "No active circulars in this domain"}.`;
   } else {
     summary = `Your CV reads as ${effectiveDomain}, but no specific ${effectiveDomain} skills were found. Add a clear skills section to improve job matching.`;
   }
@@ -238,7 +240,7 @@ export const analyseResume = async (resume = {}, options = {}) => {
     : skillGaps.length > 0
       ? skillGaps.slice(0, 3).map(
           (gap) =>
-            `Learn ${gap.skill} (${gap.proficiency_level || gap.priority} proficiency required — ${gap.reason})`,
+            `Build ${gap.skill} (${gap.proficiency_level || gap.priority} priority — ${gap.reason})`,
         )
       : [
           `Apply directly to top-matching ${effectiveDomain} circulars`,
@@ -246,7 +248,42 @@ export const analyseResume = async (resume = {}, options = {}) => {
           "Keep your skill keywords aligned with target job circulars",
         ];
 
+  let savedAnalysisId = null;
+  if (options.userId) {
+    try {
+      let validResumeId = null;
+      const candidateResumeId = options.resumeId || resume?._id || null;
+      if (typeof candidateResumeId === "string" && candidateResumeId.length <= 36) {
+        const owned = await resumeRepository.findByIdForUser(candidateResumeId, options.userId);
+        if (owned) validResumeId = owned._id;
+      }
+      const saved = await careerRepository.saveCvAnalysis({
+        id: crypto.randomUUID(),
+        userId: options.userId,
+        resumeId: validResumeId,
+        source: options.source || "resume",
+        fileName: options.fileName || resume?.title || null,
+        detectedDomain,
+        selectedDomain: effectiveDomain,
+        domainConfidence: confidence?.level || null,
+        readinessScore: domainSkillAnalysis.domain_readiness_score,
+        topMatchScore: exactScore,
+        extractedSkills,
+        inferredSkills,
+        skillGaps,
+        summary,
+        topJobTitle: topJob?.job_title || topJob?.title || null,
+        topJobCompany: topJob?.company_name || topJob?.company || null,
+      });
+      savedAnalysisId = saved?.id ?? null;
+    } catch (error) {
+      console.error("Failed to save CV analysis snapshot:", error.message);
+    }
+  }
+
   return {
+    saved_analysis_id: savedAnalysisId,
+    savedAnalysisId,
     score: topScore,
     match_score: exactScore,
     domain_readiness_score: domainSkillAnalysis.domain_readiness_score,
@@ -277,6 +314,21 @@ export const analyseResume = async (resume = {}, options = {}) => {
   };
 };
 
+export const getAnalysisHistory = async (userId, { limit = 10 } = {}) => {
+  const history = await careerRepository.findCvAnalysesByUser(userId, { limit });
+  return {
+    latest: history[0] ?? null,
+    history,
+  };
+};
+
+export const deleteAnalysisHistory = async (id, userId) => {
+  const removed = await careerRepository.deleteCvAnalysisForUser(id, userId);
+  if (!removed) {
+    throw AppError.notFound("Analysis record not found");
+  }
+};
+
 export const analysePdf = async (file, options = {}) => {
   assertPdfSignature(file);
   const parser = new PDFParse({ data: file.buffer });
@@ -284,10 +336,15 @@ export const analysePdf = async (file, options = {}) => {
     const parsed = await parser.getText();
     const text = parsed.text.trim();
     if (!text) {
-      throw AppError.badRequest("The PDF does not contain readable text");
+      throw AppError.badRequest(
+        "This PDF contains no selectable text (it may be a scanned image or flattened design). Export a text-selectable PDF/DOCX, or use the Paste Text tab.",
+      );
     }
 
-    const result = await analyseResume({ summary: text }, options);
+    const result = await analyseResume(
+      { summary: text },
+      { ...options, source: "pdf", fileName: file.originalname || null },
+    );
     return {
       ...result,
       source: "pdf",
@@ -309,10 +366,15 @@ export const analyseDocx = async (file, options = {}) => {
     const parsed = await mammoth.extractRawText({ buffer: file.buffer });
     const text = parsed.value.trim();
     if (!text) {
-      throw AppError.badRequest("The DOCX does not contain readable text");
+      throw AppError.badRequest(
+        "This DOCX contains no readable text. Make sure your resume content is not stored only as images, or use the Paste Text tab.",
+      );
     }
 
-    const result = await analyseResume({ summary: text }, options);
+    const result = await analyseResume(
+      { summary: text },
+      { ...options, source: "docx", fileName: file.originalname || null },
+    );
     return {
       ...result,
       source: "docx",

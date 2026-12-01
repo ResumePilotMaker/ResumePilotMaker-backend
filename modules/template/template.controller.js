@@ -1,12 +1,6 @@
 import { asyncHandler } from "../../shared/asyncHandler.js";
 import * as templateService from "./template.service.js";
 
-/**
- * HTTP adapter for templates. Response shapes match the previous
- * implementation, which the Templates page and the editor's design picker
- * both read directly.
- */
-
 export const list = asyncHandler(async (req, res) => {
   const templates = await templateService.listActive();
   res.json({

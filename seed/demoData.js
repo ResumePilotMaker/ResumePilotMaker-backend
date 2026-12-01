@@ -1,40 +1,21 @@
-/**
- * Single source of truth for API demo data.
- *
- * Both consumers read from here, so they can never drift apart:
- *   - seed/seedDemo.js                  writes this data into MySQL
- *   - scripts/generateBrunoCollection.js bakes it into the Bruno collection
- *                                        (environment variables + request bodies)
- *
- * Change a value here, then run:
- *   npm run seed:demo && npm run bruno:generate
- */
-
 export const DEMO_USER = Object.freeze({
   name: "Demo User",
   email: "demo@resumepilot.dev",
   password: "Demo@12345",
 });
 
-/**
- * Demo ADMIN account (role = admin) for the Bruno "06 Admin" folder.
- * The SUPER admin is never seeded: it comes from SUPER_ADMIN_EMAIL via
- * `npm run create:super-admin`.
- */
 export const DEMO_ADMIN = Object.freeze({
   name: "Demo Admin",
   email: "demo-admin@resumepilot.dev",
   password: "Admin@12345",
 });
 
-/** Fixed id so the Bruno environment can address the seeded resume directly. */
 export const DEMO_RESUME_ID = "de300000-0000-4000-8000-000000000001";
 
 export const DEMO_TEMPLATE_ID = "china-tech-002";
 
 export const DEMO_DOMAIN = "Software Engineering";
 
-/** Domain-skill row used by the upsert request (exists in career.data.js). */
 export const DEMO_DOMAIN_SKILL = Object.freeze({
   domain_name: "Software Engineering",
   skill_name: "Node.js",
@@ -42,7 +23,6 @@ export const DEMO_DOMAIN_SKILL = Object.freeze({
   is_core: true,
 });
 
-/** Body for POST /api/career/jobs. The deadline is filled in at request time. */
 export const DEMO_JOB = Object.freeze({
   company_name: "ResumePilot Demo Corp",
   domain: "Software Engineering",
@@ -111,7 +91,6 @@ export const DEMO_RESUME = Object.freeze({
   ],
 });
 
-/** Plain-text resume used to generate the demo PDF/DOCX upload files. */
 export const demoResumeText = () => {
   const r = DEMO_RESUME;
   return [

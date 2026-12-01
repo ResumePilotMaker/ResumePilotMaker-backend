@@ -2,10 +2,6 @@ import { AppError } from "../../shared/AppError.js";
 import * as templateRepository from "./template.repository.js";
 import { TEMPLATE_CATEGORIES } from "./template.model.js";
 
-/**
- * Business rules for the template catalogue.
- */
-
 export const listActive = () => templateRepository.findAllActive();
 
 export const getActive = async (identifier) => {
@@ -16,14 +12,6 @@ export const getActive = async (identifier) => {
   return template;
 };
 
-/**
- * Validates then replaces the catalogue.
- *
- * The checks run over the whole batch *before* any write, so an invalid entry
- * halfway down the list cannot leave the catalogue partially replaced. The
- * category check is done here as well as by the column ENUM so the caller gets
- * a precise 400 naming the offending template, rather than a driver error.
- */
 export const seed = async (templates) => {
   if (!Array.isArray(templates) || templates.length === 0) {
     throw AppError.badRequest("Templates array is required");
@@ -43,8 +31,6 @@ export const seed = async (templates) => {
         `Template "${slug}" has an invalid category: ${template?.category}`,
       );
     }
-    // The UNIQUE index would reject this too, but only after the DELETE has
-    // already run inside the transaction.
     if (seenSlugs.has(slug)) {
       throw AppError.badRequest(`Duplicate template id: ${slug}`);
     }

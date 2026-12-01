@@ -1,13 +1,5 @@
 import "dotenv/config";
 
-/**
- * Central, validated configuration.
- *
- * Reading `process.env` directly at each call site means a missing variable
- * surfaces as a confusing runtime failure deep inside a request (an undefined
- * JWT secret, for example, makes every token verification throw). Resolving it
- * once here fails fast at boot with a message that names the variable.
- */
 const required = (key) => {
   const value = process.env[key];
   if (!value) {
@@ -20,12 +12,27 @@ const required = (key) => {
 
 const optional = (key, fallback) => process.env[key] ?? fallback;
 
+const positiveInt = (key, fallback) => {
+  const raw = process.env[key];
+  if (raw === undefined || raw === "") return fallback;
+  const parsed = Number.parseInt(raw, 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+};
+
 export const config = {
   env: optional("NODE_ENV", "development"),
-  port: Number(optional("PORT", 3000)),
+  port: positiveInt("PORT", 3000),
+  http: {
+    jsonLimit: optional("HTTP_JSON_LIMIT", "2mb"),
+    rateLimit: {
+      windowMs: positiveInt("RATE_LIMIT_WINDOW_MS", 15 * 60_000),
+      authMax: positiveInt("RATE_LIMIT_AUTH_MAX", 40),
+      passwordMax: positiveInt("RATE_LIMIT_PASSWORD_MAX", 20),
+      analyseMax: positiveInt("RATE_LIMIT_ANALYSE_MAX", 30),
+    },
+  },
   jwt: {
     secret: required("JWT_SECRET"),
-    // Kept at the previous value so existing sessions behave identically.
     expiresIn: optional("JWT_EXPIRES_IN", "1h"),
     cookieMaxAge: Number(optional("JWT_COOKIE_MAX_AGE", 3600000)),
   },
@@ -37,18 +44,12 @@ export const config = {
     database: optional("DB_NAME", "resume_builder"),
     connectionLimit: Number(optional("DB_POOL_SIZE", 10)),
   },
-  // Comma-separated list of allowed browser origins, e.g.
-  // "http://localhost:5173,https://app.example.com".
   corsOrigins: optional("CORS_ORIGIN", "http://localhost:5173")
     .split(",")
     .map((origin) => origin.trim().replace(/\/+$/, ""))
     .filter(Boolean),
-  // Used to build links in password-reset / email-change mails.
   appUrl: optional("APP_URL", "http://localhost:5173"),
   mail: {
-    // When SMTP_HOST is empty, mails are logged to the console instead of
-    // sent, and (outside production) the token is echoed in the API response
-    // so the flows can be tested without a mail server.
     host: optional("SMTP_HOST", ""),
     port: Number(optional("SMTP_PORT", 587)),
     secure: optional("SMTP_SECURE", "false") === "true",

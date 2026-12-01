@@ -13,18 +13,17 @@ const JOB_CIRCULAR_COLUMNS = `id, company_name, domain, job_title, description,
 const DOMAIN_SKILL_COLUMNS = `id, domain_name, skill_name, proficiency_level,
   weight, is_core, created_at, updated_at`;
 
-/**
- * Deletes expired job postings from the database.
- *
- * Matches the blueprint SQL:
- *   DELETE FROM job_circular WHERE application_deadline < CURRENT_DATE;
- */
 export const purgeExpiredJobs = async () => {
   const result = await query(
     `DELETE FROM job_circular WHERE application_deadline < CURRENT_DATE`,
     [],
   );
   return Number(result?.affectedRows ?? 0);
+};
+
+export const countAllJobs = async () => {
+  const rows = await query(`SELECT COUNT(*) AS total FROM job_circular`, []);
+  return Number(rows[0]?.total ?? 0);
 };
 
 export const countActiveJobs = async () => {
@@ -37,8 +36,15 @@ export const countActiveJobs = async () => {
   return Number(rows[0]?.total ?? 0);
 };
 
-export const seedDefaultJobsIfEmpty = async (jobs = defaultJobCirculars) => {
+export const seedDefaultJobsIfEmpty = async (
+  jobs = defaultJobCirculars,
+  { onlyIfEmpty = true } = {},
+) => {
   await purgeExpiredJobs();
+
+  if (onlyIfEmpty && (await countAllJobs()) > 0) {
+    return 0;
+  }
 
   const rows = jobs.map(toJobCircularRow);
   let inserted = 0;
@@ -69,8 +75,6 @@ export const seedDefaultJobsIfEmpty = async (jobs = defaultJobCirculars) => {
 };
 
 export const findActiveJobs = async ({ domain = "" } = {}) => {
-  await purgeExpiredJobs();
-
   const normalizedDomain = String(domain || "").trim();
   const filterByDomain =
     normalizedDomain && normalizedDomain.toLowerCase() !== "all";
@@ -89,6 +93,26 @@ export const findActiveJobs = async ({ domain = "" } = {}) => {
   const params = filterByDomain ? [normalizedDomain] : [];
   const rows = await query(sql, params);
   return rows.map(toJobCircularDocument);
+};
+
+export const findDistinctLocations = async () => {
+  const rows = await query(
+    `SELECT DISTINCT TRIM(location) AS city, work_mode
+       FROM job_circular
+      WHERE application_deadline >= CURRENT_DATE`,
+    [],
+  );
+  const cities = new Set();
+  let hasRemote = false;
+  for (const row of rows) {
+    if (row.city) cities.add(row.city);
+    if (row.work_mode === "Remote") hasRemote = true;
+  }
+  const sorted = [...cities].sort((a, b) => a.localeCompare(b));
+  if (hasRemote && !sorted.some((c) => c.toLowerCase() === "remote")) {
+    sorted.push("Remote");
+  }
+  return sorted;
 };
 
 export const findDistinctDomains = async () => {
@@ -143,21 +167,11 @@ export const removeById = async (id) => {
   return Number(result?.affectedRows ?? 0) > 0;
 };
 
-/* ==========================================================================
-   domain_skill Repository Methods & Relational Workflows
-   ========================================================================== */
-
 export const countDomainSkills = async () => {
   const rows = await query(`SELECT COUNT(*) AS total FROM domain_skill`, []);
   return Number(rows[0]?.total ?? 0);
 };
 
-/**
- * Inserts default domain_skill rows that are MISSING. Existing rows are never
- * overwritten, so admin edits (proficiency, weight, is_core) survive restarts.
- * With `onlyIfEmpty`, nothing is inserted unless the table is empty — used at
- * boot so a renamed/removed default domain is not resurrected.
- */
 export const seedDefaultDomainSkills = async (
   items = defaultDomainSkills,
   { onlyIfEmpty = false } = {},
@@ -187,7 +201,6 @@ export const seedDefaultDomainSkills = async (
   });
   return missing.length;
 };
-
 
 export const findDomainSkills = async ({ domain = "" } = {}) => {
   const normalizedDomain = String(domain || "").trim();
@@ -254,16 +267,6 @@ export const upsertDomainSkill = async (payload) => {
   return toDomainSkillDocument(rows[0]);
 };
 
-/**
- * WORKFLOW 1 (SQL): Domain Detection via `domain_skill`
- *
- * Matches extracted candidate skills against `domain_skill` and computes:
- * - matched_skill_count: number of matched skills in each domain
- * - weighted_proficiency_score: SUM(weight) where High=3, Medium=2, Low=1
- * - high_proficiency_matches: count of High-proficiency core skills matched
- * - specificity_adjusted_score: weights skills inverse to how many domains share them
- * - domain_coverage_pct: percentage of the domain's total proficiency weight covered
- */
 export const detectDomainViaSql = async (candidateSkills = []) => {
   const cleanSkills = candidateSkills
     .map((s) => String(s || "").trim().toLowerCase())
@@ -324,12 +327,6 @@ export const detectDomainViaSql = async (candidateSkills = []) => {
   }));
 };
 
-/**
- * WORKFLOW 2 (SQL): Skill Gap Analysis against `domain_skill`
- *
- * Compares the candidate's extracted CV skills against all required skills
- * and their `proficiency_level` (High, Medium, Low) for the target domain.
- */
 export const analyzeDomainSkillGapViaSql = async (
   domainName,
   candidateSkills = [],
@@ -386,11 +383,6 @@ export const analyzeDomainSkillGapViaSql = async (
   return query(sql, [...cleanSkills, cleanDomain]);
 };
 
-/* ==========================================================================
-   Admin: job circular + domain skill management
-   ========================================================================== */
-
-/** Every circular, including expired ones (admin view). */
 export const findAllJobsForAdmin = async ({ domain = "", includeExpired = true } = {}) => {
   const where = [];
   const params = [];
@@ -423,7 +415,6 @@ const JOB_UPDATABLE = {
   application_deadline: (v) => new Date(v),
 };
 
-/** Partial update; returns the updated circular or null when not found. */
 export const updateJob = async (id, changes = {}) => {
   const sets = [];
   const params = [];
@@ -442,7 +433,6 @@ export const updateJob = async (id, changes = {}) => {
   return findById(id);
 };
 
-/** Distinct domains with their skill counts. */
 export const listDomainSummaries = async () => {
   const rows = await query(
     `SELECT domain_name,
@@ -464,7 +454,6 @@ export const listDomainSummaries = async () => {
   }));
 };
 
-/** Canonical stored spelling of a domain (case-insensitive), or null. */
 export const findDomainName = async (domainName) => {
   const rows = await query(
     `SELECT domain_name FROM domain_skill WHERE LOWER(domain_name) = LOWER(?) LIMIT 1`,
@@ -473,7 +462,6 @@ export const findDomainName = async (domainName) => {
   return rows[0]?.domain_name ?? null;
 };
 
-/** Existing skill names (lower-cased) for a domain. */
 export const findSkillNamesForDomain = async (domainName) => {
   const rows = await query(
     `SELECT skill_name FROM domain_skill WHERE LOWER(domain_name) = LOWER(?)`,
@@ -482,7 +470,6 @@ export const findSkillNamesForDomain = async (domainName) => {
   return new Set(rows.map((row) => row.skill_name.toLowerCase()));
 };
 
-/** Inserts many domain_skill rows atomically. */
 export const insertDomainSkills = async (items = []) => {
   const rows = items.map(toDomainSkillRow);
   await withTransaction(async (connection) => {
@@ -498,7 +485,6 @@ export const insertDomainSkills = async (items = []) => {
   return findDomainSkills({ domain: rows[0]?.domain_name ?? "" });
 };
 
-/** Partial update of one domain_skill row; null when not found. */
 export const updateDomainSkillById = async (id, changes = {}) => {
   const sets = [];
   const params = [];
@@ -526,7 +512,6 @@ export const updateDomainSkillById = async (id, changes = {}) => {
   return findDomainSkillById(id);
 };
 
-/** Renames a domain across domain_skill and job_circular in one transaction. */
 export const renameDomain = async (from, to) => {
   let updated = 0;
   await withTransaction(async (connection) => {
@@ -541,4 +526,133 @@ export const renameDomain = async (from, to) => {
     updated = Number(skills?.affectedRows ?? 0);
   });
   return updated;
+};
+
+export const countDomainSkillsForDomain = async (domainName) => {
+  const rows = await query(
+    `SELECT COUNT(*) AS total FROM domain_skill WHERE LOWER(domain_name) = LOWER(?)`,
+    [domainName],
+  );
+  return Number(rows[0]?.total ?? 0);
+};
+
+export const countJobsForDomain = async (domainName) => {
+  const rows = await query(
+    `SELECT COUNT(*) AS total FROM job_circular WHERE LOWER(domain) = LOWER(?)`,
+    [domainName],
+  );
+  return Number(rows[0]?.total ?? 0);
+};
+
+export const deleteDomainSkillById = async (id) => {
+  const result = await query(`DELETE FROM domain_skill WHERE id = ?`, [id]);
+  return Number(result?.affectedRows ?? 0) > 0;
+};
+
+const parseJsonSafe = (value, fallback) => {
+  if (value === null || value === undefined) return fallback;
+  if (typeof value === "object") return value;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return fallback;
+  }
+};
+
+const toCvAnalysisDocument = (row) => {
+  if (!row) return null;
+  return {
+    id: row.id,
+    userId: row.user_id,
+    resumeId: row.resume_id ?? null,
+    source: row.source,
+    fileName: row.file_name ?? null,
+    detectedDomain: row.detected_domain ?? null,
+    detected_domain: row.detected_domain ?? null,
+    selectedDomain: row.selected_domain ?? null,
+    selected_domain: row.selected_domain ?? null,
+    domainConfidence: row.domain_confidence ?? null,
+    readinessScore: Number(row.readiness_score ?? 0),
+    domain_readiness_score: Number(row.readiness_score ?? 0),
+    topMatchScore: Number(row.top_match_score ?? 0),
+    score: Math.round(Number(row.top_match_score ?? 0)),
+    extractedSkills: parseJsonSafe(row.extracted_skills, []),
+    extracted_skills: parseJsonSafe(row.extracted_skills, []),
+    inferredSkills: parseJsonSafe(row.inferred_skills, []),
+    inferred_skills: parseJsonSafe(row.inferred_skills, []),
+    skillGaps: parseJsonSafe(row.skill_gaps, []),
+    skill_gaps: parseJsonSafe(row.skill_gaps, []),
+    summary: row.summary ?? "",
+    topJobTitle: row.top_job_title ?? null,
+    topJobCompany: row.top_job_company ?? null,
+    createdAt: row.created_at,
+  };
+};
+
+export const saveCvAnalysis = async ({
+  id,
+  userId,
+  resumeId = null,
+  source = "resume",
+  fileName = null,
+  detectedDomain = null,
+  selectedDomain = null,
+  domainConfidence = null,
+  readinessScore = 0,
+  topMatchScore = 0,
+  extractedSkills = [],
+  inferredSkills = [],
+  skillGaps = [],
+  summary = "",
+  topJobTitle = null,
+  topJobCompany = null,
+}) => {
+  await query(
+    `INSERT INTO cv_analyses
+       (id, user_id, resume_id, source, file_name, detected_domain, selected_domain,
+        domain_confidence, readiness_score, top_match_score, extracted_skills,
+        inferred_skills, skill_gaps, summary, top_job_title, top_job_company)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      id,
+      userId,
+      resumeId || null,
+      String(source || "resume").slice(0, 32),
+      fileName ? String(fileName).slice(0, 255) : null,
+      detectedDomain ? String(detectedDomain).slice(0, 191) : null,
+      selectedDomain ? String(selectedDomain).slice(0, 191) : null,
+      domainConfidence ? String(domainConfidence).slice(0, 32) : null,
+      Number(readinessScore) || 0,
+      Number(topMatchScore) || 0,
+      JSON.stringify(Array.isArray(extractedSkills) ? extractedSkills : []),
+      JSON.stringify(Array.isArray(inferredSkills) ? inferredSkills : []),
+      JSON.stringify(Array.isArray(skillGaps) ? skillGaps.slice(0, 10) : []),
+      String(summary || ""),
+      topJobTitle ? String(topJobTitle).slice(0, 255) : null,
+      topJobCompany ? String(topJobCompany).slice(0, 255) : null,
+    ],
+  );
+  const rows = await query(`SELECT * FROM cv_analyses WHERE id = ? LIMIT 1`, [id]);
+  return toCvAnalysisDocument(rows[0]);
+};
+
+export const findCvAnalysesByUser = async (userId, { limit = 10 } = {}) => {
+  const safeLimit = Math.max(1, Math.min(50, Number.parseInt(limit, 10) || 10));
+  const rows = await query(
+    `SELECT *
+       FROM cv_analyses
+      WHERE user_id = ?
+      ORDER BY created_at DESC
+      LIMIT ${safeLimit}`,
+    [userId],
+  );
+  return rows.map(toCvAnalysisDocument);
+};
+
+export const deleteCvAnalysisForUser = async (id, userId) => {
+  const result = await query(
+    `DELETE FROM cv_analyses WHERE id = ? AND user_id = ?`,
+    [id, userId],
+  );
+  return Number(result?.affectedRows ?? 0) > 0;
 };

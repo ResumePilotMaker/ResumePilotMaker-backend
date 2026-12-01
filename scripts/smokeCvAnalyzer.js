@@ -11,23 +11,6 @@ import {
 import { defaultDomainSkills, defaultJobCirculars } from "../modules/career/career.data.js";
 import { toDomainSkillDocument, toDomainSkillRow } from "../modules/career/career.model.js";
 
-/**
- * Strict smoke test for the CV analyzer (domain detection, skill extraction,
- * skill gap analysis).
- *
- *   node scripts/smokeCvAnalyzer.js          # engine + DB-backed service + PDF/DOCX
- *   node scripts/smokeCvAnalyzer.js --no-db  # engine only (no MySQL needed)
- *
- * Every CV below is a realistic multi-line resume with the noise real CVs
- * have (contact lines, education, English words that collide with skill
- * names). For each one we assert:
- *   - the detected domain,
- *   - skills that MUST be extracted,
- *   - skills that must NOT be extracted (false positives),
- *   - skill-gap invariants (no gap the candidate already covers, no gap from
- *     another domain, consistent counts).
- */
-
 const require = createRequire(import.meta.url);
 const NO_DB = process.argv.includes("--no-db");
 
@@ -387,7 +370,6 @@ Video Editor, Ten Minute School (2020-2024)
   },
 ];
 
-// CVs with no real domain evidence must NOT be forced into a domain.
 const UNDETECTABLE = [
   {
     name: "Generic CV",
@@ -523,6 +505,66 @@ check("ambiguous words: Express/React/Excel/Swift/Unity only count in the right 
   for (const skill of ["Express", "React", "Swift", "Unity", "Flask", "Excel"]) {
     assert.ok(tech.includes(skill), `${skill} not extracted in technical context`);
   }
+});
+
+check("ALL-CAPS resume headings & skill blocks extract React/Express/Angular/Swift/Rust/iOS/Unity", () => {
+  const allCaps = `ARIF RAHMAN
+FULL STACK SOFTWARE ENGINEER
+SKILLS: REACT, EXPRESS, NODE.JS, TYPESCRIPT, ANGULAR, SWIFT, RUST, IOS, UNITY, EXCEL, PYTHON, DOCKER, GIT`;
+  const extracted = extractSkillsFromText(allCaps, []);
+  for (const skill of ["React", "Express", "Node.js", "TypeScript", "Angular", "Swift", "Rust", "iOS Development", "Unity", "Excel"]) {
+    assert.ok(extracted.includes(skill), `${skill} missed in ALL-CAPS resume (got: ${extracted.join(", ")})`);
+  }
+});
+
+check("short skills C/Go/R/JS/TS extract in tech lists and reject plain-English false positives", () => {
+  const noise =
+    "John R. Smith and Jane C. Doe work in R&D. Grade C on Cisco IOS. Go to market strategy for TS/SCI compliance.";
+  const falsePos = extractSkillsFromText(noise, []);
+  for (const skill of ["C", "Go", "R", "JavaScript", "TypeScript", "iOS Development"]) {
+    assert.ok(!falsePos.includes(skill), `${skill} wrongly extracted from noise: ${falsePos.join(", ")}`);
+  }
+
+  const dev = extractSkillsFromText(
+    "Backend & Systems Developer\nSKILLS: Go, C, C++, C#, ASP.NET, JS, TS, Docker, Kubernetes, PostgreSQL, Linux, Git",
+    [],
+  );
+  for (const skill of ["Go", "C", "C++", "C#", ".NET", "JavaScript", "TypeScript"]) {
+    assert.ok(dev.includes(skill), `${skill} missed on systems dev CV (got: ${dev.join(", ")})`);
+  }
+  assert.equal(detectCandidateDomain(dev, engineJobs, "Backend & Systems Developer\nSKILLS: Go, C, C++, C#, ASP.NET, JS, TS, Docker, Kubernetes, PostgreSQL, Linux, Git", domainRows), "Software Engineering");
+
+  const analyst = extractSkillsFromText(
+    "Data Analyst\nSKILLS: SQL, Excel, Power BI, Tableau, Python, Pandas, R, Data Visualization, Statistics",
+    [],
+  );
+  assert.ok(analyst.includes("R"), `R missed on Data Analyst CV (got: ${analyst.join(", ")})`);
+
+  const pyReact = extractSkillsFromText(
+    "Software Engineer\nSKILLS: Python, Django, React, PostgreSQL, Docker, AWS, Git",
+    [],
+  );
+  assert.ok(pyReact.includes("React"), `React missed on Python+Django+React CV (got: ${pyReact.join(", ")})`);
+});
+
+check("stack-aware readiness excludes competing backend stacks once candidate matches a stack", () => {
+  const mernSkills = ["JavaScript", "React", "Node.js", "Express", "MongoDB", "REST API", "Git"];
+  const analysis = analyzeDomainSkillGaps(mernSkills, "Software Engineering", domainRows);
+  const scopedJobs = rankJobsAndFindSkillGaps({
+    jobs: engineJobs,
+    candidateSkills: mernSkills,
+    domain: "Software Engineering",
+  });
+  const gaps = buildDomainSkillGaps(scopedJobs, "Software Engineering", mernSkills, domainRows);
+
+  assert.ok(analysis.domain_readiness_score >= 45, `expected realistic MERN readiness >= 45%, got ${analysis.domain_readiness_score}%`);
+  assertGapInvariants("Software Engineering", mernSkills, analysis, gaps, engineJobs);
+
+  const gapNames = new Set(gaps.map((g) => g.skill));
+  for (const competing of ["Python", "Django", "Java", "Spring Boot", "C#", ".NET", "PHP", "Laravel", "Go"]) {
+    assert.ok(!gapNames.has(competing), `competing stack "${competing}" should not appear in MERN skill gaps`);
+  }
+  assert.ok(gapNames.has("PostgreSQL"), "universal core skill PostgreSQL should still appear in MERN gaps");
 });
 
 const makeMultiLinePdf = (text) => {

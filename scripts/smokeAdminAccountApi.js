@@ -1,18 +1,5 @@
 import assert from "node:assert/strict";
 
-/**
- * Strict end-to-end smoke test for the account, super-admin and admin APIs.
- *
- *   npm run smoke:api
- *
- * Drives the real Express app over HTTP against the real MySQL database.
- * Everything it creates (users, a temporary super admin, templates, job
- * circulars, a test domain) is removed again at the end, even on failure.
- *
- * Requires development mode without SMTP_HOST, so reset / email-change tokens
- * are returned as `dev_token` instead of being mailed.
- */
-
 process.env.MAIL_LOG = "silent";
 
 const { createApp } = await import("../app.js");
@@ -84,7 +71,6 @@ const main = async () => {
   const login = (email, password) => call("POST", "/api/auth/login", { body: { email, password } });
 
   try {
-    /* ------------------------------------------------------------------ */
     section("Super admin script (scripts/createSuperAdmin.js)");
     const superEmail = mail("super");
     const superPassword = "SuperSecret123";
@@ -118,7 +104,6 @@ const main = async () => {
       const { action, user } = await ensureSuperAdmin({ email: promoteMe.email, password: "" });
       assert.match(action, /promoted from user/);
       assert.equal(user.role, "super_admin");
-      // put it back so the rest of the run has one super admin under test
       await query(`UPDATE users SET role = 'user' WHERE id = ?`, [promoteMe.id]);
     });
 
@@ -131,7 +116,6 @@ const main = async () => {
       assert.equal(me.data.user.role, "super_admin");
     });
 
-    /* ------------------------------------------------------------------ */
     section("Account: profile");
     const alice = await register("alice");
 
@@ -159,6 +143,22 @@ const main = async () => {
       const again = await call("GET", "/api/users/me", { token: alice.token });
       assert.equal(again.data.user.bio, "Backend dev", "profile change not persisted");
     });
+    await check("PUT /api/users/me updates and clears avatar_url, rejects invalid scheme", async () => {
+      const dataUrl = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+      const res = await call("PUT", "/api/users/me", {
+        token: alice.token,
+        body: { avatar_url: dataUrl },
+      });
+      expectStatus(res, 200);
+      assert.equal(res.data.user.avatarUrl, dataUrl);
+      const cleared = await call("PUT", "/api/users/me", {
+        token: alice.token,
+        body: { avatar_url: "" },
+      });
+      expectStatus(cleared, 200);
+      assert.equal(cleared.data.user.avatarUrl, "");
+      expectStatus(await call("PUT", "/api/users/me", { token: alice.token, body: { avatar_url: "javascript:alert(1)" } }), 400);
+    });
     await check("PUT /api/users/me with empty body -> 400", async () => {
       expectStatus(await call("PUT", "/api/users/me", { token: alice.token, body: {} }), 400);
     });
@@ -176,7 +176,6 @@ const main = async () => {
       expectStatus(await call("PUT", "/api/users/me", { token: alice.token, body: { bio: "x".repeat(2001) } }), 400);
     });
 
-    /* ------------------------------------------------------------------ */
     section("Account: password change");
     await check("wrong current password -> 400", async () => {
       const res = await call("PUT", "/api/users/me/password", {
@@ -215,7 +214,6 @@ const main = async () => {
       expectStatus(await call("GET", "/api/users/me", { token: res.data.token }), 200);
     });
 
-    /* ------------------------------------------------------------------ */
     section("Account: password reset (forgot / reset)");
     await check("forgot with malformed email -> 400", async () => {
       expectStatus(await call("POST", "/api/auth/password/forgot", { body: { email: "nope" } }), 400);
@@ -278,7 +276,6 @@ const main = async () => {
       }), 400);
     });
 
-    /* ------------------------------------------------------------------ */
     section("Account: email change");
     const bob = await register("bob");
     await check("wrong password -> 400", async () => {
@@ -335,12 +332,11 @@ const main = async () => {
         token: bob.token, body: { new_email: target, password: bob.password },
       });
       expectStatus(req, 202);
-      await register("race_dummy"); // unrelated user
+      await register("race_dummy");
       await query(`UPDATE users SET email = ? WHERE email = ?`, [target, mail("race_dummy")]);
       expectStatus(await call("POST", "/api/users/email/confirm", { body: { token: req.data.dev_token } }), 409);
     });
 
-    /* ------------------------------------------------------------------ */
     section("RBAC: normal users and anonymous callers are locked out");
     const adminOnly = [
       ["GET", "/api/admin/templates"],
@@ -378,7 +374,6 @@ const main = async () => {
       expectStatus(await call("GET", "/api/career/domain-skills"), 200);
     });
 
-    /* ------------------------------------------------------------------ */
     section("Super admin: user management");
     const carol = await register("carol");
     await check("list users with total, role filter and search", async () => {
@@ -447,7 +442,6 @@ const main = async () => {
       const res = await call("PATCH", `/api/admin/users/${carol.id}/role`, { token: superToken, body: { role: "user" } });
       expectStatus(res, 200);
       expectStatus(await call("GET", "/api/admin/templates", { token: carol.token }), 403);
-      // promote again for the admin-content section
       await call("PATCH", `/api/admin/users/${carol.id}/role`, { token: superToken, body: { role: "admin" } });
     });
     await check("delete user: 200, their token dies, their resumes are cascaded", async () => {
@@ -467,7 +461,6 @@ const main = async () => {
       expectStatus(await call("DELETE", `/api/admin/users/${dave.id}`, { token: superToken }), 200);
     });
 
-    /* ------------------------------------------------------------------ */
     section("Admin: templates (saved directly to DB)");
     const adminToken = carol.token;
     const templateBody = {
@@ -527,7 +520,6 @@ const main = async () => {
       expectStatus(await call("PUT", `/api/admin/templates/${TEMPLATE_SLUG}`, { token: superToken, body: { version: 2 } }), 200);
     });
 
-    /* ------------------------------------------------------------------ */
     section("Admin: domains with skills");
     const domainBody = {
       domain_name: TEST_DOMAIN,
@@ -638,7 +630,6 @@ const main = async () => {
       }
     });
 
-    /* ------------------------------------------------------------------ */
     section("Admin: job circulars");
     const jobBody = {
       company_name: "Smoke Corp",

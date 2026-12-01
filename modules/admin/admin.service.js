@@ -1,22 +1,10 @@
 import { AppError } from "../../shared/AppError.js";
+import { query } from "../../db/pool.js";
 import * as userRepository from "../auth/user.repository.js";
 import { ASSIGNABLE_ROLES, ROLES } from "../auth/user.model.js";
 import * as templateRepository from "../template/template.repository.js";
 import * as careerRepository from "../career/career.repository.js";
 import { PROFICIENCY_WEIGHTS } from "../career/career.model.js";
-
-/**
- * Privileged operations.
- *
- * Super admin: user management (list, delete, promote/demote admin).
- * Admin (and super admin): templates, job circulars, domains & skills.
- *
- * Invariants enforced here (not just in routes):
- *   - a super_admin can never be deleted or have its role changed via the API
- *   - the super_admin role can never be granted via the API
- */
-
-/* ----------------------------- Users (super admin) ----------------------------- */
 
 export const listUsers = (filters) => userRepository.list(filters);
 
@@ -53,9 +41,33 @@ export const changeUserRole = async (actor, id, role) => {
   return { user: updated, changed: true };
 };
 
-/* ----------------------------- Templates (admin) ------------------------------ */
-
 export const listTemplates = () => templateRepository.findAll();
+
+export const getPlatformStats = async () => {
+  const [resumeTotals, recentResumes, roleRows] = await Promise.all([
+    query(`SELECT COUNT(*) AS total FROM resumes`, []),
+    query(
+      `SELECT COUNT(*) AS total FROM resumes WHERE updated_at >= DATE_SUB(CURRENT_TIMESTAMP(3), INTERVAL 7 DAY)`,
+      [],
+    ),
+    query(`SELECT role, COUNT(*) AS total FROM users GROUP BY role`, []),
+  ]);
+
+  const byRole = { user: 0, admin: 0, super_admin: 0 };
+  let totalUsers = 0;
+  for (const row of roleRows) {
+    const count = Number(row.total ?? 0);
+    if (row.role in byRole) byRole[row.role] = count;
+    totalUsers += count;
+  }
+
+  return {
+    totalResumes: Number(resumeTotals[0]?.total ?? 0),
+    resumesUpdatedLast7Days: Number(recentResumes[0]?.total ?? 0),
+    totalUsers,
+    usersByRole: byRole,
+  };
+};
 
 export const createTemplate = async (template) => {
   const slug = String(template.id).trim();
@@ -78,7 +90,18 @@ export const updateTemplate = async (identifier, changes) => {
   return template;
 };
 
-/* --------------------------- Job circulars (admin) ---------------------------- */
+export const deleteTemplate = async (identifier) => {
+  const existing = await templateRepository.findByIdOrSlug(identifier);
+  if (!existing) throw AppError.notFound("Template not found");
+  const usageCount = await templateRepository.countResumesUsingTemplate(existing.id);
+  if (usageCount > 0) {
+    throw AppError.conflict(
+      `Cannot delete template "${existing.name}" because ${usageCount} resume${usageCount === 1 ? " uses" : "s use"} it. Deactivate it instead.`,
+    );
+  }
+  await templateRepository.removeById(existing._id);
+  return existing;
+};
 
 const resolveDomain = async (domain) => {
   const stored = await careerRepository.findDomainName(domain);
@@ -114,7 +137,11 @@ export const updateJob = async (id, changes) => {
   return job;
 };
 
-/* -------------------------- Domains & skills (admin) -------------------------- */
+export const deleteJob = async (id) => {
+  const job = await getJob(id);
+  await careerRepository.removeById(id);
+  return job;
+};
 
 const normaliseSkills = (domainName, skills) => {
   const seen = new Set();
@@ -189,7 +216,6 @@ export const updateDomainSkill = async (id, changes) => {
   if (!current) throw AppError.notFound("Domain skill not found");
 
   const next = { ...changes };
-  // Keep weight in step with the level unless an explicit weight is given.
   if (next.proficiency_level !== undefined && next.weight === undefined) {
     next.weight = PROFICIENCY_WEIGHTS[next.proficiency_level];
   }
@@ -201,4 +227,22 @@ export const updateDomainSkill = async (id, changes) => {
     }
   }
   return careerRepository.updateDomainSkillById(id, next);
+};
+
+export const deleteDomainSkill = async (id) => {
+  const current = await careerRepository.findDomainSkillById(id);
+  if (!current) throw AppError.notFound("Domain skill not found");
+
+  const remaining = await careerRepository.countDomainSkillsForDomain(current.domain_name);
+  if (remaining <= 1) {
+    const jobCount = await careerRepository.countJobsForDomain(current.domain_name);
+    if (jobCount > 0) {
+      throw AppError.conflict(
+        `Cannot remove the last skill in "${current.domain_name}" while ${jobCount} job circular${jobCount === 1 ? " references" : "s reference"} this domain.`,
+      );
+    }
+  }
+
+  await careerRepository.deleteDomainSkillById(id);
+  return current;
 };

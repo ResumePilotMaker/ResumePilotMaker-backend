@@ -75,9 +75,20 @@ export const loadJobs = async ({ domain = "" } = {}) => {
 export const loadDomains = async () => {
   try {
     const dbDomains = await careerRepository.findDistinctDomains();
-    return [...new Set([...JOB_DOMAINS, ...dbDomains])];
+    if (dbDomains.length > 0) return dbDomains;
   } catch {
-    return [...JOB_DOMAINS];
+  }
+  return [...JOB_DOMAINS];
+};
+
+export const loadLocations = async () => {
+  if (config.career.jobFeedUrl) {
+    return ["Remote"];
+  }
+  try {
+    return await careerRepository.findDistinctLocations();
+  } catch {
+    return [];
   }
 };
 
@@ -86,7 +97,6 @@ export const loadDomainSkills = async ({ domain = "" } = {}) => {
     const rows = await careerRepository.findDomainSkills({ domain });
     if (rows.length > 0) return rows;
   } catch {
-    // Fallback to in-memory seed if called without an active DB connection
   }
 
   const normalizedDomain = String(domain || "").trim().toLowerCase();

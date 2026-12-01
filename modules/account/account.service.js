@@ -1,5 +1,6 @@
 import bcrypt from "bcrypt";
 import { config } from "../../config/env.js";
+import { withTransaction } from "../../db/pool.js";
 import { AppError } from "../../shared/AppError.js";
 import { sendMail, shouldExposeDevToken } from "../../shared/mailer.js";
 import * as userRepository from "../auth/user.repository.js";
@@ -8,14 +9,8 @@ import { TOKEN_TYPES } from "../auth/userToken.repository.js";
 import { normalizeEmail } from "../auth/user.model.js";
 import { signToken } from "../auth/auth.service.js";
 
-/**
- * Self-service account management: profile, password change, password reset
- * and email change. No req/res here — controllers adapt HTTP.
- */
-
 const SALT_ROUNDS = 10;
 
-/** In development without SMTP, return the token so the flow is testable. */
 const devTokenField = (token) => (shouldExposeDevToken() ? { dev_token: token } : {});
 
 export const getProfile = async (userId) => {
@@ -30,15 +25,11 @@ export const updateProfile = async (userId, changes) => {
   return user;
 };
 
-/** Sets the password and returns a fresh token (all older tokens die). */
-const setPassword = async (userId, newPassword) => {
+const setPassword = async (userId, newPassword, connection = null) => {
   const passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
-  // Millisecond precision matches the DATETIME(3) column exactly, so the token
-  // version below equals what the middleware will read back.
   const changedAt = new Date();
-  await userRepository.updatePassword(userId, passwordHash, changedAt);
-  // Any outstanding reset link is now pointless.
-  await tokenRepository.revokeAll(userId, TOKEN_TYPES.PASSWORD_RESET);
+  await userRepository.updatePassword(userId, passwordHash, changedAt, connection);
+  await tokenRepository.revokeAll(userId, TOKEN_TYPES.PASSWORD_RESET, connection);
   return signToken(userId, changedAt);
 };
 
@@ -63,10 +54,6 @@ export const changePassword = async (userId, { currentPassword, newPassword }) =
   return { token };
 };
 
-/**
- * Starts a password reset. Always succeeds from the caller's point of view so
- * the endpoint cannot be used to discover which emails are registered.
- */
 export const requestPasswordReset = async (email) => {
   const user = await userRepository.findByEmail(normalizeEmail(email));
   if (!user) {
@@ -92,14 +79,22 @@ export const resetPassword = async ({ token, newPassword }) => {
   if (!row) {
     throw AppError.badRequest("Reset token is invalid or has expired");
   }
-  if (!(await tokenRepository.consume(row.id))) {
-    throw AppError.badRequest("Reset token is invalid or has expired");
-  }
   const user = await userRepository.findPublicById(row.user_id);
   if (!user) {
     throw AppError.badRequest("Reset token is invalid or has expired");
   }
-  await setPassword(user._id, newPassword);
+
+  const passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
+  const changedAt = new Date();
+
+  await withTransaction(async (connection) => {
+    if (!(await tokenRepository.consume(row.id, connection))) {
+      throw AppError.badRequest("Reset token is invalid or has expired");
+    }
+    await userRepository.updatePassword(user._id, passwordHash, changedAt, connection);
+    await tokenRepository.revokeAll(user._id, TOKEN_TYPES.PASSWORD_RESET, connection);
+  });
+
   return { user };
 };
 
@@ -125,7 +120,6 @@ export const requestEmailChange = async (userId, { newEmail, password }) => {
     newEmail: email,
   });
   const link = `${config.appUrl}/confirm-email?token=${token}`;
-  // Sent to the NEW address: proves the user controls it.
   await sendMail({
     to: email,
     subject: "Confirm your new ResumePilot email",
@@ -142,21 +136,22 @@ export const confirmEmailChange = async (token) => {
   if (await userRepository.existsByEmail(row.new_email)) {
     throw AppError.conflict("Email is already in use");
   }
-  if (!(await tokenRepository.consume(row.id))) {
-    throw AppError.badRequest("Email confirmation token is invalid or has expired");
-  }
 
   const before = await userRepository.findPublicById(row.user_id);
   if (!before) throw AppError.badRequest("Email confirmation token is invalid or has expired");
 
   let user;
   try {
-    user = await userRepository.updateEmail(row.user_id, row.new_email);
+    user = await withTransaction(async (connection) => {
+      if (!(await tokenRepository.consume(row.id, connection))) {
+        throw AppError.badRequest("Email confirmation token is invalid or has expired");
+      }
+      return userRepository.updateEmail(row.user_id, row.new_email, connection);
+    });
   } catch (error) {
     if (error?.code === "ER_DUP_ENTRY") throw AppError.conflict("Email is already in use");
     throw error;
   }
-  // Tell the old address, so a hijack attempt does not go unnoticed.
   await sendMail({
     to: before.email,
     subject: "Your ResumePilot email was changed",
