@@ -121,7 +121,7 @@ export const history = asyncHandler(async (req, res) => {
   res.json({
     success: true,
     ...result,
-    message: "CV analysis history fetched successfully",
+    message: "Resume analysis history fetched successfully",
   });
 });
 
@@ -129,6 +129,6 @@ export const removeHistory = asyncHandler(async (req, res) => {
   await careerService.deleteAnalysisHistory(req.params.id, req.user._id);
   res.json({
     success: true,
-    message: "CV analysis record deleted successfully",
+    message: "Resume analysis record deleted successfully",
   });
 });

@@ -224,17 +224,17 @@ export const analyseResume = async (resume = {}, options = {}) => {
     summary =
       extractedSkills.length > 0
         ? `Extracted ${extractedSkills.length} skill${extractedSkills.length === 1 ? "" : "s"} (${extractedSkills.join(", ")}), but they are not specific enough to identify a career domain. Select a target domain to see your skill gaps.`
-        : "Could not identify a career domain or any known skills in this CV. Make sure the file contains selectable text (not a scanned image), or select a target domain manually.";
+        : "Could not identify a career domain or any known skills in this resume. Make sure the file contains selectable text (not a scanned image), or select a target domain manually.";
   } else if (extractedSkills.length > 0) {
     summary = `Extracted ${extractedSkills.length} skill${extractedSkills.length === 1 ? "" : "s"} (${extractedSkills.join(", ")}) for ${effectiveDomain} (${domainSkillAnalysis.matched_count}/${domainSkillAnalysis.total_required_skills} core benchmarks matched, ${domainSkillAnalysis.domain_readiness_score}% domain readiness). Top circular match: ${topJob ? `${topJob.job_title} at ${topJob.company_name} (${topJob.match_score}% match)` : "No active circulars in this domain"}.`;
   } else {
-    summary = `Your CV reads as ${effectiveDomain}, but no specific ${effectiveDomain} skills were found. Add a clear skills section to improve job matching.`;
+    summary = `Your resume reads as ${effectiveDomain}, but no specific ${effectiveDomain} skills were found. Add a clear skills section to improve job matching.`;
   }
 
   const nextSteps = !effectiveDomain
     ? [
         "Select your target domain from the Target Domain list to get a skill gap report",
-        "Add your current job title at the top of your CV",
+        "Add your current job title at the top of your resume",
         "List your tools and skills in a dedicated Skills section",
       ]
     : skillGaps.length > 0
