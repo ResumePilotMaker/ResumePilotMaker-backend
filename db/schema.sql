@@ -204,9 +204,9 @@ CREATE TABLE IF NOT EXISTS cv_analyses (
   top_job_company   VARCHAR(255) NULL,
   created_at        DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   PRIMARY KEY (id),
-  KEY idx_cv_analyses_user_created (user_id, created_at DESC),
-  CONSTRAINT fk_cv_analyses_user FOREIGN KEY (user_id)
+  KEY idx_resume_analyses_user_created (user_id, created_at DESC),
+  CONSTRAINT fk_resume_analyses_user FOREIGN KEY (user_id)
     REFERENCES users (id) ON DELETE CASCADE,
-  CONSTRAINT fk_cv_analyses_resume FOREIGN KEY (resume_id)
+  CONSTRAINT fk_resume_analyses_resume FOREIGN KEY (resume_id)
     REFERENCES resumes (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
