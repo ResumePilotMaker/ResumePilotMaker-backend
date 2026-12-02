@@ -1,13 +1,5 @@
 import { body } from "express-validator";
 
-/**
- * Request validation rules, declared apart from the routes so the contract is
- * readable in one place and reusable if another entry point needs it.
- *
- * Messages are byte-identical to the previous implementation because the
- * frontend surfaces `errors[0].msg` verbatim in the registration form.
- */
-
 export const registerRules = [
   body("name")
     .isString()

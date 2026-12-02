@@ -1,20 +1,10 @@
 import nodemailer from "nodemailer";
 import { config, isProduction } from "../config/env.js";
 
-/**
- * Transactional mail.
- *
- * With SMTP configured, mail goes out through it. Without SMTP_HOST the mail
- * is printed to the server console instead, which keeps password reset and
- * email change testable on a laptop. `isDeliveryConfigured` lets callers
- * decide whether it is safe to echo a token back in development.
- */
-
 let transporter = null;
 
 export const isDeliveryConfigured = () => Boolean(config.mail.host);
 
-/** True when tokens may be returned in API responses (dev without SMTP). */
 export const shouldExposeDevToken = () => !isProduction && !isDeliveryConfigured();
 
 const getTransporter = () => {

@@ -1,25 +1,8 @@
-/**
- * Generates a PNG preview thumbnail for every template in data/templatesData.js.
- *
- * Each image is written to the exact path stored on the template's `previewImage`
- * field (e.g. "/templates/china-executive-001.png" -> public/templates/china-executive-001.png),
- * and server.js serves `public/` statically so the URLs resolve as-is.
- *
- * Colors are derived from each template's own `styling` config, so a preview
- * always matches the template it represents. PNGs are encoded with Node's
- * built-in zlib, so there is no native image dependency to install.
- *
- * Usage: npm run previews
- */
 
 import { deflateSync } from "node:zlib";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { templateData } from "../data/templatesData.js";
-
-/* ------------------------------------------------------------------ *
- * Minimal PNG encoder (RGB, 8-bit, no interlacing)
- * ------------------------------------------------------------------ */
 
 const CRC_TABLE = (() => {
   const table = new Int32Array(256);
@@ -86,7 +69,6 @@ class Canvas {
     }
   }
 
-  /** Solid fill. */
   rect(x, y, w, h, color) {
     const [r, g, b] = hexToRgb(color);
     this.#eachPixel(x, y, w, h, (_px, _py, i) => {
@@ -97,7 +79,6 @@ class Canvas {
     return this;
   }
 
-  /** Left-to-right linear gradient. */
   gradient(x, y, w, h, fromColor, toColor) {
     const from = hexToRgb(fromColor);
     const to = hexToRgb(toColor);
@@ -110,10 +91,6 @@ class Canvas {
     return this;
   }
 
-  /**
-   * Alpha-blended fill with optional corner radius. Blending against the
-   * existing pixels keeps bars legible over both solid and gradient headers.
-   */
   bar(x, y, w, h, color, alpha = 1, radius = 0) {
     const [r, g, b] = hexToRgb(color);
     const rad = Math.min(radius, Math.floor(w / 2), Math.floor(h / 2));
@@ -140,7 +117,6 @@ class Canvas {
   }
 
   toPng() {
-    // Each scanline is prefixed with filter byte 0 (None).
     const stride = this.width * 3;
     const raw = Buffer.alloc((stride + 1) * this.height);
     for (let y = 0; y < this.height; y += 1) {
@@ -151,11 +127,11 @@ class Canvas {
     const ihdr = Buffer.alloc(13);
     ihdr.writeUInt32BE(this.width, 0);
     ihdr.writeUInt32BE(this.height, 4);
-    ihdr[8] = 8; // bit depth
-    ihdr[9] = 2; // color type: truecolor RGB
-    ihdr[10] = 0; // deflate
-    ihdr[11] = 0; // adaptive filtering
-    ihdr[12] = 0; // no interlace
+    ihdr[8] = 8;
+    ihdr[9] = 2;
+    ihdr[10] = 0;
+    ihdr[11] = 0;
+    ihdr[12] = 0;
 
     return Buffer.concat([
       Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
@@ -165,10 +141,6 @@ class Canvas {
     ]);
   }
 }
-
-/* ------------------------------------------------------------------ *
- * Palettes resolved from each template's Tailwind styling classes
- * ------------------------------------------------------------------ */
 
 const PALETTES = {
   "china-executive-001": {
@@ -219,10 +191,6 @@ const FALLBACK_PALETTE = {
   badge: "#F3F4F6", badgeInk: "#6B7280",
 };
 
-/* ------------------------------------------------------------------ *
- * Thumbnail layout (A4-ish 3:4 aspect)
- * ------------------------------------------------------------------ */
-
 const WIDTH = 420;
 const HEIGHT = 560;
 const MARGIN = 28;
@@ -236,7 +204,6 @@ const renderPreview = (palette) => {
   const canvas = new Canvas(WIDTH, HEIGHT, palette.canvas);
   const [headerFrom, headerTo] = palette.header;
 
-  // Header band
   if (headerTo) {
     canvas.gradient(0, 0, WIDTH, HEADER_H, headerFrom, headerTo);
   } else {
@@ -246,13 +213,11 @@ const renderPreview = (palette) => {
     canvas.rect(0, HEADER_H - 3, WIDTH, 3, palette.headerRule);
   }
 
-  // Name / role / contact, blended so it reads on any header
   const headerInk = palette.lightHeader ? "#111827" : "#FFFFFF";
   canvas.bar(MARGIN, 36, 214, 21, headerInk, palette.lightHeader ? 0.85 : 0.94, 3);
   canvas.bar(MARGIN, 66, 152, 11, headerInk, palette.lightHeader ? 0.55 : 0.7, 2);
   canvas.bar(MARGIN, 88, 196, 7, headerInk, palette.lightHeader ? 0.35 : 0.5, 2);
 
-  // A section is a heading bar, an accent rule, then content lines.
   const section = (top, headingWidth, lineWidths) => {
     canvas.bar(MARGIN, top, headingWidth, 10, INK_HEADING, 0.9, 2);
     canvas.rect(MARGIN, top + 16, CONTENT, 2, palette.accent);
@@ -264,7 +229,6 @@ const renderPreview = (palette) => {
   section(146, 104, [CONTENT, CONTENT - 22, CONTENT - 68]);
   section(224, 122, [CONTENT, CONTENT - 26, CONTENT - 10, CONTENT - 76]);
 
-  // Skills: heading, rule, then two rows of badges
   canvas.bar(MARGIN, 316, 76, 10, INK_HEADING, 0.9, 2);
   canvas.rect(MARGIN, 332, CONTENT, 2, palette.accent);
 
@@ -286,10 +250,6 @@ const renderPreview = (palette) => {
   return canvas.toPng();
 };
 
-/* ------------------------------------------------------------------ *
- * Write one file per template
- * ------------------------------------------------------------------ */
-
 const generate = () => {
   const publicDir = path.join(import.meta.dirname, "..", "public");
   let written = 0;
@@ -301,7 +261,6 @@ const generate = () => {
       continue;
     }
 
-    // Mirror previewImage exactly so the stored path always resolves.
     const relative = template.previewImage.replace(/^\/+/, "");
     const target = path.join(publicDir, relative);
     mkdirSync(path.dirname(target), { recursive: true });

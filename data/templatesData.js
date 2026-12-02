@@ -1,4 +1,3 @@
-// data/templatesData.js
 
 export const templateData = [
   {

@@ -8,11 +8,6 @@ import {
   seedDefaultJobsIfEmpty,
 } from "../modules/career/career.repository.js";
 
-// `CREATE TABLE IF NOT EXISTS` creates a table on a fresh database, but it
-// deliberately does not bring an already-created table up to date. These are
-// the columns introduced after the first relational schema was in use. Keep
-// this small, explicit forward migration here so existing local databases are
-// upgraded without deleting resumes.
 const RESUMES_COLUMNS_TO_ADD = [
   ["skills", "LONGTEXT NULL"],
   ["pi_email", "VARCHAR(255) NOT NULL DEFAULT ''"],
@@ -21,7 +16,6 @@ const RESUMES_COLUMNS_TO_ADD = [
   ["pi_website", "VARCHAR(255) NOT NULL DEFAULT ''"],
 ];
 
-// Columns added to `users` for roles, profile and session invalidation.
 const USERS_COLUMNS_TO_ADD = [
   ["role", "ENUM('user','admin','super_admin') NOT NULL DEFAULT 'user'"],
   ["phone", "VARCHAR(50) NOT NULL DEFAULT ''"],
@@ -47,8 +41,6 @@ const addMissingColumns = async (connection, table, columnsToAdd) => {
   let applied = 0;
   for (const [name, definition] of columnsToAdd) {
     if (existing.has(name)) continue;
-    // Table, column name and definition are internal constants, never
-    // request data, so this DDL remains safe without dynamic user input.
     await connection.query(`ALTER TABLE ${table} ADD COLUMN ${name} ${definition}`);
     applied += 1;
   }
@@ -87,8 +79,6 @@ const upgradeExistingUsersTable = async (connection) => {
 
 const upgradeExistingTemplatesTable = async (connection) => {
   const applied = await addMissingColumns(connection, "templates", TEMPLATES_COLUMNS_TO_ADD);
-  // Backfill structured multi-layout `design` tokens on seeded templates that
-  // were inserted before the column existed, without overwriting admin edits.
   for (const tpl of templateData) {
     if (!tpl.design) continue;
     await connection.execute(
@@ -101,19 +91,10 @@ const upgradeExistingTemplatesTable = async (connection) => {
   return applied;
 };
 
-/**
- * Applies schema.sql at boot.
- *
- * Every statement is `CREATE TABLE IF NOT EXISTS`, so running this repeatedly
- * is a no-op once the schema exists. That makes startup self-healing on a
- * fresh clone without anyone remembering to run a separate migrate step.
- */
 export const runMigrations = async () => {
   const schemaPath = path.join(import.meta.dirname, "schema.sql");
   const sql = await readFile(schemaPath, "utf8");
 
-  // Strip comments before splitting: a `;` inside a comment would otherwise
-  // split one statement into two invalid halves.
   const statements = sql
     .split("\n")
     .filter((line) => {
@@ -125,8 +106,6 @@ export const runMigrations = async () => {
     .map((s) => s.trim())
     .filter(Boolean);
 
-  // A dedicated connection keeps all DDL on one session, and `query` (not
-  // `execute`) is required because MySQL cannot prepare DDL statements.
   const connection = await pool.getConnection();
   try {
     for (const statement of statements) {

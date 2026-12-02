@@ -6,19 +6,6 @@ import * as templateRepository from "../template/template.repository.js";
 import * as careerRepository from "../career/career.repository.js";
 import { PROFICIENCY_WEIGHTS } from "../career/career.model.js";
 
-/**
- * Privileged operations.
- *
- * Super admin: user management (list, delete, promote/demote admin).
- * Admin (and super admin): templates, job circulars, domains & skills.
- *
- * Invariants enforced here (not just in routes):
- *   - a super_admin can never be deleted or have its role changed via the API
- *   - the super_admin role can never be granted via the API
- */
-
-/* ----------------------------- Users (super admin) ----------------------------- */
-
 export const listUsers = (filters) => userRepository.list(filters);
 
 export const getUser = async (id) => {
@@ -53,8 +40,6 @@ export const changeUserRole = async (actor, id, role) => {
   const updated = await userRepository.updateRole(id, role);
   return { user: updated, changed: true };
 };
-
-/* ----------------------------- Templates (admin) ------------------------------ */
 
 export const listTemplates = () => templateRepository.findAll();
 
@@ -118,8 +103,6 @@ export const deleteTemplate = async (identifier) => {
   return existing;
 };
 
-/* --------------------------- Job circulars (admin) ---------------------------- */
-
 const resolveDomain = async (domain) => {
   const stored = await careerRepository.findDomainName(domain);
   if (!stored) {
@@ -159,8 +142,6 @@ export const deleteJob = async (id) => {
   await careerRepository.removeById(id);
   return job;
 };
-
-/* -------------------------- Domains & skills (admin) -------------------------- */
 
 const normaliseSkills = (domainName, skills) => {
   const seen = new Set();
@@ -235,7 +216,6 @@ export const updateDomainSkill = async (id, changes) => {
   if (!current) throw AppError.notFound("Domain skill not found");
 
   const next = { ...changes };
-  // Keep weight in step with the level unless an explicit weight is given.
   if (next.proficiency_level !== undefined && next.weight === undefined) {
     next.weight = PROFICIENCY_WEIGHTS[next.proficiency_level];
   }

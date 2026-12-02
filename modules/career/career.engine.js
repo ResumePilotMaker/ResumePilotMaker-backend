@@ -9,16 +9,9 @@ export const normalise = (value) => String(value || "").trim().toLowerCase();
 
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/**
- * Builds a regex that matches a skill phrase as a whole token in lowercase text,
- * correctly handling punctuation in skill names such as "C#", "C++", ".NET",
- * "Next.js", "Node.js", and "CI/CD", while preventing false substring matches
- * (e.g. "Java" inside "JavaScript", or "SQL" inside "PostgreSQL").
- */
 const buildSkillRegex = (phrase) => {
   const lower = normalise(phrase);
 
-  // Special guard for ambiguous short words in English resumes (paired with SKILL_GUARDS):
   if (lower === "c") {
     return /(?<![a-z0-9.#+\-/])c(?![a-z0-9+#.])/i;
   }
@@ -29,7 +22,6 @@ const buildSkillRegex = (phrase) => {
     return /(?<![a-z0-9.&/])(?:r\s+programming|rstudio|r\s+studio|r)(?![a-z0-9+#.&/])/i;
   }
   if (lower === "testing") {
-    // Do not match "user testing", "usability testing", "penetration testing", or "a/b testing" as Software Engineering "Testing"
     return /(?<!user\s)(?<!usability\s)(?<!penetration\s)(?<!a\/b\s)(?<!hypothesis\s)(?<!covid\s)(?<!lab\s)(?<!laboratory\s)(?<!blood\s)(?<!material\s)(?<!soil\s)(?<![a-z0-9])testing(?![a-z0-9+#])/i;
   }
 
@@ -37,18 +29,6 @@ const buildSkillRegex = (phrase) => {
   return new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9+#])`, "i");
 };
 
-/**
- * Context guards for skill names that are also ordinary English words or
- * collide with other professions ("Express delivery", "react to complaints",
- * "Excel in teamwork", "SWIFT transfer", "unity in the team", "lab flask").
- *
- * - `pattern` runs on the ORIGINAL-case text and must match (supports both
- *   Title Case and ALL-CAPS resume headings/skill blocks while rejecting
- *   lowercase plain-English verbs).
- * - `context` (optional) must also appear somewhere in the CV for the skill to
- *   count — e.g. "Express" only counts on a CV that also mentions Node/JS.
- * Explicit aliases (expressjs, reactjs, unity3d, ...) bypass these guards.
- */
 const WEB_CONTEXT =
   /node|javascript|typescript|\bjs\b|\bts\b|mern|mean stack|mongo|npm|front-?end|back-?end|full-?stack|html|css|web\s+(?:app|service|dev|site|portal|ui)|jsx|redux|next\.?js|vite|api|django|flask|fastapi|spring|laravel|postgres|mysql|docker|software\s+(?:engineer|developer)/i;
 const SKILL_GUARDS = {
@@ -123,7 +103,6 @@ const SKILL_GUARDS = {
       "i",
     ),
     caseSensitive: false,
-    // The first alternative is case-sensitive in spirit: lowercase "excel" as a verb is rejected below.
     reject: /(?<![A-Za-z])excel(?:s|led|ling)?\s+(?:in|at|as|with|under|through|on)\b/,
   },
   swift: {
@@ -173,7 +152,6 @@ const passesGuard = (lowerSkill, originalText) => {
   if (!guard) return true;
   if (!guard.pattern.test(originalText)) return false;
   if (guard.reject) {
-    // Strip verb usages ("excel in", "excelled at") then require a real match.
     const stripped = originalText.replace(new RegExp(guard.reject.source, "gi"), " ");
     if (!guard.pattern.test(stripped)) return false;
   }
@@ -181,10 +159,6 @@ const passesGuard = (lowerSkill, originalText) => {
   return true;
 };
 
-/**
- * Flattens the master dictionary + any additional skills from DB job circulars
- * into a deduplicated map of lowercase -> canonical skill name.
- */
 export const getMasterSkillsMap = (extraSkills = []) => {
   const canonicalMap = new Map();
 
@@ -208,13 +182,6 @@ export const getMasterSkillsMap = (extraSkills = []) => {
   return canonicalMap;
 };
 
-/**
- * Non-AI Dictionary-Based Keyword Extraction.
- *
- * Matches the CV text against the master skill dictionary (and aliases) to
- * build the candidate's `extracted_skills` array. Ambiguous English words are
- * validated against case and surrounding context to avoid false positives.
- */
 export const extractSkillsFromText = (rawText = "", extraSkills = []) => {
   const originalText = String(rawText || "");
   const text = originalText.toLowerCase();
@@ -247,12 +214,6 @@ export const extractSkillsFromText = (rawText = "", extraSkills = []) => {
     .map(([skill]) => skill);
 };
 
-/**
- * Skills that are logically implied by a more specific skill on the CV.
- * Someone who lists "PostgreSQL" knows SQL; "Django" implies Python; etc.
- * Used so job matching / skill gaps don't report a gap the candidate clearly
- * covers.
- */
 const SKILL_IMPLICATIONS = {
   PostgreSQL: ["SQL"],
   MySQL: ["SQL"],
@@ -339,11 +300,6 @@ const IMPLICATION_LOOKUP = new Map(
   Object.entries(SKILL_IMPLICATIONS).map(([skill, implied]) => [normalise(skill), implied]),
 );
 
-/**
- * Expands explicit CV skills with the skills they logically imply.
- * Returns { all, inferred } where `inferred` excludes anything stated
- * explicitly.
- */
 export const expandSkillsWithImplications = (skills = []) => {
   const seen = new Map();
   for (const skill of skills) {
@@ -372,17 +328,6 @@ export const expandSkillsWithImplications = (skills = []) => {
 const expandedSkillSet = (skills = []) =>
   new Set(expandSkillsWithImplications(skills).all.map(normalise).filter(Boolean));
 
-/**
- * Strict Set Theory Job Match & Skill Gap Calculation (No AI).
- *
- * - Intersection: Candidate Skills ∩ Job Required Skills = Matching Skills
- * - Score: (Count of Matching Skills / Count of Job Required Skills) * 100
- * - Skill Gap (Difference): Job Required Skills - Candidate Skills = Missing Skills
- *
- * Candidate skills are expanded with logically implied skills first
- * (e.g. PostgreSQL ⇒ SQL), so a job is not reported as missing "SQL" for a
- * candidate who lists PostgreSQL.
- */
 export const computeJobMatch = (candidateSkills = [], job = {}) => {
   const requiredSkills = Array.isArray(job.required_skills)
     ? job.required_skills
@@ -425,10 +370,6 @@ export const computeJobMatch = (candidateSkills = [], job = {}) => {
   };
 };
 
-// Precompute how many domains each skill appears in across both `domain_skill`
-// and `skillsDictionary` so domain-unique skills (e.g. Figma, Pandas, Terraform,
-// OWASP, Accounting, SEO, Django, PyTorch, Next.js) carry high specificity weight
-// while cross-domain skills (e.g. Python, SQL, Docker) do not bias toward one domain.
 const buildSkillDomainFrequency = (domainSkillRows = defaultDomainSkills) => {
   const domainsBySkill = new Map();
 
@@ -458,8 +399,6 @@ const buildSkillDomainFrequency = (domainSkillRows = defaultDomainSkills) => {
 
 const DEFAULT_SKILL_DOMAIN_FREQ = buildSkillDomainFrequency(defaultDomainSkills);
 
-// Minimum evidence required before we claim a domain. Below this the CV is
-// reported as "not detected" instead of silently defaulting to one domain.
 export const MIN_DOMAIN_SCORE = 3.5;
 
 const KEYWORD_BASE_SCORE = 4;
@@ -472,12 +411,6 @@ const CONTACT_NOISE_LINE =
 const PURE_CONTACT_VALUE =
   /^(?:[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?\d[\d\s\-().]{6,})|(?:https?:\/\/|www\.|linkedin\.com\/|github\.com\/)\S+)(?:\s*[|,•·/]\s*(?:[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?\d[\d\s\-().]{6,})|(?:https?:\/\/|www\.|linkedin\.com\/|github\.com\/)\S+|[A-Za-z\s,]{2,24}))*$/i;
 
-/**
- * The headline of a CV (name, current title, first summary line) is the
- * strongest signal of what the candidate does. We skip pure contact/label lines
- * (common at the top of 2-column PDF extractions) and take the first meaningful
- * lines (max ~550 chars) as the headline zone.
- */
 const extractHeadline = (rawText = "") => {
   const lines = String(rawText)
     .split(/\r?\n/)
@@ -486,7 +419,6 @@ const extractHeadline = (rawText = "") => {
   if (lines.length >= 3) {
     return lines.slice(0, 8).join(" \n ").slice(0, 550).toLowerCase();
   }
-  // Single-line text (e.g. JSON resumes joined with spaces): first ~350 chars.
   return String(rawText).slice(0, 350).toLowerCase();
 };
 
@@ -507,17 +439,6 @@ const keywordRegex = (keyword) => {
   return regex;
 };
 
-/**
- * WORKFLOW 1: Domain Detection using `domain_skill` proficiency weights & specificity.
- *
- * Ranks all job domains by combining:
- *  1. Role / title keywords in the CV (headline hits weigh most),
- *  2. Skills matched against `domain_skill` (proficiency weight × core boost ×
- *     specificity — a skill unique to one domain counts far more than a
- *     cross-domain one like Python or Excel),
- *  3. Extra dictionary-only skills for the domain (low weight),
- *  4. Best single job-circular match ratio in the domain.
- */
 export const rankDomainsBySkillMatch = (
   extractedSkills = [],
   jobs = [],
@@ -537,7 +458,6 @@ export const rankDomainsBySkillMatch = (
       ? DEFAULT_SKILL_DOMAIN_FREQ
       : buildSkillDomainFrequency(activeDomainSkills);
 
-  // Group `domain_skill` rows by domain_name (these are the gap benchmarks)
   const rowsByDomain = new Map();
   for (const row of activeDomainSkills) {
     const domain = row.domain_name ?? row.domain;
@@ -546,8 +466,6 @@ export const rankDomainsBySkillMatch = (
     rowsByDomain.get(domain).push({ ...row, benchmark: true });
   }
 
-  // Merge dictionary skills for every domain. Dictionary-only skills are
-  // evidence for detection but are not counted as benchmark requirements.
   for (const [domain, skills] of Object.entries(skillsDictionary.domains || {})) {
     if (!rowsByDomain.has(domain)) rowsByDomain.set(domain, []);
     const rows = rowsByDomain.get(domain);
@@ -565,7 +483,6 @@ export const rankDomainsBySkillMatch = (
     }
   }
 
-  // Best single-job match ratio per domain
   const bestJobRatioByDomain = new Map();
   for (const job of jobs) {
     if (!job?.domain) continue;
@@ -619,7 +536,6 @@ export const rankDomainsBySkillMatch = (
       }
     }
 
-    // Role / title / domain context keywords in raw CV text
     if (lowerText) {
       const keywords = [...new Set((domainKeywordsObj[domain] || []).map(normalise))];
       for (const kw of keywords) {
@@ -636,7 +552,6 @@ export const rankDomainsBySkillMatch = (
 
     let score = skillScore + keywordScore;
 
-    // Best single-job circular match ratio in this domain
     const bestRatio = bestJobRatioByDomain.get(domain) || 0;
     if (bestRatio > 0) {
       score += bestRatio * 4.0;
@@ -674,10 +589,6 @@ export const rankDomainsBySkillMatch = (
   return rankings;
 };
 
-/**
- * Confidence of the top-ranked domain, based on absolute evidence and the
- * margin over the runner-up.
- */
 export const domainConfidence = (rankings = []) => {
   const top = rankings[0];
   if (!top || top.score < MIN_DOMAIN_SCORE) {
@@ -695,11 +606,6 @@ export const domainConfidence = (rankings = []) => {
   };
 };
 
-/**
- * Deterministically infers the candidate's primary domain using `domain_skill`.
- * Returns `null` when the CV holds too little evidence for any domain — the
- * caller must NOT silently substitute a default domain.
- */
 export const detectCandidateDomain = (
   extractedSkills = [],
   jobs = [],
@@ -721,19 +627,6 @@ export const detectCandidateDomain = (
 const LEVEL_ORDER = { High: 0, Medium: 1, Low: 2 };
 const PROGRESS_BY_LEVEL = { High: 20, Medium: 50, Low: 75 };
 
-/**
- * Mutually competing technology tracks within broad multi-stack domains.
- *
- * Each domain maps to one or more track groups; each track group is a list of
- * alternative ecosystems (e.g. Node.js/Express vs Python/Django vs Java/Spring).
- * Once a candidate demonstrates proficiency in >= 1 track of a group, competing
- * unmatched tracks are excluded from readiness penalties and skill-gap noise
- * while universal domain skills (e.g. REST API, SQL, Git, System Design) and
- * missing skills within the candidate's own track remain required.
- *
- * When a candidate matches 0 tracks in a group (e.g. blank CV or career
- * switcher), nothing is excluded so full domain benchmarks remain visible.
- */
 const FRONTEND_FRAMEWORK_TRACKS = [
   ["react", "next.js", "redux"],
   ["vue.js"],
@@ -805,14 +698,6 @@ const getExcludedCompetingSkills = (targetDomain, candidateSet) => {
   return excluded;
 };
 
-/**
- * WORKFLOW 2: Domain Skill Gap Analysis against `domain_skill`.
- *
- * Compares the skills found in the user's CV against the required skills and
- * their proficiency levels (`High`, `Medium`, `Low`) in the `domain_skill`
- * table for the target domain to identify what skills the user has matched
- * vs. what skills they are missing or need to improve.
- */
 export const analyzeDomainSkillGaps = (
   candidateSkills = [],
   targetDomain = null,
@@ -927,10 +812,6 @@ export const analyzeDomainSkillGaps = (
   };
 };
 
-/**
- * Combines `domain_skill` proficiency levels (`High`, `Medium`, `Low`) with
- * active `job_circular` demand counts to produce prioritized skill gaps.
- */
 export const buildDomainSkillGaps = (
   matchedJobs = [],
   targetDomain = "All",
@@ -942,22 +823,17 @@ export const buildDomainSkillGaps = (
       ? domainSkillRows
       : defaultDomainSkills;
 
-  // No target domain (CV domain could not be detected) → no domain benchmark to
-  // compare against. Returning another domain's gaps would be misleading.
   if (!targetDomain) return [];
 
   const candidateSet = expandedSkillSet(candidateSkills);
   const excludedCompeting = getExcludedCompetingSkills(targetDomain, candidateSet);
   const isSpecificDomain = normalise(targetDomain) !== "all";
 
-  // Only inspect circulars of the target domain. Never fall back to other
-  // domains' circulars — that leaked e.g. backend skills into an HR CV's gaps.
   const jobsToInspect = isSpecificDomain
     ? matchedJobs.filter((j) => normalise(j.domain) === normalise(targetDomain))
     : matchedJobs;
   const gapMap = new Map();
 
-  // 1. Seed gapMap from `domain_skill` table for targetDomain (if specific domain)
   if (targetDomain && normalise(targetDomain) !== "all") {
     for (const row of activeDomainSkills) {
       if (normalise(row.domain_name ?? row.domain) !== normalise(targetDomain)) {
@@ -981,13 +857,11 @@ export const buildDomainSkillGaps = (
     }
   }
 
-  // 2. Enrich with missing skills across active `job_circular` rows
   for (const job of jobsToInspect) {
     for (const missing of job.missing_skills || []) {
       const key = normalise(missing);
       if (!key || candidateSet.has(key) || excludedCompeting.has(key)) continue;
 
-      // Look up proficiency level in domain_skill if not already in gapMap
       let domainRow = null;
       if (!gapMap.has(key)) {
         domainRow =
@@ -996,8 +870,6 @@ export const buildDomainSkillGaps = (
               normalise(r.skill_name ?? r.skill) === key &&
               normalise(r.domain_name ?? r.domain) === normalise(job.domain || targetDomain),
           ) || null;
-        // A skill's proficiency in ANOTHER domain (e.g. Docker = High in DevOps)
-        // says nothing about how critical it is here, so it is not borrowed.
       }
 
       const defaultLevel = domainRow
@@ -1030,9 +902,6 @@ export const buildDomainSkillGaps = (
 
   return [...gapMap.values()]
     .sort((a, b) => {
-      // Prioritize skills demanded by active circulars AND by High > Medium > Low proficiency level
-      // Priority = domain benchmark importance (High 3 / Medium 2 / Low 1)
-      // + number of active circulars demanding the skill.
       const priority = (entry) =>
         (3 - (LEVEL_ORDER[entry.proficiency_level] ?? 1)) * (entry.fromDomainTable ? 1.5 : 1) +
         entry.count;
@@ -1072,10 +941,6 @@ export const buildDomainSkillGaps = (
     });
 };
 
-/**
- * Filters, computes Set Theory match scores & skill gaps, and sorts jobs by
- * highest match score descending.
- */
 export const rankJobsAndFindSkillGaps = ({
   jobs = [],
   candidateSkills = [],

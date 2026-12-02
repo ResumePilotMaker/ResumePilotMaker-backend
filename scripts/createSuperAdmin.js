@@ -6,21 +6,6 @@ import { runMigrations } from "../db/migrate.js";
 import * as userRepository from "../modules/auth/user.repository.js";
 import { normalizeEmail, ROLES } from "../modules/auth/user.model.js";
 
-/**
- * Creates (or promotes) the super admin from .env.
- *
- *   npm run create:super-admin                    # create or promote
- *   npm run create:super-admin -- --reset-password # also set SUPER_ADMIN_PASSWORD on an existing account
- *
- * .env:
- *   SUPER_ADMIN_EMAIL=you@example.com     (required)
- *   SUPER_ADMIN_PASSWORD=********         (required when the account does not exist yet, min 8 chars)
- *   SUPER_ADMIN_NAME=Super Admin          (optional, used on creation)
- *
- * Idempotent: running it again changes nothing unless --reset-password is
- * given. The super_admin role can ONLY be granted here, never through the API.
- */
-
 const SALT_ROUNDS = 10;
 const MIN_PASSWORD = 8;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

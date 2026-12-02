@@ -8,11 +8,6 @@ import {
 } from "../modules/career/career.repository.js";
 import { defaultDomainSkills, defaultJobCirculars } from "../modules/career/career.data.js";
 
-/**
- * Seeds demo job circulars into `job_circular` and domain skills into `domain_skill`.
- *
- *   npm run seed:jobs
- */
 const seedJobs = async () => {
   try {
     await assertConnection();

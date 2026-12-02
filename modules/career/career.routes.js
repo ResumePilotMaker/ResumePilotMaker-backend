@@ -17,7 +17,6 @@ import { resumeUpload } from "./career.upload.js";
 const router = express.Router();
 
 router.get("/jobs", jobsQuery, validate, careerController.jobs);
-// Writes are admin-only (they were previously open to anyone).
 router.post("/jobs", authMiddleware, requireAdmin, createJobBody, validate, careerController.createJob);
 router.delete("/jobs/expired", authMiddleware, requireAdmin, careerController.cleanupExpired);
 router.get(

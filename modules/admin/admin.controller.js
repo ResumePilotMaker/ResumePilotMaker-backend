@@ -1,7 +1,6 @@
 import { asyncHandler } from "../../shared/asyncHandler.js";
 import * as adminService from "./admin.service.js";
 
-/* Users (super admin) */
 export const listUsers = asyncHandler(async (req, res) => {
   const result = await adminService.listUsers({
     role: req.query.role,
@@ -32,7 +31,6 @@ export const changeUserRole = asyncHandler(async (req, res) => {
   });
 });
 
-/* Templates */
 export const listTemplates = asyncHandler(async (req, res) => {
   const [templates, stats] = await Promise.all([
     adminService.listTemplates(),
@@ -60,7 +58,6 @@ export const deleteTemplate = asyncHandler(async (req, res) => {
   });
 });
 
-/* Job circulars */
 export const listJobs = asyncHandler(async (req, res) => {
   const jobs = await adminService.listJobs({
     domain: req.query.domain,
@@ -93,7 +90,6 @@ export const deleteJob = asyncHandler(async (req, res) => {
   });
 });
 
-/* Domains & skills */
 export const listDomains = asyncHandler(async (req, res) => {
   const domains = await adminService.listDomains();
   res.json({ success: true, domains, count: domains.length });

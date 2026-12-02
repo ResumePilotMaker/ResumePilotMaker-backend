@@ -1,10 +1,6 @@
 import { query, withTransaction } from "../../db/pool.js";
 import { normalizeDesign, toTemplateDocument, toTemplateRow } from "./template.model.js";
 
-/**
- * Data access for templates — raw parameterised SQL.
- */
-
 const TEMPLATE_COLUMNS = `id, slug, name, layout_style, category, description,
   tags, styling, design, preview_image, is_active, version, popularity,
   created_at, updated_at`;
@@ -20,12 +16,6 @@ export const findAllActive = async () => {
   return rows.map(toTemplateDocument);
 };
 
-/**
- * Looks up an active template by surrogate id *or* slug.
- *
- * Accepting both keeps older links working: the previous API matched on
- * Mongo's `_id`, while the UI navigates using the slug.
- */
 export const findActiveByIdOrSlug = async (identifier) => {
   const rows = await query(
     `SELECT ${TEMPLATE_COLUMNS}
@@ -37,19 +27,10 @@ export const findActiveByIdOrSlug = async (identifier) => {
   return toTemplateDocument(rows[0]);
 };
 
-/**
- * Replaces the whole catalogue in one transaction.
- *
- * Matching the previous deleteMany + insertMany semantics, but atomically: if
- * an insert fails the old catalogue is rolled back intact, rather than leaving
- * the app with zero templates.
- */
 export const replaceAll = async (templates) => {
   const rows = templates.map(toTemplateRow);
 
   await withTransaction(async (connection) => {
-    // DELETE, not TRUNCATE: TRUNCATE performs an implicit commit, which would
-    // silently end the transaction and make a rollback impossible.
     await connection.execute(`DELETE FROM templates`);
 
     for (const row of rows) {
@@ -85,9 +66,6 @@ export const countAll = async () => {
   return Number(rows[0]?.total ?? 0);
 };
 
-/* Admin: single-template management ---------------------------------------- */
-
-/** Any template (active or not) by surrogate id or slug. */
 export const findByIdOrSlug = async (identifier) => {
   const rows = await query(
     `SELECT ${TEMPLATE_COLUMNS}
@@ -99,7 +77,6 @@ export const findByIdOrSlug = async (identifier) => {
   return toTemplateDocument(rows[0]);
 };
 
-/** Every template including inactive ones (admin view), enriched with real resume usage counts. */
 export const findAll = async () => {
   const [rows, usageRows] = await Promise.all([
     query(`SELECT ${TEMPLATE_COLUMNS} FROM templates ORDER BY popularity DESC, created_at DESC`, []),
@@ -122,7 +99,6 @@ export const existsBySlug = async (slug) => {
   return rows.length > 0;
 };
 
-/** Inserts one template directly into the DB and returns it. */
 export const create = async (template) => {
   const row = toTemplateRow(template);
   await query(
@@ -152,7 +128,6 @@ const TEMPLATE_UPDATABLE = {
   popularity: ["popularity", (v) => Number(v)],
 };
 
-/** Partial update by id or slug; null when not found. */
 export const update = async (identifier, changes = {}) => {
   const existing = await findByIdOrSlug(identifier);
   if (!existing) return null;

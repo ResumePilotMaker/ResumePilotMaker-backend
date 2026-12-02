@@ -75,7 +75,6 @@ const onlyKnownKeys = (allowed, { atLeastOne = false } = {}) =>
 
 const uuidParam = (name) => param(name).isUUID().withMessage(`${name} must be a valid id`);
 
-/* Users */
 export const listUsersRules = [
   query("role").optional().isIn(["user", "admin", "super_admin"]).withMessage("role filter is invalid"),
   query("search").optional().isString().trim().isLength({ max: 100 }),
@@ -88,7 +87,6 @@ export const changeRoleRules = [
   body("role").isIn(["user", "admin"]).withMessage("role must be one of: user, admin"),
 ];
 
-/* Templates */
 const templateFields = ["id", "name", "layoutStyle", "category", "description", "tags", "styling", "design", "previewImage", "isActive", "version", "popularity"];
 const templateOptionalRules = [
   body("layoutStyle").optional().isString().trim().isLength({ min: 1, max: 100 }).withMessage("layoutStyle must be 1-100 characters"),
@@ -123,7 +121,6 @@ export const updateTemplateRules = [
   ...templateOptionalRules,
 ];
 
-/* Job circulars */
 const jobFields = ["company_name", "domain", "job_title", "description", "required_skills", "location", "work_mode", "application_deadline"];
 const skillsArray = (field, optional) => {
   const chain = optional ? body(field).optional() : body(field);
@@ -161,7 +158,6 @@ export const updateJobRules = [
   body("application_deadline").optional().isISO8601().withMessage("application_deadline must be a valid date"),
 ];
 
-/* Domains & skills */
 const skillItemRules = (prefix) => [
   body(`${prefix}.*.skill_name`).isString().trim().notEmpty().withMessage("skill_name is required").isLength({ max: 191 }),
   body(`${prefix}.*.proficiency_level`).optional().isIn(PROFICIENCY_LEVELS).withMessage("proficiency_level must be High, Medium, or Low"),

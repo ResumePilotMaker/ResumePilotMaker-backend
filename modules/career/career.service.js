@@ -37,8 +37,6 @@ const parseCandidateSkillsParam = (skillsParam) => {
 
 export const resumeText = (resume = {}) => {
   if (typeof resume === "string") return resume;
-  // Headline first (role/title), so domain detection can weight it highest.
-  // Each part goes on its own line to preserve the CV's structure.
   return [
     resume.personalInfo?.role,
     resume.title,
@@ -171,11 +169,9 @@ export const analyseResume = async (resume = {}, options = {}) => {
     ...allDomainSkills.map((row) => row.skill_name || row.skill),
   ];
 
-  // Step 1: Extract candidate skills from CV text (Non-AI regex dictionary + domain_skill rows)
   const extractedSkills = extractSkillsFromText(rawText, extraDbSkills);
   const { inferred: inferredSkills } = expandSkillsWithImplications(extractedSkills);
 
-  // Step 2 (Workflow 1): Detect candidate's primary domain against `domain_skill`
   const domainRanking = rankDomainsBySkillMatch(
     extractedSkills,
     allActiveJobs,
@@ -187,12 +183,8 @@ export const analyseResume = async (resume = {}, options = {}) => {
     domainRanking.length > 0 && domainRanking[0].score >= MIN_DOMAIN_SCORE
       ? domainRanking[0].domain_name
       : null;
-  // No silent default: if nothing is detected and the user did not pick a
-  // domain, the analysis stays domain-less instead of pretending to be
-  // "Software Engineering".
   const effectiveDomain = requestedDomain || detectedDomain || null;
 
-  // Step 3: Filter & rank `job_circular` postings for the target domain
   const domainScopedJobs = effectiveDomain
     ? rankJobsAndFindSkillGaps({
         jobs: allActiveJobs,
@@ -210,7 +202,6 @@ export const analyseResume = async (resume = {}, options = {}) => {
           domain: "All",
         }).filter((job) => job.matching_skills.length > 0);
 
-  // Step 4 (Workflow 2): Skill Gap Analysis against `domain_skill` proficiency levels (High/Medium/Low)
   const domainSkillAnalysis = analyzeDomainSkillGaps(
     extractedSkills,
     effectiveDomain,
@@ -286,7 +277,6 @@ export const analyseResume = async (resume = {}, options = {}) => {
       });
       savedAnalysisId = saved?.id ?? null;
     } catch (error) {
-      // History persistence must never block returning a valid analysis result.
       console.error("Failed to save resume analysis snapshot:", error.message);
     }
   }
