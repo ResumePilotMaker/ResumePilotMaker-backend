@@ -41,7 +41,7 @@ The API listens at `http://localhost:3000`. On server startup, schema migrations
 
 ## Connect the frontend
 
-The frontend repository is separate. See its [friend setup guide](../ResumePilotMaker-Frontend/SETUP_FOR_FRIEND.md) for full MySQL, API, browser, and Electron instructions. In short, run the frontend with `npm run dev` on `http://localhost:5173`; `CORS_ORIGIN` in this backend's `.env` must allow that origin. Electron's API requests are made in its main process and do not use browser CORS.
+The frontend repository is separate: [ResumePilotMaker-Frontend](https://github.com/mosarrofcodes/ResumePilotMaker-Frontend). Run the frontend with `npm run dev` on `http://localhost:5173`; `CORS_ORIGIN` in this backend's `.env` must allow that origin. Electron's API requests are made in its main process and do not use browser CORS.
 
 For an Electron installer on another machine, the API must be independently hosted and reachable over HTTPS (or run locally on that machine). Configure the desktop client with `%APPDATA%\ResumePilot\config.json`, for example `{ "apiUrl": "https://api.example.com" }`. The installer does not contain this API or its MySQL database.
 
